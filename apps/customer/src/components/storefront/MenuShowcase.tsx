@@ -9,7 +9,8 @@ import { Container } from "@/components/ui/Container";
 
 interface MenuShowcaseProps {
   items: readonly MenuItem[];
-  isStarterPreview: boolean;
+  isLoading: boolean;
+  errorMessage?: string | null;
   isKitchenOpen: boolean;
   quantities: Record<string, number>;
   onIncrement: (id: string) => void;
@@ -19,7 +20,8 @@ interface MenuShowcaseProps {
 
 export function MenuShowcase({
   items,
-  isStarterPreview,
+  isLoading,
+  errorMessage,
   isKitchenOpen,
   quantities,
   onIncrement,
@@ -123,17 +125,43 @@ export function MenuShowcase({
             id="menu-heading"
             className="text-sm font-bold text-[var(--text-primary)] sm:text-base"
           >
-            Fresh Salads ({filteredItems.length})
+            {isLoading ? "Fresh Salads" : `Fresh Salads (${filteredItems.length})`}
           </h2>
-          {isStarterPreview && (
-            <span className="text-[11px] font-medium text-[var(--text-muted)]">
-              Starter Menu
-            </span>
-          )}
         </div>
 
-        {/* Compact 2-column food-app grid on mobile, 3-4 cols on larger screens */}
-        {filteredItems.length === 0 ? (
+        {/* Loading skeletons while live Firestore menu loads (never flashes old starter/deleted items) */}
+        {isLoading ? (
+          <div
+            aria-label="Loading fresh menu"
+            aria-busy="true"
+            className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+          >
+            {[0, 1, 2, 3].map((slot) => (
+              <div
+                key={slot}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-2xs sm:p-2.5"
+              >
+                <div>
+                  <div className="aspect-[4/3] w-full animate-pulse rounded-xl bg-[var(--bg-elevated)]" />
+                  <div className="mt-2.5 h-4 w-3/4 animate-pulse rounded bg-[var(--bg-elevated)]" />
+                  <div className="mt-1.5 h-3 w-1/2 animate-pulse rounded bg-[var(--bg-elevated)]" />
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2">
+                  <div className="h-4 w-12 animate-pulse rounded bg-[var(--bg-elevated)]" />
+                  <div className="h-8 w-16 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : errorMessage && items.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
+            {errorMessage}
+          </div>
+        ) : items.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
+            Fresh menu is being updated. Check back shortly!
+          </div>
+        ) : filteredItems.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
             No salads matched your filter.{" "}
             <button

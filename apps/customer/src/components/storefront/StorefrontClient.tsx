@@ -3,12 +3,9 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
-import {
-  DEFAULT_STORE_SETTINGS,
-  STARTER_MENU_ITEMS,
-} from "@/data/starter-menu";
+import { DEFAULT_STORE_SETTINGS } from "@/data/starter-menu";
 import { firestoreDb } from "@/lib/firebase";
-import { computeCartSummary, countCartItems, formatPrice } from "@/lib/format";
+import { computeCartSummary, formatPrice } from "@/lib/format";
 import type { MenuItem, StoreSettings } from "@/types/domain";
 import { HeroSection } from "@/components/storefront/HeroSection";
 import { ItemDetailSheet } from "@/components/storefront/ItemDetailSheet";
@@ -20,8 +17,9 @@ import { OrderDrawer } from "@/components/storefront/OrderDrawer";
 const BAG_STORAGE_KEY = "hf_customer_bag_v1";
 
 export function StorefrontClient() {
-  const [menu, setMenu] = useState<readonly MenuItem[]>(STARTER_MENU_ITEMS);
-  const [isStarterPreview, setIsStarterPreview] = useState(true);
+  const [menu, setMenu] = useState<readonly MenuItem[]>([]);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [menuError, setMenuError] = useState<string | null>(null);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -62,11 +60,6 @@ export function StorefrontClient() {
     const unsub = onSnapshot(
       q,
       (snap) => {
-        if (snap.empty) {
-          setMenu(STARTER_MENU_ITEMS);
-          setIsStarterPreview(true);
-          return;
-        }
         const liveItems: MenuItem[] = snap.docs.map((d) => {
           const raw = d.data();
           return {
@@ -92,10 +85,12 @@ export function StorefrontClient() {
           };
         });
         setMenu(liveItems);
-        setIsStarterPreview(false);
+        setMenuError(null);
+        setMenuLoading(false);
       },
       () => {
-        setMenu(STARTER_MENU_ITEMS);
+        setMenuError("Unable to load the menu right now. Please refresh in a moment.");
+        setMenuLoading(false);
       },
     );
 
@@ -141,8 +136,26 @@ export function StorefrontClient() {
     return () => unsub();
   }, []);
 
-  const totalItems = countCartItems(quantities);
-  const { totalCents } = computeCartSummary(menu, quantities);
+  // Drop stale quantities for items removed from the live menu once loaded
+  useEffect(() => {
+    if (menuLoading) return;
+    const validIds = new Set(menu.map((item) => item.id));
+    setQuantities((prev) => {
+      let changed = false;
+      const next: Record<string, number> = {};
+      for (const [id, qty] of Object.entries(prev)) {
+        if (validIds.has(id) && qty > 0) {
+          next[id] = qty;
+        } else if (qty > 0 || id in prev) {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [menu, menuLoading]);
+
+  const { lines, totalCents } = computeCartSummary(menu, quantities);
+  const totalItems = lines.reduce((sum, line) => sum + line.quantity, 0);
 
   const handleIncrement = (id: string) => {
     setQuantities((prev) => ({
@@ -171,10 +184,15 @@ export function StorefrontClient() {
       />
 
       <main id="main-content" className="flex-1">
-        <HeroSection settings={settings} menuCount={menu.length} />
+        <HeroSection
+          settings={settings}
+          menuCount={menu.length}
+          isLoadingMenu={menuLoading}
+        />
         <MenuShowcase
           items={menu}
-          isStarterPreview={isStarterPreview}
+          isLoading={menuLoading}
+          errorMessage={menuError}
           isKitchenOpen={settings.isKitchenOpen}
           quantities={quantities}
           onIncrement={handleIncrement}

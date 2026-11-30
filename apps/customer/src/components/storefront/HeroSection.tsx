@@ -7,9 +7,11 @@ import { Container } from "@/components/ui/Container";
 export function HeroSection({
   settings,
   menuCount,
+  isLoadingMenu = false,
 }: {
   settings: StoreSettings;
   menuCount: number;
+  isLoadingMenu?: boolean;
 }) {
   return (
     <section
@@ -49,7 +51,9 @@ export function HeroSection({
                 </span>
               </div>
               <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                The Complete Bowl · {menuCount} fresh salads · {settings.serviceHours}
+                {isLoadingMenu
+                  ? `The Complete Bowl · ${settings.serviceHours}`
+                  : `The Complete Bowl · ${menuCount} ${menuCount === 1 ? "fresh salad" : "fresh salads"} · ${settings.serviceHours}`}
               </p>
               <p className="mt-0.5 hidden items-center gap-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
                 <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />
