@@ -3,13 +3,11 @@
 import Link from "next/link";
 import {
   Leaf,
-  LogOut,
   MapPin,
   PackageCheck,
   ShoppingBag,
   UserCircle2,
 } from "lucide-react";
-import { useCustomerAuth } from "@/components/providers/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
@@ -24,8 +22,6 @@ export function Navbar({
   onOpenBag,
   brandName = "Healthy Foods",
 }: NavbarProps) {
-  const { user, profile, logout } = useCustomerAuth();
-
   return (
     <header className="glass-bar sticky top-0 z-40 border-b border-[var(--border-subtle)]">
       <a
@@ -77,47 +73,16 @@ export function Navbar({
             <MapPin className="h-4 w-4" aria-hidden="true" />
             <span>Addresses</span>
           </Link>
+          <Link
+            href="/account"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap py-2 transition-colors hover:text-[var(--accent-primary)]"
+          >
+            <UserCircle2 className="h-4 w-4" aria-hidden="true" />
+            <span>Account</span>
+          </Link>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {user ? (
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] md:px-3 md:py-1.5">
-                <UserCircle2
-                  className="h-4 w-4 text-[var(--accent-primary)]"
-                  aria-hidden="true"
-                />
-                <span className="max-w-20 truncate md:max-w-28">
-                  {profile?.name ?? "Customer"}
-                </span>
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void logout()}
-                aria-label="Sign out"
-                className="min-h-9 px-2.5"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
-          ) : (
-            <div className="hidden items-center gap-2 md:flex">
-              <Link
-                href="/login"
-                className="inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/signup"
-                className="inline-flex min-h-10 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
-              >
-                Create Account
-              </Link>
-            </div>
-          )}
-
+        <div className="flex shrink-0 items-center">
           {onOpenBag && (
             <Button
               variant={totalItems > 0 ? "primary" : "outline"}

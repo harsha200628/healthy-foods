@@ -3,12 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MapPin, PackageCheck, UserCircle2, UtensilsCrossed } from "lucide-react";
-import { useCustomerAuth } from "@/components/providers/AuthProvider";
 
 export function MobileTabBar() {
   const pathname = usePathname();
-  const { user } = useCustomerAuth();
-
   const normalized = pathname.replace(/\/+$/, "") || "/";
 
   const tabs = [
@@ -31,10 +28,13 @@ export function MobileTabBar() {
       active: normalized === "/addresses",
     },
     {
-      href: user ? "/addresses" : "/login",
-      label: user ? "Account" : "Sign In",
+      href: "/account",
+      label: "Account",
       icon: UserCircle2,
-      active: normalized === "/login" || normalized === "/signup",
+      active:
+        normalized === "/account" ||
+        normalized === "/login" ||
+        normalized === "/signup",
     },
   ] as const;
 
