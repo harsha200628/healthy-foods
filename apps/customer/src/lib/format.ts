@@ -1,11 +1,13 @@
 import type { MenuItem } from "@/types/domain";
 
-export function formatPrice(cents: number): string {
-  return new Intl.NumberFormat("en-US", {
+export function formatPrice(paise: number): string {
+  const hasFraction = paise % 100 !== 0;
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(cents / 100);
+    currency: "INR",
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(paise / 100);
 }
 
 export function countCartItems(quantities: Record<string, number>): number {

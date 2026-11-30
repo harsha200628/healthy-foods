@@ -73,7 +73,7 @@ export const MenuItemFormSchema = z.object({
   description: z.string().trim().min(4, "Description must be at least 4 characters").max(800),
   ingredientsCsv: z.string().trim().max(500).optional().default(""),
   dressing: z.string().trim().max(140).optional().default(""),
-  priceDollars: z.coerce.number().min(0.5, "Price must be at least $0.50").max(5000),
+  priceInr: z.coerce.number().min(10, "Price must be at least ₹10").max(5000),
   calories: z.coerce.number().int().min(0).max(5000),
   proteinGrams: z.coerce.number().int().min(0).max(500),
   prepMinutes: z.coerce.number().int().min(1).max(240),

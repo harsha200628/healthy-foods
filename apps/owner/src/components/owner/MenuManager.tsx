@@ -6,6 +6,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -39,7 +40,7 @@ interface FormDraft {
   description: string;
   ingredientsCsv: string;
   dressing: string;
-  priceDollars: string;
+  priceInr: string;
   calories: string;
   proteinGrams: string;
   prepMinutes: string;
@@ -57,7 +58,7 @@ function emptyDraft(nextIndex: number): FormDraft {
     description: "",
     ingredientsCsv: "",
     dressing: "",
-    priceDollars: "10.00",
+    priceInr: "149",
     calories: "380",
     proteinGrams: "15",
     prepMinutes: "10",
@@ -76,7 +77,10 @@ function itemToDraft(item: MenuItem): FormDraft {
     description: item.description,
     ingredientsCsv: item.ingredients.join(", "),
     dressing: item.dressing,
-    priceDollars: (item.priceCents / 100).toFixed(2),
+    priceInr:
+      item.priceCents % 100 === 0
+        ? String(item.priceCents / 100)
+        : (item.priceCents / 100).toFixed(2),
     calories: String(item.calories),
     proteinGrams: String(item.proteinGrams),
     prepMinutes: String(item.prepMinutes),
@@ -96,6 +100,7 @@ export function MenuManager() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmReplaceMenu, setConfirmReplaceMenu] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
@@ -146,6 +151,10 @@ export function MenuManager() {
     setSeeding(true);
     setFormError(null);
     try {
+      const existing = await getDocs(collection(firestoreDb, "menuItems"));
+      for (const existingDoc of existing.docs) {
+        await deleteDoc(doc(firestoreDb, "menuItems", existingDoc.id));
+      }
       for (const starter of STARTER_SEED_ITEMS) {
         await setDoc(doc(firestoreDb, "menuItems", starter.id), {
           itemNumber: starter.itemNumber,
@@ -166,8 +175,9 @@ export function MenuManager() {
           updatedAt: serverTimestamp(),
         });
       }
+      setConfirmReplaceMenu(false);
     } catch {
-      setFormError("Could not seed starter bowls. Check Firestore permissions.");
+      setFormError("Could not load Nutri Bowl menu. Check Firestore permissions.");
     } finally {
       setSeeding(false);
     }
@@ -221,7 +231,7 @@ export function MenuManager() {
       description: v.description,
       ingredients,
       dressing: v.dressing,
-      priceCents: Math.round(v.priceDollars * 100),
+      priceCents: Math.round(v.priceInr * 100),
       calories: v.calories,
       proteinGrams: v.proteinGrams,
       prepMinutes: v.prepMinutes,
@@ -270,23 +280,59 @@ export function MenuManager() {
             Menu &amp; Photo Manager
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Add new salads, upload fresh photos, edit descriptions and prices,
-            or delete items. Updates sync live to the Customer Website.
+            Add bowls, shakes &amp; bites, upload fresh photos, edit descriptions
+            and INR prices, or delete items. Updates sync live to Nutri Bowl.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setDraft(emptyDraft(items.length + 1));
-            setEditingId("new");
-            setFormError(null);
-          }}
-          className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-primary-hover)] sm:w-auto"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add New Salad Item</span>
-        </button>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          {!loading && items.length > 0 && (
+            confirmReplaceMenu ? (
+              <div className="flex flex-wrap items-center gap-2 rounded-full border border-[#b7dfc3] bg-[var(--bg-accent-soft)] px-3 py-1.5">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  Replace current menu with all 19 Nutri Bowl items?
+                </span>
+                <button
+                  type="button"
+                  disabled={seeding}
+                  onClick={() => void handleSeedStarterBowls()}
+                  className="cursor-pointer rounded-full bg-[var(--accent-primary)] px-3 py-1 text-xs font-bold text-white disabled:opacity-50"
+                >
+                  {seeding ? "Loading..." : "Confirm"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReplaceMenu(false)}
+                  className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-bold"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmReplaceMenu(true)}
+                className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] sm:flex-initial"
+              >
+                <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>Sync 19-Item Menu</span>
+              </button>
+            )
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(emptyDraft(items.length + 1));
+              setEditingId("new");
+              setFormError(null);
+            }}
+            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-primary-hover)] sm:w-auto"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Menu Item</span>
+          </button>
+        </div>
       </div>
 
       {!loading && items.length === 0 && (
@@ -297,8 +343,9 @@ export function MenuManager() {
                 Your live Firestore menu is empty
               </h2>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Load the 4 starter salads (Item 1 – Item 4) into Firestore in
-                one click so you can customize or replace them anytime.
+                Load all 19 Nutri Bowl menu items (Power Sip Station, Nutri Bowl,
+                Protein Meat Bowls, Eggstra Power Bowls, Fruity Bites &amp; Bread
+                &amp; Beyond) with INR pricing in one click.
               </p>
             </div>
             <button
@@ -309,7 +356,7 @@ export function MenuManager() {
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>
-                {seeding ? "Loading 4 Bowls..." : "Load Starter 4 Bowls"}
+                {seeding ? "Loading 19 Items..." : "Load All 19 Nutri Bowl Items"}
               </span>
             </button>
           </div>
@@ -324,7 +371,7 @@ export function MenuManager() {
         >
           <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
             <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-              {editingId === "new" ? "Add New Salad Item" : "Edit Salad Item"}
+              {editingId === "new" ? "Add New Menu Item" : "Edit Menu Item"}
             </h2>
             <button
               type="button"
@@ -511,16 +558,16 @@ export function MenuManager() {
                     htmlFor="item-price"
                     className="block text-xs font-semibold"
                   >
-                    Price ($)
+                    Price (₹ INR)
                   </label>
                   <input
                     id="item-price"
                     type="number"
-                    step="0.01"
-                    min="0.50"
-                    value={draft.priceDollars}
+                    step="1"
+                    min="10"
+                    value={draft.priceInr}
                     onChange={(e) =>
-                      setDraft((p) => ({ ...p, priceDollars: e.target.value }))
+                      setDraft((p) => ({ ...p, priceInr: e.target.value }))
                     }
                     className="mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
                   />
@@ -658,7 +705,7 @@ export function MenuManager() {
               disabled={saving || uploadingImage}
               className="min-h-11 cursor-pointer rounded-full bg-[var(--accent-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
             >
-              {saving ? "Saving to Firestore..." : "Save Salad Item"}
+              {saving ? "Saving to Firestore..." : "Save Menu Item"}
             </button>
           </div>
         </form>

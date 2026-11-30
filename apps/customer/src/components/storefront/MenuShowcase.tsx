@@ -74,8 +74,8 @@ export function MenuShowcase({
             type="search"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search salads, ingredients..."
-            aria-label="Search salads"
+            placeholder="Search bowls, shakes, toasts..."
+            aria-label="Search menu items"
             className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-10 pr-9 text-sm text-[var(--text-primary)] shadow-2xs placeholder:text-[var(--text-muted)]"
           />
           {searchText && (
@@ -125,7 +125,7 @@ export function MenuShowcase({
             id="menu-heading"
             className="text-sm font-bold text-[var(--text-primary)] sm:text-base"
           >
-            {isLoading ? "Fresh Salads" : `Fresh Salads (${filteredItems.length})`}
+            {isLoading ? "Menu" : `Menu (${filteredItems.length})`}
           </h2>
         </div>
 
@@ -180,6 +180,9 @@ export function MenuShowcase({
             {filteredItems.map((item) => {
               const qty = quantities[item.id] ?? 0;
               const canOrder = isKitchenOpen && item.isAvailable;
+              const isNonVegOrEgg = item.dietaryTags.some((t) =>
+                /non-veg|chicken|egg|meat/i.test(t),
+              );
 
               return (
                 <article
@@ -214,14 +217,30 @@ export function MenuShowcase({
                       )}
                     </button>
 
-                    {/* Micro metadata line (veg dot + prep/protein pill) */}
+                    {/* Micro metadata line (veg/non-veg symbol + protein pill) */}
                     <div className="mt-2 flex items-center justify-between gap-1">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--accent-primary)]">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+                          isNonVegOrEgg
+                            ? "text-[#b91c1c]"
+                            : "text-[var(--accent-primary)]"
+                        }`}
+                      >
                         <span
-                          className="inline-flex h-3 w-3 items-center justify-center rounded-[3px] border border-[var(--accent-primary)]"
+                          className={`inline-flex h-3 w-3 items-center justify-center rounded-[3px] border ${
+                            isNonVegOrEgg
+                              ? "border-[#b91c1c]"
+                              : "border-[var(--accent-primary)]"
+                          }`}
                           aria-hidden="true"
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isNonVegOrEgg
+                                ? "bg-[#b91c1c]"
+                                : "bg-[var(--accent-primary)]"
+                            }`}
+                          />
                         </span>
                         <span className="truncate">
                           {item.proteinGrams}g protein

@@ -53,7 +53,7 @@ export function HeroSection({
               <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
                 {isLoadingMenu
                   ? `The Complete Bowl · ${settings.serviceHours}`
-                  : `The Complete Bowl · ${menuCount} ${menuCount === 1 ? "fresh salad" : "fresh salads"} · ${settings.serviceHours}`}
+                  : `The Complete Bowl · ${menuCount} ${menuCount === 1 ? "fresh item" : "fresh items"} · ${settings.serviceHours}`}
               </p>
               <p className="mt-0.5 hidden items-center gap-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
                 <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />

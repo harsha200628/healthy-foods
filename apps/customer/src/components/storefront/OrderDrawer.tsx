@@ -71,7 +71,7 @@ export function OrderDrawer({
               id="drawer-heading"
               className="font-serif text-xl font-semibold text-[var(--text-primary)]"
             >
-              Your Salad Bag
+              Your Nutri Bag
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
               Delivered to your saved address
