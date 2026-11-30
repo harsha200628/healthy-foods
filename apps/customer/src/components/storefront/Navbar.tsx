@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  CalendarCheck2,
   Leaf,
   MapPin,
   PackageCheck,
@@ -58,6 +59,13 @@ export function Navbar({
             className="whitespace-nowrap py-2 transition-colors hover:text-[var(--accent-primary)]"
           >
             Menu
+          </Link>
+          <Link
+            href="/subscriptions"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap py-2 transition-colors hover:text-[var(--accent-primary)]"
+          >
+            <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+            <span>Plans</span>
           </Link>
           <Link
             href="/orders"

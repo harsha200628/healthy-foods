@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  CalendarCheck2,
   ChevronRight,
   LogOut,
   MapPin,
@@ -199,6 +200,26 @@ export default function AccountPage() {
 
               {/* Quick Navigation Rows */}
               <div className="grid gap-3 sm:grid-cols-2">
+                <Link
+                  href="/subscriptions"
+                  className="flex items-center justify-between rounded-2xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)]/55 p-4 shadow-2xs transition-colors hover:bg-[var(--bg-accent-soft)] sm:col-span-2"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white">
+                      <CalendarCheck2 className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-[var(--text-primary)]">
+                        Weekly &amp; Monthly Meal Plans
+                      </span>
+                      <span className="block text-xs text-[var(--text-secondary)]">
+                        Apply for 6-day or 24-day delivery plans &amp; save up to 15%
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                </Link>
+
                 <Link
                   href="/orders"
                   className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-2xs transition-colors hover:bg-[var(--bg-elevated)]"

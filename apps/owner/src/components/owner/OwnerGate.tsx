@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
+  CalendarCheck2,
   ClipboardList,
   Leaf,
   LogOut,
@@ -16,6 +17,7 @@ import { useOwnerAuth } from "@/components/providers/OwnerAuthProvider";
 
 const NAV_ITEMS = [
   { href: "/", label: "Orders", desktopLabel: "Live Orders", icon: ClipboardList },
+  { href: "/subscriptions", label: "Plans", desktopLabel: "Subscriptions", icon: CalendarCheck2 },
   { href: "/menu", label: "Menu", desktopLabel: "Menu & Photos", icon: UtensilsCrossed },
   { href: "/settings", label: "Settings", desktopLabel: "Kitchen Settings", icon: Settings },
 ] as const;
@@ -168,7 +170,7 @@ export function OwnerGate({ children }: { children: ReactNode }) {
         aria-label="Owner mobile navigation"
         className="glass-bar pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 px-2 pt-1.5">
+        <div className="mx-auto grid max-w-md grid-cols-4 px-2 pt-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = normalized === item.href;

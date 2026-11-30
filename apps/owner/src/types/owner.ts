@@ -2,6 +2,37 @@ import { z } from "zod";
 
 export type OrderStatus = "pending" | "accepted" | "declined" | "delivered";
 
+export type SubscriptionPlanType = "weekly" | "monthly";
+export type SubscriptionStatus =
+  | "pending"
+  | "active"
+  | "paused"
+  | "declined"
+  | "completed";
+
+export interface SubscriptionRecord {
+  readonly id: string;
+  readonly subscriptionCode: string;
+  readonly customerUid: string;
+  readonly customerName: string;
+  readonly customerPhone: string;
+  readonly planType: SubscriptionPlanType;
+  readonly planLabel: string;
+  readonly deliveriesCount: number;
+  readonly discountPercent: number;
+  readonly itemId: string;
+  readonly itemTitle: string;
+  readonly dailyUnitPriceCents: number;
+  readonly totalCents: number;
+  readonly startDate: string;
+  readonly deliverySlot: string;
+  readonly deliveryAddress: DeliveryAddress;
+  readonly customerNote: string;
+  readonly status: SubscriptionStatus;
+  readonly ownerNote: string;
+  readonly createdAtMs: number;
+}
+
 export interface MenuItem {
   readonly id: string;
   readonly itemNumber: string;

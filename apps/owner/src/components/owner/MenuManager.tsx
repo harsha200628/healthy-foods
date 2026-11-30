@@ -100,7 +100,6 @@ export function MenuManager() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [confirmReplaceMenu, setConfirmReplaceMenu] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
@@ -175,7 +174,6 @@ export function MenuManager() {
           updatedAt: serverTimestamp(),
         });
       }
-      setConfirmReplaceMenu(false);
     } catch {
       setFormError("Could not load Nutri Bowl menu. Check Firestore permissions.");
     } finally {
@@ -285,54 +283,18 @@ export function MenuManager() {
           </p>
         </div>
 
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          {!loading && items.length > 0 && (
-            confirmReplaceMenu ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-full border border-[#b7dfc3] bg-[var(--bg-accent-soft)] px-3 py-1.5">
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  Replace current menu with all 19 Nutri Bowl items?
-                </span>
-                <button
-                  type="button"
-                  disabled={seeding}
-                  onClick={() => void handleSeedStarterBowls()}
-                  className="cursor-pointer rounded-full bg-[var(--accent-primary)] px-3 py-1 text-xs font-bold text-white disabled:opacity-50"
-                >
-                  {seeding ? "Loading..." : "Confirm"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReplaceMenu(false)}
-                  className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-bold"
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmReplaceMenu(true)}
-                className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] sm:flex-initial"
-              >
-                <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                <span>Sync 19-Item Menu</span>
-              </button>
-            )
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setDraft(emptyDraft(items.length + 1));
-              setEditingId("new");
-              setFormError(null);
-            }}
-            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-primary-hover)] sm:w-auto"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Add Menu Item</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(emptyDraft(items.length + 1));
+            setEditingId("new");
+            setFormError(null);
+          }}
+          className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-primary-hover)] sm:w-auto"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Add Menu Item</span>
+        </button>
       </div>
 
       {!loading && items.length === 0 && (

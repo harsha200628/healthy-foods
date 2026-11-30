@@ -53,6 +53,40 @@ export function generateOrderCode(): string {
   return code;
 }
 
+export function generateSubscriptionCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "NB-SUB-";
+  for (let i = 0; i < 5; i += 1) {
+    code += chars[Math.floor(Math.random() * chars.length)] ?? "X";
+  }
+  return code;
+}
+
+export function computeSubscriptionTotalCents(
+  dailyUnitPriceCents: number,
+  deliveriesCount: number,
+  discountPercent: number,
+): {
+  regularTotalCents: number;
+  discountedTotalCents: number;
+  savingsCents: number;
+  effectiveDailyCents: number;
+} {
+  const regularTotalCents = dailyUnitPriceCents * deliveriesCount;
+  const discountedTotalCents = Math.max(
+    100,
+    Math.round((regularTotalCents * (100 - discountPercent)) / 100),
+  );
+  const savingsCents = Math.max(0, regularTotalCents - discountedTotalCents);
+  const effectiveDailyCents = Math.round(discountedTotalCents / deliveriesCount);
+  return {
+    regularTotalCents,
+    discountedTotalCents,
+    savingsCents,
+    effectiveDailyCents,
+  };
+}
+
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /**

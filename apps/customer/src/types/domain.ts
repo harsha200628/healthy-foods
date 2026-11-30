@@ -2,6 +2,66 @@ import { z } from "zod";
 
 export type OrderStatus = "pending" | "accepted" | "declined" | "delivered";
 
+export type SubscriptionPlanType = "weekly" | "monthly";
+export type SubscriptionStatus =
+  | "pending"
+  | "active"
+  | "paused"
+  | "declined"
+  | "completed";
+
+export const SUBSCRIPTION_PLAN_META: Record<
+  SubscriptionPlanType,
+  {
+    label: string;
+    shortLabel: string;
+    deliveriesCount: number;
+    discountPercent: number;
+    cadence: string;
+    perks: readonly string[];
+  }
+> = {
+  weekly: {
+    label: "Weekly Plan · 6 Days (Mon–Sat)",
+    shortLabel: "Weekly (6 Days)",
+    deliveriesCount: 6,
+    discountPercent: 10,
+    cadence: "6 fresh deliveries over 1 week (Mon–Sat)",
+    perks: ["Save 10% on every bowl", "Fixed daily delivery slot", "Skip or swap via kitchen note"],
+  },
+  monthly: {
+    label: "Monthly Plan · 24 Days (4 Weeks)",
+    shortLabel: "Monthly (24 Days)",
+    deliveriesCount: 24,
+    discountPercent: 15,
+    cadence: "24 fresh deliveries over 4 weeks (Mon–Sat)",
+    perks: ["Save 15% maximum value", "Priority kitchen prep", "Flexible bowl rotation requests"],
+  },
+};
+
+export interface SubscriptionRecord {
+  readonly id: string;
+  readonly subscriptionCode: string;
+  readonly customerUid: string;
+  readonly customerName: string;
+  readonly customerPhone: string;
+  readonly planType: SubscriptionPlanType;
+  readonly planLabel: string;
+  readonly deliveriesCount: number;
+  readonly discountPercent: number;
+  readonly itemId: string;
+  readonly itemTitle: string;
+  readonly dailyUnitPriceCents: number;
+  readonly totalCents: number;
+  readonly startDate: string;
+  readonly deliverySlot: string;
+  readonly deliveryAddress: Omit<SavedAddress, "id" | "isDefault">;
+  readonly customerNote: string;
+  readonly status: SubscriptionStatus;
+  readonly ownerNote: string;
+  readonly createdAtMs: number;
+}
+
 export const DELIVERY_WINDOWS = [
   "morning-11am",
   "lunch-1230pm",

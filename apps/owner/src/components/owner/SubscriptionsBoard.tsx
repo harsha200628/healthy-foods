@@ -1,0 +1,445 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  collection,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+} from "firebase/firestore";
+import {
+  CalendarCheck2,
+  Check,
+  CheckCheck,
+  ExternalLink,
+  MapPin,
+  PauseCircle,
+  Phone,
+  PlayCircle,
+  XCircle,
+} from "lucide-react";
+import { firestoreDb, formatPrice } from "@/lib/firebase";
+import type { SubscriptionRecord, SubscriptionStatus } from "@/types/owner";
+
+type FilterTab = "all" | SubscriptionStatus;
+
+const SUB_STATUS_BADGE: Record<
+  SubscriptionStatus,
+  { label: string; classes: string }
+> = {
+  pending: {
+    label: "Pending Approval",
+    classes: "bg-[#fef3c7] text-[#b45309] border-[#fde68a]",
+  },
+  active: {
+    label: "Active Plan",
+    classes: "bg-[#e3f1e7] text-[#156e39] border-[#b7dfc3]",
+  },
+  paused: {
+    label: "Paused",
+    classes: "bg-[#eef2f6] text-[#334155] border-[#cbd5e1]",
+  },
+  declined: {
+    label: "Declined",
+    classes: "bg-[#fee2e2] text-[#b91c1c] border-[#fecaca]",
+  },
+  completed: {
+    label: "Completed",
+    classes: "bg-[#eef2f6] text-[#334155] border-[#cbd5e1]",
+  },
+};
+
+export function SubscriptionsBoard() {
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<FilterTab>("all");
+  const [notesBySub, setNotesBySub] = useState<Record<string, string>>({});
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const q = query(
+      collection(firestoreDb, "subscriptions"),
+      orderBy("createdAt", "desc"),
+    );
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const next: SubscriptionRecord[] = snap.docs.map((d) => {
+          const raw = d.data();
+          const created = raw.createdAt as { toMillis?: () => number } | null;
+          return {
+            id: d.id,
+            subscriptionCode: String(raw.subscriptionCode ?? d.id),
+            customerUid: String(raw.customerUid ?? ""),
+            customerName: String(raw.customerName ?? ""),
+            customerPhone: String(raw.customerPhone ?? ""),
+            planType: (raw.planType as SubscriptionRecord["planType"]) ?? "weekly",
+            planLabel: String(raw.planLabel ?? "Weekly Plan"),
+            deliveriesCount: Number(raw.deliveriesCount ?? 6),
+            discountPercent: Number(raw.discountPercent ?? 10),
+            itemId: String(raw.itemId ?? ""),
+            itemTitle: String(raw.itemTitle ?? ""),
+            dailyUnitPriceCents: Number(raw.dailyUnitPriceCents ?? 0),
+            totalCents: Number(raw.totalCents ?? 0),
+            startDate: String(raw.startDate ?? ""),
+            deliverySlot: String(raw.deliverySlot ?? ""),
+            deliveryAddress:
+              raw.deliveryAddress as SubscriptionRecord["deliveryAddress"],
+            customerNote: String(raw.customerNote ?? ""),
+            status: (raw.status as SubscriptionStatus) ?? "pending",
+            ownerNote: String(raw.ownerNote ?? ""),
+            createdAtMs: created?.toMillis ? created.toMillis() : Date.now(),
+          };
+        });
+        setSubscriptions(next);
+        setLoading(false);
+      },
+      () => {
+        setLoading(false);
+      },
+    );
+
+    return () => unsub();
+  }, []);
+
+  const counts = useMemo(() => {
+    const map: Record<FilterTab, number> = {
+      all: subscriptions.length,
+      pending: 0,
+      active: 0,
+      paused: 0,
+      declined: 0,
+      completed: 0,
+    };
+    for (const s of subscriptions) {
+      map[s.status] += 1;
+    }
+    return map;
+  }, [subscriptions]);
+
+  const filteredSubs =
+    activeTab === "all"
+      ? subscriptions
+      : subscriptions.filter((s) => s.status === activeTab);
+
+  async function updateSubscriptionStatus(
+    sub: SubscriptionRecord,
+    nextStatus: SubscriptionStatus,
+  ) {
+    setActionError(null);
+    setUpdatingId(sub.id);
+    try {
+      const note = (notesBySub[sub.id] ?? sub.ownerNote ?? "").trim();
+      await updateDoc(doc(firestoreDb, "subscriptions", sub.id), {
+        status: nextStatus,
+        ownerNote: note,
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      setActionError("Could not update subscription status. Please retry.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
+          Weekly &amp; Monthly Subscriptions
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          Review incoming Weekly (6-day) and Monthly (24-day) meal plan
+          applications, accept them to activate daily prep, or pause/complete
+          anytime.
+        </p>
+      </div>
+
+      {/* Active plans daily prep summary */}
+      {counts.active > 0 && (
+        <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-5">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
+            <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+            <span>
+              Active Subscribers Daily Prep ({counts.active}{" "}
+              {counts.active === 1 ? "plan" : "plans"})
+            </span>
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {subscriptions
+              .filter((s) => s.status === "active")
+              .map((s) => (
+                <span
+                  key={s.id}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#a8d5b5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
+                >
+                  <span className="font-bold text-[var(--accent-primary)]">
+                    {s.itemTitle}
+                  </span>
+                  <span className="text-[var(--text-muted)]">
+                    · {s.customerName} ({s.deliverySlot.split("·")[0]?.trim()})
+                  </span>
+                </span>
+              ))}
+          </div>
+        </div>
+      )}
+
+      {/* Filter Pills */}
+      <div className="flex flex-wrap gap-2">
+        {(
+          ["all", "pending", "active", "paused", "declined", "completed"] as const
+        ).map((tab) => {
+          const active = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`min-h-10 cursor-pointer rounded-full border px-4 text-xs font-semibold capitalize transition-colors ${
+                active
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+              }`}
+            >
+              {tab} ({counts[tab]})
+            </button>
+          );
+        })}
+      </div>
+
+      {actionError && (
+        <p
+          role="alert"
+          className="rounded-2xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[var(--danger)]"
+        >
+          {actionError}
+        </p>
+      )}
+
+      {loading ? (
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-sm text-[var(--text-muted)]">
+          Loading subscription applications...
+        </div>
+      ) : filteredSubs.length === 0 ? (
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
+          No {activeTab === "all" ? "" : activeTab} subscriptions right now.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filteredSubs.map((sub) => {
+            const badge = SUB_STATUS_BADGE[sub.status];
+            const isUpdating = updatingId === sub.id;
+            const addr = sub.deliveryAddress;
+
+            return (
+              <article
+                key={sub.id}
+                className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
+                        {sub.subscriptionCode}
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.classes}`}
+                      >
+                        {badge.label}
+                      </span>
+                      <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                        {sub.planType === "monthly" ? "Monthly · 24 Days" : "Weekly · 6 Days"}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-base font-semibold text-[var(--text-primary)]">
+                      {sub.customerName}{" "}
+                      <a
+                        href={`tel:${sub.customerPhone}`}
+                        className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] underline"
+                      >
+                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        {sub.customerPhone}
+                      </a>
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Applied{" "}
+                      {new Date(sub.createdAtMs).toLocaleString(undefined, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}{" "}
+                      · Starts {sub.startDate} · {sub.deliverySlot}
+                    </p>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="font-serif text-2xl font-bold text-[var(--accent-primary)]">
+                      {formatPrice(sub.totalCents)}
+                    </p>
+                    <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                      {sub.deliveriesCount} bowls · Save {sub.discountPercent}%
+                    </p>
+                  </div>
+                </div>
+
+                {/* Plan Item & Delivery Address */}
+                <div className="mt-4 grid gap-4 lg:grid-cols-12">
+                  <div className="rounded-2xl bg-[var(--bg-elevated)]/65 p-4 lg:col-span-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Subscribed Daily Item
+                    </p>
+                    <p className="mt-1.5 text-base font-bold text-[var(--text-primary)]">
+                      {sub.itemTitle}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      Regular price {formatPrice(sub.dailyUnitPriceCents)}/day ·{" "}
+                      {sub.deliveriesCount} scheduled deliveries
+                    </p>
+                    {sub.customerNote && (
+                      <p className="mt-2.5 rounded-xl bg-white p-2.5 text-xs text-[var(--text-secondary)]">
+                        <strong>Customer Request:</strong> {sub.customerNote}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 lg:col-span-7">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <MapPin className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                        <span>Delivery Location — {addr.label}</span>
+                      </p>
+
+                      {addr.mapsUrl && (
+                        <a
+                          href={addr.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                        >
+                          <span>Open Delivery Pin</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="mt-2 space-y-1 text-sm text-[var(--text-secondary)]">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {addr.recipientName} · {addr.phone}
+                      </p>
+                      <p>
+                        {addr.addressLine1}
+                        {addr.addressLine2 ? `, ${addr.addressLine2}` : ""}
+                      </p>
+                      <p>
+                        {addr.landmark ? `Landmark: ${addr.landmark} · ` : ""}
+                        {addr.city}, {addr.postalCode}
+                      </p>
+                      {addr.deliveryNotes && (
+                        <p className="text-xs text-[var(--text-muted)]">
+                          Instructions: {addr.deliveryNotes}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Owner Action Controls */}
+                <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <input
+                    type="text"
+                    placeholder="Kitchen note for subscriber (e.g., Plan approved! Starting tomorrow)"
+                    value={notesBySub[sub.id] ?? sub.ownerNote}
+                    onChange={(e) =>
+                      setNotesBySub((prev) => ({
+                        ...prev,
+                        [sub.id]: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-primary)] sm:max-w-md"
+                  />
+
+                  <div className="flex flex-wrap gap-2">
+                    {sub.status === "pending" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => void updateSubscriptionStatus(sub, "active")}
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                        >
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Accept Subscription</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => void updateSubscriptionStatus(sub, "declined")}
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
+                        >
+                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Decline</span>
+                        </button>
+                      </>
+                    )}
+
+                    {sub.status === "active" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => void updateSubscriptionStatus(sub, "paused")}
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                        >
+                          <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Pause</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => void updateSubscriptionStatus(sub, "completed")}
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Mark Completed</span>
+                        </button>
+                      </>
+                    )}
+
+                    {sub.status === "paused" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => void updateSubscriptionStatus(sub, "active")}
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                        >
+                          <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Resume Active</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => void updateSubscriptionStatus(sub, "completed")}
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Mark Completed</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

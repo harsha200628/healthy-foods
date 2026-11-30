@@ -85,6 +85,33 @@ rules_version = '2';
 //     - createdAt: timestamp (required)
 //     - updatedAt: timestamp (required)
 //
+// Collection: subscriptions/{subscriptionId}
+//   Customer recurring salad subscriptions (PII). Readable by owning customer or Owner.
+//   Creatable by authenticated customer with customerUid == request.auth.uid,
+//   initial status 'pending', ownerNote '', and server timestamps.
+//   Updatable only by Owner (status, ownerNote, updatedAt only). Deletion disabled.
+//   Fields (20 exact keys):
+//     - subscriptionCode: string (required, 4..24)
+//     - customerUid: string (required, matches request.auth.uid on create)
+//     - customerName: string (required, 2..80)
+//     - customerPhone: string (required, 7..25)
+//     - planType: string (required, 'weekly' | 'monthly')
+//     - planLabel: string (required, 2..80)
+//     - deliveriesCount: int (required, 1..60)
+//     - discountPercent: int (required, 0..50)
+//     - itemId: string (required, 1..80)
+//     - itemTitle: string (required, 2..100)
+//     - dailyUnitPriceCents: int (required, 1..500000)
+//     - totalCents: int (required, 1..15000000)
+//     - startDate: string (required, 8..20)
+//     - deliverySlot: string (required, 2..60)
+//     - deliveryAddress: map (required, exact 10 string keys)
+//     - customerNote: string (required, 0..300)
+//     - status: string (required, 'pending' on create; enum on owner update)
+//     - ownerNote: string (required, '' on create; 0..300 on owner update)
+//     - createdAt: timestamp (required, == request.time on create, immutable on update)
+//     - updatedAt: timestamp (required, == request.time on create and update)
+//
 // ============================================================================
 
 service cloud.firestore {
@@ -289,6 +316,72 @@ service cloud.firestore {
         && newData.updatedAt is timestamp;
     }
 
+    function isValidSubscription(data) {
+      let requiredFields = [
+        'subscriptionCode',
+        'customerUid',
+        'customerName',
+        'customerPhone',
+        'planType',
+        'planLabel',
+        'deliveriesCount',
+        'discountPercent',
+        'itemId',
+        'itemTitle',
+        'dailyUnitPriceCents',
+        'totalCents',
+        'startDate',
+        'deliverySlot',
+        'deliveryAddress',
+        'customerNote',
+        'status',
+        'ownerNote',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasExactFields(data, requiredFields)
+        && isNonEmptyString(data.subscriptionCode, 4, 24)
+        && isNonEmptyString(data.customerUid, 1, 128)
+        && isNonEmptyString(data.customerName, 2, 80)
+        && isNonEmptyString(data.customerPhone, 7, 25)
+        && data.planType is string
+        && data.planType in ['weekly', 'monthly']
+        && isNonEmptyString(data.planLabel, 2, 80)
+        && data.deliveriesCount is int
+        && data.deliveriesCount >= 1
+        && data.deliveriesCount <= 60
+        && data.discountPercent is int
+        && data.discountPercent >= 0
+        && data.discountPercent <= 50
+        && isNonEmptyString(data.itemId, 1, 80)
+        && isNonEmptyString(data.itemTitle, 2, 100)
+        && data.dailyUnitPriceCents is int
+        && data.dailyUnitPriceCents >= 1
+        && data.dailyUnitPriceCents <= 500000
+        && data.totalCents is int
+        && data.totalCents >= 1
+        && data.totalCents <= 15000000
+        && isNonEmptyString(data.startDate, 8, 20)
+        && isNonEmptyString(data.deliverySlot, 2, 60)
+        && isValidDeliveryAddress(data.deliveryAddress)
+        && isOptionalString(data.customerNote, 300)
+        && data.status is string
+        && data.status in ['pending', 'active', 'paused', 'declined', 'completed']
+        && isOptionalString(data.ownerNote, 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionOwnerUpdate(newData, oldData) {
+      return isValidSubscription(newData)
+        && newData.diff(oldData).affectedKeys().hasOnly(['status', 'ownerNote', 'updatedAt'])
+        && newData.status is string
+        && newData.status in ['pending', 'active', 'paused', 'declined', 'completed']
+        && isOptionalString(newData.ownerNote, 300)
+        && newData.createdAt == oldData.createdAt
+        && newData.updatedAt == request.time;
+    }
+
     // ========================================================================
     // Collection Rules
     // ========================================================================
@@ -336,6 +429,21 @@ service cloud.firestore {
         && isValidOrder(request.resource.data);
       allow update: if isOwner()
         && isValidOrderOwnerUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    match /subscriptions/{subscriptionId} {
+      allow read: if isSignedIn()
+        && (resource.data.customerUid == request.auth.uid || isOwner());
+      allow create: if isSignedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ownerNote == ''
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && isValidSubscription(request.resource.data);
+      allow update: if isOwner()
+        && isValidSubscriptionOwnerUpdate(request.resource.data, resource.data);
       allow delete: if false;
     }
 
