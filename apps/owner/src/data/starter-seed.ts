@@ -1,7 +1,7 @@
 import type { StoreSettings } from "@/types/owner";
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
-  brandName: "Healthy Foods",
+  brandName: "Nutri Bowl",
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
   serviceHours: "Mon–Sat · 11:00 AM – 6:30 PM",
   contactEmail: "gcreddyprofessional@gmail.com",

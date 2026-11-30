@@ -4,9 +4,9 @@ export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FoodEstablishment",
-    name: "Healthy Foods",
+    name: "Nutri Bowl",
     description:
-      "Small-batch student kitchen crafting fresh, wholesome salads daily.",
+      "The Complete Bowl — small-batch kitchen crafting fresh, wholesome salads daily.",
     servesCuisine: "Healthy Salads",
   };
 

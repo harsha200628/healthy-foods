@@ -1,8 +1,8 @@
 import type { MenuItem, StoreSettings } from "@/types/domain";
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
-  brandName: "Healthy Foods",
-  tagline: "Small-batch student kitchen · Fresh daily salads",
+  brandName: "Nutri Bowl",
+  tagline: "The Complete Bowl · Fresh daily salads",
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
   serviceHours: "Mon–Sat · 11:00 AM – 6:30 PM",
   contactEmail: "gcreddyprofessional@gmail.com",

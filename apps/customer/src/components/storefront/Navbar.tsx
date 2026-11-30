@@ -20,7 +20,7 @@ interface NavbarProps {
 export function Navbar({
   totalItems = 0,
   onOpenBag,
-  brandName = "Healthy Foods",
+  brandName = "Nutri Bowl",
 }: NavbarProps) {
   return (
     <header className="glass-bar sticky top-0 z-40 border-b border-[var(--border-subtle)]">
@@ -44,7 +44,7 @@ export function Navbar({
               {brandName}
             </span>
             <span className="text-[10px] font-medium tracking-wide text-[var(--text-muted)] md:text-[11px]">
-              Fresh Daily Salads
+              The Complete Bowl
             </span>
           </span>
         </Link>

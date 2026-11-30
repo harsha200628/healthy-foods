@@ -12,12 +12,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Healthy Foods — Owner Kitchen Portal",
+  title: "Nutri Bowl — Owner Kitchen Portal",
   description:
-    "Private owner kitchen console for Healthy Foods to manage menu items, upload salad photos, inspect delivery locations, and accept, decline, or mark orders delivered.",
+    "Private owner kitchen console for Nutri Bowl (The Complete Bowl) to manage menu items, upload salad photos, inspect delivery locations, and accept, decline, or mark orders delivered.",
   appleWebApp: {
     capable: true,
-    title: "HF Kitchen",
+    title: "Nutri Bowl Kitchen",
     statusBarStyle: "default",
   },
   robots: {

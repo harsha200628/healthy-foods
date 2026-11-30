@@ -22,7 +22,7 @@ export function HeroSection({
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[var(--bg-surface)] sm:h-16 sm:w-20">
               <Image
                 src={resolveAssetUrl("/images/hero-salad.jpg")}
-                alt="Healthy Foods fresh daily salad bowls"
+                alt="Nutri Bowl — The Complete Bowl fresh daily salads"
                 fill
                 priority
                 sizes="80px"
@@ -49,7 +49,7 @@ export function HeroSection({
                 </span>
               </div>
               <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                {menuCount} fresh salads · {settings.serviceHours}
+                The Complete Bowl · {menuCount} fresh salads · {settings.serviceHours}
               </p>
               <p className="mt-0.5 hidden items-center gap-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
                 <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />

@@ -45,10 +45,10 @@ export function OwnerGate({ children }: { children: ReactNode }) {
             </span>
             <div>
               <p className="font-serif text-xl font-bold text-[var(--text-primary)]">
-                Healthy Foods
+                Nutri Bowl
               </p>
               <p className="text-xs font-medium text-[var(--text-muted)]">
-                Owner Kitchen Portal
+                The Complete Bowl · Owner Kitchen
               </p>
             </div>
           </div>
@@ -110,10 +110,10 @@ export function OwnerGate({ children }: { children: ReactNode }) {
             </span>
             <div className="min-w-0">
               <p className="truncate font-serif text-base font-bold leading-tight text-[var(--text-primary)]">
-                Healthy Foods
+                Nutri Bowl
               </p>
               <p className="text-[10px] font-semibold text-[var(--accent-primary)] sm:text-[11px]">
-                Kitchen Console
+                The Complete Bowl · Kitchen
               </p>
             </div>
           </Link>

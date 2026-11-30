@@ -177,7 +177,7 @@ export default function SignupPage() {
             </Badge>
 
             <h1 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
-              Create your Healthy Foods account
+              Create your Nutri Bowl account
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               Enter your mobile number, create a password, and save your first

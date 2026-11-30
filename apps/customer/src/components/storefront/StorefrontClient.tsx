@@ -108,8 +108,13 @@ export function StorefrontClient() {
       (snap) => {
         if (!snap.exists()) return;
         const raw = snap.data();
+        const rawName = String(raw.brandName ?? "").trim();
+        const brandName =
+          !rawName || rawName === "Healthy Foods"
+            ? DEFAULT_STORE_SETTINGS.brandName
+            : rawName;
         setSettings({
-          brandName: String(raw.brandName ?? DEFAULT_STORE_SETTINGS.brandName),
+          brandName,
           tagline: DEFAULT_STORE_SETTINGS.tagline,
           pickupLocation: String(
             raw.pickupLocation ?? DEFAULT_STORE_SETTINGS.pickupLocation,

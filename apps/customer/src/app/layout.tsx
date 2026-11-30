@@ -12,21 +12,21 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Healthy Foods | Fresh Daily Salads",
+  title: "Nutri Bowl | The Complete Bowl",
   description:
-    "Healthy Foods crafts fresh small-batch salads daily. Create an account with your mobile number and password, save your delivery addresses, and order online.",
+    "Nutri Bowl — The Complete Bowl. Fresh small-batch salads crafted daily. Create an account with your mobile number and password, save your delivery addresses, and order online.",
   appleWebApp: {
     capable: true,
-    title: "Healthy Foods",
+    title: "Nutri Bowl",
     statusBarStyle: "default",
   },
   openGraph: {
-    title: "Healthy Foods — Fresh Daily Salads",
+    title: "Nutri Bowl — The Complete Bowl",
     description:
       "Crisp, wholesome salad bowls prepared fresh each morning for campus and local delivery.",
     type: "website",
     locale: "en_US",
-    siteName: "Healthy Foods",
+    siteName: "Nutri Bowl",
   },
   robots: {
     index: true,
