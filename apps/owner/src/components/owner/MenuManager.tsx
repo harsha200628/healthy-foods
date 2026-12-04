@@ -145,6 +145,37 @@ export function MenuManager() {
     return () => unsub();
   }, []);
 
+  async function handleAddOatsBowl() {
+    const oatsStarter = STARTER_SEED_ITEMS.find((s) => s.id === "oats-bowl");
+    if (!oatsStarter) return;
+    setSeeding(true);
+    setFormError(null);
+    try {
+      await setDoc(doc(firestoreDb, "menuItems", oatsStarter.id), {
+        itemNumber: oatsStarter.itemNumber,
+        title: oatsStarter.title,
+        tagline: oatsStarter.tagline,
+        description: oatsStarter.description,
+        ingredients: [...oatsStarter.ingredients],
+        dressing: oatsStarter.dressing,
+        priceCents: oatsStarter.priceCents,
+        calories: oatsStarter.calories,
+        proteinGrams: oatsStarter.proteinGrams,
+        prepMinutes: oatsStarter.prepMinutes,
+        dietaryTags: [...oatsStarter.dietaryTags],
+        imageUrl: oatsStarter.imageUrl,
+        isAvailable: oatsStarter.isAvailable,
+        sortOrder: oatsStarter.sortOrder,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      setFormError("Could not add Oats Bowl. Check Firestore permissions.");
+    } finally {
+      setSeeding(false);
+    }
+  }
+
   async function handleSeedSixBowls() {
     setSeeding(true);
     setFormError(null);
@@ -291,6 +322,33 @@ export function MenuManager() {
           <span>Add Menu Item</span>
         </button>
       </div>
+
+      {!loading &&
+        items.length > 0 &&
+        !items.some((i) => i.id === "oats-bowl") &&
+        !editingId && (
+          <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                  Add Bowl 7: Oats Bowl (₹129)
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  Your 6 bowls are live. Tap once to add Oats Bowl to your menu.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={seeding}
+                onClick={() => void handleAddOatsBowl()}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{seeding ? "Adding..." : "Add Oats Bowl"}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
       {!loading && items.length === 0 && !editingId && (
         <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-6">
