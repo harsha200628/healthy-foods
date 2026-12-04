@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import {
   CalendarCheck2,
   ClipboardList,
-  Leaf,
   LogOut,
   Settings,
   ShieldCheck,
@@ -42,15 +41,15 @@ export function OwnerGate({ children }: { children: ReactNode }) {
       <main className="flex min-h-[100dvh] items-center justify-center bg-[var(--bg-canvas)] px-4 py-8">
         <div className="w-full max-w-md rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-xs font-extrabold tracking-tight text-[var(--accent-primary)]">
+              HOB
             </span>
             <div>
               <p className="font-serif text-xl font-bold text-[var(--text-primary)]">
-                Nutri Bowl
+                House Of Bowls
               </p>
               <p className="text-xs font-medium text-[var(--text-muted)]">
-                The Complete Bowl · Owner Kitchen
+                Owner Kitchen
               </p>
             </div>
           </div>
@@ -107,15 +106,15 @@ export function OwnerGate({ children }: { children: ReactNode }) {
       <header className="glass-bar sticky top-0 z-40 border-b border-[var(--border-subtle)]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
-              <Leaf className="h-4 w-4" aria-hidden="true" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[10px] font-extrabold tracking-tight text-[var(--accent-primary)]">
+              HOB
             </span>
             <div className="min-w-0">
               <p className="truncate font-serif text-base font-bold leading-tight text-[var(--text-primary)]">
-                Nutri Bowl
+                House Of Bowls
               </p>
               <p className="text-[10px] font-semibold text-[var(--accent-primary)] sm:text-[11px]">
-                The Complete Bowl · Kitchen
+                Kitchen
               </p>
             </div>
           </Link>

@@ -12,21 +12,21 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Nutri Bowl | The Complete Bowl",
+  title: "House Of Bowls | Fresh Daily Bowls",
   description:
-    "Nutri Bowl — The Complete Bowl. Fresh small-batch salads crafted daily. Create an account with your mobile number and password, save your delivery addresses, and order online.",
+    "House Of Bowls (HOB). Fresh small-batch bowls crafted daily with morning delivery from 7:00 AM – 9:00 AM.",
   appleWebApp: {
     capable: true,
-    title: "Nutri Bowl",
+    title: "House Of Bowls",
     statusBarStyle: "default",
   },
   openGraph: {
-    title: "Nutri Bowl — The Complete Bowl",
+    title: "House Of Bowls",
     description:
-      "Crisp, wholesome salad bowls prepared fresh each morning for campus and local delivery.",
+      "Crisp, wholesome bowls prepared fresh each morning for 7:00 AM – 9:00 AM delivery.",
     type: "website",
-    locale: "en_US",
-    siteName: "Nutri Bowl",
+    locale: "en_IN",
+    siteName: "House Of Bowls",
   },
   robots: {
     index: true,

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   CalendarCheck2,
-  Leaf,
   MapPin,
   PackageCheck,
   ShoppingBag,
@@ -21,7 +20,7 @@ interface NavbarProps {
 export function Navbar({
   totalItems = 0,
   onOpenBag,
-  brandName = "Nutri Bowl",
+  brandName = "House Of Bowls",
 }: NavbarProps) {
   return (
     <header className="glass-bar sticky top-0 z-40 border-b border-[var(--border-subtle)]">
@@ -37,15 +36,12 @@ export function Navbar({
           href="/"
           className="group inline-flex min-w-0 items-center gap-2 text-[var(--text-primary)]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)] transition-transform duration-200 group-hover:scale-105 md:h-10 md:w-10">
-            <Leaf className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)] text-[10px] font-extrabold tracking-tight text-[var(--accent-primary)] transition-transform duration-200 group-hover:scale-105 md:h-10 md:w-10 md:text-[11px]">
+            HOB
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="whitespace-nowrap font-serif text-base font-bold leading-tight tracking-tight md:text-lg">
               {brandName}
-            </span>
-            <span className="text-[10px] font-medium tracking-wide text-[var(--text-muted)] md:text-[11px]">
-              The Complete Bowl
             </span>
           </span>
         </Link>

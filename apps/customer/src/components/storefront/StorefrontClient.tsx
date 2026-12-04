@@ -105,7 +105,7 @@ export function StorefrontClient() {
         const raw = snap.data();
         const rawName = String(raw.brandName ?? "").trim();
         const brandName =
-          !rawName || rawName === "Healthy Foods"
+          !rawName || rawName === "Healthy Foods" || rawName === "Nutri Bowl"
             ? DEFAULT_STORE_SETTINGS.brandName
             : rawName;
         setSettings({
