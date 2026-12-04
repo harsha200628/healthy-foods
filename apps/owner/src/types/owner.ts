@@ -10,11 +10,19 @@ export type SubscriptionStatus =
   | "declined"
   | "completed";
 
+export interface SubscriptionDayBowlItem {
+  readonly itemId: string;
+  readonly itemTitle: string;
+  readonly quantity: number;
+  readonly unitPriceCents: number;
+}
+
 export interface SubscriptionDayItem {
   readonly date: string;
   readonly dayLabel: string;
   readonly skipped: boolean;
-  readonly itemId: string;
+  readonly bowlCount: number;
+  readonly items: readonly SubscriptionDayBowlItem[];
   readonly itemTitle: string;
   readonly unitPriceCents: number;
 }
@@ -29,6 +37,7 @@ export interface SubscriptionRecord {
   readonly planLabel: string;
   readonly activeDaysCount: number;
   readonly skippedDaysCount: number;
+  readonly totalBowlsCount: number;
   readonly discountPercent: number;
   readonly schedule: readonly SubscriptionDayItem[];
   readonly totalCents: number;

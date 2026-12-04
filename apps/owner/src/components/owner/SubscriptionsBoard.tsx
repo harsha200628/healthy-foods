@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { firestoreDb, formatPrice } from "@/lib/firebase";
 import type {
+  SubscriptionDayBowlItem,
   SubscriptionDayItem,
   SubscriptionRecord,
   SubscriptionStatus,
@@ -79,11 +80,22 @@ export function SubscriptionsBoard() {
           const rawSchedule = Array.isArray(raw.schedule) ? raw.schedule : [];
           const cleanSchedule: SubscriptionDayItem[] = rawSchedule.map((entry) => {
             const e = (entry ?? {}) as Record<string, unknown>;
+            const rawItems = Array.isArray(e.items) ? e.items : [];
+            const items: SubscriptionDayBowlItem[] = rawItems.map((it) => {
+              const row = (it ?? {}) as Record<string, unknown>;
+              return {
+                itemId: String(row.itemId ?? ""),
+                itemTitle: String(row.itemTitle ?? ""),
+                quantity: Number(row.quantity ?? 1),
+                unitPriceCents: Number(row.unitPriceCents ?? 0),
+              };
+            });
             return {
               date: String(e.date ?? ""),
               dayLabel: String(e.dayLabel ?? ""),
               skipped: Boolean(e.skipped ?? false),
-              itemId: String(e.itemId ?? ""),
+              bowlCount: Number(e.bowlCount ?? (e.skipped ? 0 : 1)),
+              items,
               itemTitle: String(e.itemTitle ?? ""),
               unitPriceCents: Number(e.unitPriceCents ?? 0),
             };
@@ -98,7 +110,10 @@ export function SubscriptionsBoard() {
             planLabel: String(raw.planLabel ?? "Weekly Plan · Next 7 Days"),
             activeDaysCount: Number(raw.activeDaysCount ?? 7),
             skippedDaysCount: Number(raw.skippedDaysCount ?? 0),
-            discountPercent: Number(raw.discountPercent ?? 10),
+            totalBowlsCount: Number(
+              raw.totalBowlsCount ?? raw.activeDaysCount ?? 7,
+            ),
+            discountPercent: Number(raw.discountPercent ?? 20),
             schedule: cleanSchedule,
             totalCents: Number(raw.totalCents ?? 0),
             startDate: String(raw.startDate ?? ""),
@@ -166,11 +181,11 @@ export function SubscriptionsBoard() {
     <div className="space-y-6">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-          Weekly Subscriptions (7 Days)
+          Weekly Subscriptions (7 Days · 20% Off)
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Review incoming 7-day per-bowl subscription applications, see each
-          customer&apos;s day-by-day bowl picks and skip days, and accept or
+          Review incoming 7-day subscription applications, see each
+          customer&apos;s per-day bowl counts and variety picks, and accept or
           manage plans.
         </p>
       </div>
@@ -197,8 +212,7 @@ export function SubscriptionsBoard() {
                     {s.customerName}
                   </span>
                   <span className="text-[var(--text-muted)]">
-                    · {s.activeDaysCount} bowls ·{" "}
-                    {s.deliverySlot.split("·")[0]?.trim()}
+                    · {s.totalBowlsCount} bowls ({s.activeDaysCount} days)
                   </span>
                 </span>
               ))}
@@ -270,7 +284,8 @@ export function SubscriptionsBoard() {
                         {badge.label}
                       </span>
                       <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
-                        {sub.activeDaysCount} Bowls · {sub.skippedDaysCount} Skipped
+                        {sub.totalBowlsCount} Bowls · {sub.activeDaysCount} Days ·{" "}
+                        {sub.skippedDaysCount} Skipped
                       </span>
                     </div>
 
@@ -299,7 +314,7 @@ export function SubscriptionsBoard() {
                       {formatPrice(sub.totalCents)}
                     </p>
                     <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                      {sub.activeDaysCount} bowls · Save {sub.discountPercent}%
+                      {sub.totalBowlsCount} bowls · Save {sub.discountPercent}%
                     </p>
                   </div>
                 </div>
@@ -314,19 +329,22 @@ export function SubscriptionsBoard() {
                       {sub.schedule.map((d) => (
                         <div
                           key={d.date}
-                          className={`flex items-center justify-between rounded-xl px-3 py-1.5 text-xs ${
+                          className={`flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs ${
                             d.skipped
                               ? "bg-white/60 text-[var(--text-muted)]"
                               : "bg-white text-[var(--text-primary)]"
                           }`}
                         >
-                          <span className="font-bold">{d.dayLabel}</span>
+                          <span className="shrink-0 font-bold">
+                            {d.dayLabel}
+                            {!d.skipped && ` (${d.bowlCount})`}
+                          </span>
                           <span
-                            className={
+                            className={`text-right ${
                               d.skipped
                                 ? "italic"
                                 : "font-semibold text-[var(--accent-primary)]"
-                            }
+                            }`}
                           >
                             {d.skipped ? "Skipped" : d.itemTitle}
                           </span>

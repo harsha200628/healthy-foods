@@ -19,9 +19,11 @@ import {
   Clock,
   Lock,
   MapPin,
+  Minus,
   Plus,
   SkipForward,
   Sparkles,
+  Trash2,
   Undo2,
 } from "lucide-react";
 import { firebaseAuth, firestoreDb } from "@/lib/firebase";
@@ -37,6 +39,7 @@ import {
   WEEKLY_SUBSCRIPTION_CONFIG,
   type AddressInput,
   type MenuItem,
+  type SubscriptionDayBowlItem,
   type SubscriptionDayItem,
   type SubscriptionRecord,
   type SubscriptionStatus,
@@ -75,7 +78,7 @@ const SUB_STATUS_META: Record<
   active: {
     label: "Accepted · Active Plan",
     tone: "green",
-    hint: "Approved by Nutri Bowl kitchen! Daily deliveries follow your 7-day schedule.",
+    hint: "Approved by House Of Bowls kitchen! Daily deliveries follow your 7-day schedule.",
   },
   paused: {
     label: "Paused",
@@ -93,6 +96,20 @@ const SUB_STATUS_META: Record<
     hint: "All scheduled deliveries for this week are completed.",
   },
 };
+
+function summarizeDayItems(
+  items: readonly SubscriptionDayBowlItem[],
+): Pick<SubscriptionDayItem, "bowlCount" | "unitPriceCents" | "itemTitle"> {
+  const bowlCount = items.reduce((sum, x) => sum + x.quantity, 0);
+  const unitPriceCents = items.reduce(
+    (sum, x) => sum + x.unitPriceCents * x.quantity,
+    0,
+  );
+  const itemTitle = items
+    .map((x) => (x.quantity > 1 ? `${x.quantity}× ${x.itemTitle}` : x.itemTitle))
+    .join(", ");
+  return { bowlCount, unitPriceCents, itemTitle };
+}
 
 function buildNext7Days(defaultItem: MenuItem): SubscriptionDayItem[] {
   const days: SubscriptionDayItem[] = [];
@@ -114,13 +131,21 @@ function buildNext7Days(defaultItem: MenuItem): SubscriptionDayItem[] {
       month: "short",
     });
 
+    const initialItems: SubscriptionDayBowlItem[] = [
+      {
+        itemId: defaultItem.id,
+        itemTitle: defaultItem.title,
+        quantity: 1,
+        unitPriceCents: defaultItem.priceCents,
+      },
+    ];
+
     days.push({
       date: dateStr,
       dayLabel,
       skipped: false,
-      itemId: defaultItem.id,
-      itemTitle: defaultItem.title,
-      unitPriceCents: defaultItem.priceCents,
+      items: initialItems,
+      ...summarizeDayItems(initialItems),
     });
   }
 
@@ -164,7 +189,7 @@ export default function SubscriptionsPage() {
             return {
               id: d.id,
               itemNumber: String(raw.itemNumber ?? "Bowl"),
-              title: String(raw.title ?? "Nutri Bowl"),
+              title: String(raw.title ?? "House Of Bowls"),
               tagline: String(raw.tagline ?? ""),
               description: String(raw.description ?? ""),
               ingredients: Array.isArray(raw.ingredients)
@@ -195,7 +220,6 @@ export default function SubscriptionsPage() {
     return () => unsub();
   }, []);
 
-  // Initialize 7-day schedule starting tomorrow once live menu loads
   useEffect(() => {
     if (menu.length === 0) return;
     setSchedule((prev) => {
@@ -249,11 +273,22 @@ export default function SubscriptionsPage() {
           const rawSchedule = Array.isArray(raw.schedule) ? raw.schedule : [];
           const cleanSchedule: SubscriptionDayItem[] = rawSchedule.map((entry) => {
             const e = (entry ?? {}) as Record<string, unknown>;
+            const rawItems = Array.isArray(e.items) ? e.items : [];
+            const items: SubscriptionDayBowlItem[] = rawItems.map((it) => {
+              const row = (it ?? {}) as Record<string, unknown>;
+              return {
+                itemId: String(row.itemId ?? ""),
+                itemTitle: String(row.itemTitle ?? ""),
+                quantity: Number(row.quantity ?? 1),
+                unitPriceCents: Number(row.unitPriceCents ?? 0),
+              };
+            });
             return {
               date: String(e.date ?? ""),
               dayLabel: String(e.dayLabel ?? ""),
               skipped: Boolean(e.skipped ?? false),
-              itemId: String(e.itemId ?? ""),
+              bowlCount: Number(e.bowlCount ?? (e.skipped ? 0 : 1)),
+              items,
               itemTitle: String(e.itemTitle ?? ""),
               unitPriceCents: Number(e.unitPriceCents ?? 0),
             };
@@ -268,6 +303,9 @@ export default function SubscriptionsPage() {
             planLabel: String(raw.planLabel ?? WEEKLY_SUBSCRIPTION_CONFIG.label),
             activeDaysCount: Number(raw.activeDaysCount ?? 7),
             skippedDaysCount: Number(raw.skippedDaysCount ?? 0),
+            totalBowlsCount: Number(
+              raw.totalBowlsCount ?? raw.activeDaysCount ?? 7,
+            ),
             discountPercent: Number(
               raw.discountPercent ?? WEEKLY_SUBSCRIPTION_CONFIG.discountPercent,
             ),
@@ -303,21 +341,86 @@ export default function SubscriptionsPage() {
     [schedule],
   );
 
-  function handleDayBowlChange(dayIndex: number, itemId: string) {
+  function updateDayItems(
+    dayIndex: number,
+    updater: (items: readonly SubscriptionDayBowlItem[]) => SubscriptionDayBowlItem[],
+  ) {
+    setSchedule((prev) =>
+      prev.map((day, idx) => {
+        if (idx !== dayIndex) return day;
+        const nextItems = updater(day.items);
+        return {
+          ...day,
+          items: nextItems,
+          ...summarizeDayItems(nextItems),
+        };
+      }),
+    );
+  }
+
+  function handleDayLineBowlChange(
+    dayIndex: number,
+    lineIndex: number,
+    itemId: string,
+  ) {
     const chosen = menu.find((m) => m.id === itemId);
     if (!chosen) return;
-    setSchedule((prev) =>
-      prev.map((day, idx) =>
-        idx === dayIndex
+    updateDayItems(dayIndex, (items) =>
+      items.map((line, lIdx) =>
+        lIdx === lineIndex
           ? {
-              ...day,
+              ...line,
               itemId: chosen.id,
               itemTitle: chosen.title,
               unitPriceCents: chosen.priceCents,
             }
-          : day,
+          : line,
       ),
     );
+  }
+
+  function handleDayLineQty(dayIndex: number, lineIndex: number, delta: number) {
+    updateDayItems(dayIndex, (items) => {
+      const totalBefore = items.reduce((s, x) => s + x.quantity, 0);
+      if (delta > 0 && totalBefore >= WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay) {
+        return [...items];
+      }
+      return items.map((line, lIdx) =>
+        lIdx === lineIndex
+          ? { ...line, quantity: Math.max(1, line.quantity + delta) }
+          : line,
+      );
+    });
+  }
+
+  function handleAddBowlToDay(dayIndex: number) {
+    if (menu.length === 0) return;
+    updateDayItems(dayIndex, (items) => {
+      const totalBowls = items.reduce((s, x) => s + x.quantity, 0);
+      if (totalBowls >= WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay) {
+        return [...items];
+      }
+      const usedIds = new Set(items.map((x) => x.itemId));
+      const nextVariety =
+        menu.find((m) => !usedIds.has(m.id)) ?? menu[0];
+      if (!nextVariety) return [...items];
+      return [
+        ...items,
+        {
+          itemId: nextVariety.id,
+          itemTitle: nextVariety.title,
+          quantity: 1,
+          unitPriceCents: nextVariety.priceCents,
+        },
+      ];
+    });
+  }
+
+  function handleRemoveBowlFromDay(dayIndex: number, lineIndex: number) {
+    updateDayItems(dayIndex, (items) => {
+      if (items.length <= 1) return [...items];
+      return items.filter((_, lIdx) => lIdx !== lineIndex);
+    });
   }
 
   function handleToggleSkipDay(dayIndex: number) {
@@ -326,7 +429,10 @@ export default function SubscriptionsPage() {
       const target = prev[dayIndex];
       if (!target) return prev;
       const currentSkips = prev.filter((d) => d.skipped).length;
-      if (!target.skipped && currentSkips >= WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek) {
+      if (
+        !target.skipped &&
+        currentSkips >= WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek
+      ) {
         return prev;
       }
       return prev.map((day, idx) =>
@@ -392,7 +498,7 @@ export default function SubscriptionsPage() {
     try {
       const subscriptionCode = generateSubscriptionCode();
       const customerName =
-        profile?.name?.trim() || chosenAddress.recipientName || "Nutri Bowl Member";
+        profile?.name?.trim() || chosenAddress.recipientName || "HOB Member";
       const customerPhone =
         profile?.phoneNumber?.trim() || chosenAddress.phone || "Mobile User";
       const startDate = schedule[0]?.date ?? "";
@@ -406,14 +512,23 @@ export default function SubscriptionsPage() {
         planLabel: WEEKLY_SUBSCRIPTION_CONFIG.label,
         activeDaysCount: pricing.activeDaysCount,
         skippedDaysCount: pricing.skippedDaysCount,
+        totalBowlsCount: pricing.totalBowlsCount,
         discountPercent: WEEKLY_SUBSCRIPTION_CONFIG.discountPercent,
         schedule: schedule.map((d) => ({
           date: d.date,
           dayLabel: d.dayLabel,
           skipped: d.skipped,
-          itemId: d.itemId,
-          itemTitle: d.itemTitle.slice(0, 100),
-          unitPriceCents: d.unitPriceCents,
+          bowlCount: d.skipped ? 0 : d.bowlCount,
+          items: d.skipped
+            ? []
+            : d.items.map((item) => ({
+                itemId: item.itemId,
+                itemTitle: item.itemTitle.slice(0, 100),
+                quantity: item.quantity,
+                unitPriceCents: item.unitPriceCents,
+              })),
+          itemTitle: d.skipped ? "Skipped" : d.itemTitle.slice(0, 240),
+          unitPriceCents: d.skipped ? 0 : d.unitPriceCents,
         })),
         totalCents: pricing.discountedTotalCents,
         startDate,
@@ -473,13 +588,13 @@ export default function SubscriptionsPage() {
                   <h1 className="font-serif text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
                     Weekly Bowl Plan (Next 7 Days)
                   </h1>
-                  <Badge tone="green">Save 10%</Badge>
+                  <Badge tone="green">Save 20%</Badge>
                 </div>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  Starts tomorrow with daily delivery around{" "}
-                  <strong>7:00 AM – 9:00 AM</strong>. Pick which bowl you want
-                  for each of the next 7 days (up to 2 skips per week), and
-                  submit for kitchen approval.
+                  Starts tomorrow with morning delivery{" "}
+                  <strong>7:00 AM – 9:00 AM</strong>. Pick one or multiple
+                  bowls for each day (up to 2 skips per week), and submit for
+                  kitchen approval.
                 </p>
               </div>
             </div>
@@ -500,7 +615,7 @@ export default function SubscriptionsPage() {
                     Weekly Plan Applied · {confirmedCode}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                    Your 7-day bowl schedule has been sent to the Nutri Bowl
+                    Your 7-day bowl schedule has been sent to the House Of Bowls
                     kitchen for approval.
                   </p>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -525,21 +640,24 @@ export default function SubscriptionsPage() {
                   1. Customize Your Next 7 Days (Starts Tomorrow)
                 </p>
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  Choose any bowl per day, or skip up to{" "}
-                  <strong>2 days</strong> this week.
+                  Add 1 or multiple bowls per day (e.g., Chicken + Paneer +
+                  Fruits), or skip up to <strong>2 days</strong>.
                 </p>
               </div>
-              <Badge
-                tone={
-                  pricing.skippedDaysCount >=
-                  WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek
-                    ? "warm"
-                    : "neutral"
-                }
-              >
-                Skips used: {pricing.skippedDaysCount} /{" "}
-                {WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek}
-              </Badge>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge tone="green">{pricing.totalBowlsCount} bowls total</Badge>
+                <Badge
+                  tone={
+                    pricing.skippedDaysCount >=
+                    WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek
+                      ? "warm"
+                      : "neutral"
+                  }
+                >
+                  Skips: {pricing.skippedDaysCount} /{" "}
+                  {WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek}
+                </Badge>
+              </div>
             </div>
 
             {menuLoading ? (
@@ -552,7 +670,7 @@ export default function SubscriptionsPage() {
                 schedule your weekly bowls!
               </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {schedule.map((day, idx) => {
                   const skipLimitReached =
                     !day.skipped &&
@@ -562,50 +680,30 @@ export default function SubscriptionsPage() {
                   return (
                     <div
                       key={day.date}
-                      className={`flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors sm:flex-row sm:items-center sm:justify-between ${
+                      className={`space-y-2.5 rounded-2xl border p-3.5 transition-colors ${
                         day.skipped
                           ? "border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)]/45 opacity-80"
                           : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 sm:w-36 sm:shrink-0">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
                             Day {idx + 1}
-                          </p>
-                          <p className="text-sm font-bold text-[var(--text-primary)]">
+                          </span>
+                          <span className="text-sm font-bold text-[var(--text-primary)]">
                             {day.dayLabel}
-                          </p>
+                          </span>
+                          {day.skipped ? (
+                            <Badge tone="neutral">Skipped</Badge>
+                          ) : (
+                            <Badge tone="green">
+                              {day.bowlCount}{" "}
+                              {day.bowlCount === 1 ? "bowl" : "bowls"} ·{" "}
+                              {formatPrice(day.unitPriceCents)}
+                            </Badge>
+                          )}
                         </div>
-                      </div>
-
-                      <div className="flex flex-1 items-center gap-2">
-                        {day.skipped ? (
-                          <div className="flex min-h-10 flex-1 items-center rounded-xl bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-muted)]">
-                            Skipped — No delivery on {day.dayLabel}
-                          </div>
-                        ) : (
-                          <div className="relative flex-1">
-                            <select
-                              aria-label={`Choose bowl for ${day.dayLabel}`}
-                              value={day.itemId}
-                              onChange={(e) =>
-                                handleDayBowlChange(idx, e.target.value)
-                              }
-                              className="min-h-10 w-full appearance-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 pr-9 text-xs font-semibold text-[var(--text-primary)] sm:text-sm"
-                            >
-                              {menu.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                  {item.title} — {formatPrice(item.priceCents)}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown
-                              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-                              aria-hidden="true"
-                            />
-                          </div>
-                        )}
 
                         <button
                           type="button"
@@ -618,7 +716,7 @@ export default function SubscriptionsPage() {
                                 ? "Restore this day"
                                 : "Skip this day"
                           }
-                          className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-3 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                          className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                             day.skipped
                               ? "border-[var(--accent-primary)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]"
                               : "border-[var(--border-strong)] bg-white text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
@@ -626,20 +724,132 @@ export default function SubscriptionsPage() {
                         >
                           {day.skipped ? (
                             <>
-                              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Undo2 className="h-3 w-3" aria-hidden="true" />
                               <span>Unskip</span>
                             </>
                           ) : (
                             <>
                               <SkipForward
-                                className="h-3.5 w-3.5"
+                                className="h-3 w-3"
                                 aria-hidden="true"
                               />
-                              <span>Skip</span>
+                              <span>Skip Day</span>
                             </>
                           )}
                         </button>
                       </div>
+
+                      {day.skipped ? (
+                        <div className="rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)]">
+                          No delivery scheduled for {day.dayLabel}
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {day.items.map((line, lIdx) => (
+                            <div
+                              key={`${day.date}-${lIdx}`}
+                              className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+                            >
+                              <div className="relative min-w-0 flex-1">
+                                <select
+                                  aria-label={`Choose bowl ${lIdx + 1} for ${day.dayLabel}`}
+                                  value={line.itemId}
+                                  onChange={(e) =>
+                                    handleDayLineBowlChange(
+                                      idx,
+                                      lIdx,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="min-h-10 w-full appearance-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 pr-8 text-xs font-semibold text-[var(--text-primary)] sm:text-sm"
+                                >
+                                  {menu.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                      {item.title} —{" "}
+                                      {formatPrice(item.priceCents)}
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown
+                                  className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                                  aria-hidden="true"
+                                />
+                              </div>
+
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <div
+                                  className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-white"
+                                  role="group"
+                                  aria-label={`Quantity for ${line.itemTitle} on ${day.dayLabel}`}
+                                >
+                                  <button
+                                    type="button"
+                                    disabled={line.quantity <= 1}
+                                    onClick={() =>
+                                      handleDayLineQty(idx, lIdx, -1)
+                                    }
+                                    aria-label="Decrease quantity"
+                                    className="flex h-10 w-8 cursor-pointer items-center justify-center rounded-l-xl text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                                  >
+                                    <Minus
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                  <span className="min-w-6 text-center text-xs font-bold text-[var(--text-primary)]">
+                                    {line.quantity}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      day.bowlCount >=
+                                      WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay
+                                    }
+                                    onClick={() =>
+                                      handleDayLineQty(idx, lIdx, 1)
+                                    }
+                                    aria-label="Increase quantity"
+                                    className="flex h-10 w-8 cursor-pointer items-center justify-center rounded-r-xl text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
+                                  >
+                                    <Plus
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                </div>
+
+                                {day.items.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleRemoveBowlFromDay(idx, lIdx)
+                                    }
+                                    aria-label={`Remove ${line.itemTitle} from ${day.dayLabel}`}
+                                    className="flex h-10 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#fecaca] bg-[#fef2f2] text-[var(--danger)] hover:bg-[#fee2e2]"
+                                  >
+                                    <Trash2
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+
+                          {day.bowlCount <
+                            WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay && (
+                            <button
+                              type="button"
+                              onClick={() => handleAddBowlToDay(idx)}
+                              className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
+                            >
+                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Add another bowl for {day.dayLabel}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -652,7 +862,9 @@ export default function SubscriptionsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                      {pricing.activeDaysCount} Active Bowls ·{" "}
+                      {pricing.totalBowlsCount}{" "}
+                      {pricing.totalBowlsCount === 1 ? "Bowl" : "Bowls"} across{" "}
+                      {pricing.activeDaysCount} Active Days ·{" "}
                       {pricing.skippedDaysCount} Skipped
                     </p>
                     <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)]">
@@ -661,7 +873,7 @@ export default function SubscriptionsPage() {
                         aria-hidden="true"
                       />
                       <span>
-                        10% Weekly Plan discount saves you{" "}
+                        20% Weekly Plan discount saves you{" "}
                         {formatPrice(pricing.savingsCents)}
                       </span>
                     </p>
@@ -860,7 +1072,7 @@ export default function SubscriptionsPage() {
             >
               {submitting
                 ? "Submitting Application..."
-                : `Apply for Weekly Plan (${pricing.activeDaysCount} Bowls) · ${formatPrice(pricing.discountedTotalCents)}`}
+                : `Apply for Weekly Plan (${pricing.totalBowlsCount} Bowls) · ${formatPrice(pricing.discountedTotalCents)}`}
             </Button>
           </form>
 
@@ -922,7 +1134,7 @@ export default function SubscriptionsPage() {
                             {formatPrice(sub.totalCents)}
                           </p>
                           <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                            {sub.activeDaysCount} bowls · {sub.skippedDaysCount}{" "}
+                            {sub.totalBowlsCount} bowls · {sub.skippedDaysCount}{" "}
                             skipped · Save {sub.discountPercent}%
                           </p>
                         </div>
@@ -933,17 +1145,20 @@ export default function SubscriptionsPage() {
                           {sub.schedule.map((d) => (
                             <div
                               key={d.date}
-                              className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${
+                              className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs ${
                                 d.skipped
                                   ? "bg-[var(--bg-elevated)]/60 text-[var(--text-muted)]"
                                   : "bg-[var(--bg-accent-soft)]/50 text-[var(--text-primary)]"
                               }`}
                             >
-                              <span className="font-bold">{d.dayLabel}</span>
+                              <span className="shrink-0 font-bold">
+                                {d.dayLabel}
+                                {!d.skipped && ` (${d.bowlCount})`}
+                              </span>
                               <span
-                                className={
+                                className={`truncate text-right ${
                                   d.skipped ? "italic" : "font-semibold"
-                                }
+                                }`}
                               >
                                 {d.skipped ? "Skipped" : d.itemTitle}
                               </span>

@@ -92,7 +92,7 @@ rules_version = '2';
 //   initial status 'pending', ownerNote '', activeDaysCount + skippedDaysCount == 7,
 //   and server timestamps.
 //   Updatable only by Owner (status, ownerNote, updatedAt only). Deletion disabled.
-//   Fields (19 exact keys):
+//   Fields (20 exact keys):
 //     - subscriptionCode: string (required, 4..24)
 //     - customerUid: string (required, matches request.auth.uid on create)
 //     - customerName: string (required, 2..80)
@@ -101,9 +101,10 @@ rules_version = '2';
 //     - planLabel: string (required, 2..80)
 //     - activeDaysCount: int (required, 5..7)
 //     - skippedDaysCount: int (required, 0..2)
+//     - totalBowlsCount: int (required, 5..140)
 //     - discountPercent: int (required, 0..50)
 //     - schedule: list (required, size == 7)
-//     - totalCents: int (required, 1..5000000)
+//     - totalCents: int (required, 1..10000000)
 //     - startDate: string (required, 8..20)
 //     - deliverySlot: string (required, 2..60)
 //     - deliveryAddress: map (required, exact 10 string keys)
@@ -327,6 +328,7 @@ service cloud.firestore {
         'planLabel',
         'activeDaysCount',
         'skippedDaysCount',
+        'totalBowlsCount',
         'discountPercent',
         'schedule',
         'totalCents',
@@ -354,6 +356,9 @@ service cloud.firestore {
         && data.skippedDaysCount >= 0
         && data.skippedDaysCount <= 2
         && data.activeDaysCount + data.skippedDaysCount == 7
+        && data.totalBowlsCount is int
+        && data.totalBowlsCount >= 5
+        && data.totalBowlsCount <= 140
         && data.discountPercent is int
         && data.discountPercent >= 0
         && data.discountPercent <= 50
@@ -361,7 +366,7 @@ service cloud.firestore {
         && data.schedule.size() == 7
         && data.totalCents is int
         && data.totalCents >= 1
-        && data.totalCents <= 5000000
+        && data.totalCents <= 10000000
         && isNonEmptyString(data.startDate, 8, 20)
         && isNonEmptyString(data.deliverySlot, 2, 60)
         && isValidDeliveryAddress(data.deliveryAddress)

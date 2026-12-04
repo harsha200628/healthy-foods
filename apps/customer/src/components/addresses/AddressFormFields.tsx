@@ -22,6 +22,7 @@ export function AddressFormFields({
 }: AddressFormFieldsProps) {
   const [locating, setLocating] = useState(false);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
+  const [geoIsError, setGeoIsError] = useState(false);
 
   function updateField<K extends keyof AddressInput>(
     key: K,
@@ -31,28 +32,74 @@ export function AddressFormFields({
   }
 
   function handleUseCurrentLocation() {
-    if (!("geolocation" in navigator)) {
-      setGeoMessage("GPS location is not supported in this browser.");
+    if (typeof window === "undefined" || !("geolocation" in navigator)) {
+      setGeoIsError(true);
+      setGeoMessage(
+        "GPS location is not supported in this browser. Type your address or paste a Google Maps link below.",
+      );
       return;
     }
+
+    if (!window.isSecureContext) {
+      setGeoIsError(true);
+      setGeoMessage(
+        "Location requires HTTPS. You can type your address or paste a Google Maps link below.",
+      );
+      return;
+    }
+
     setLocating(true);
+    setGeoIsError(false);
     setGeoMessage(null);
 
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        updateField("mapsUrl", `https://maps.google.com/?q=${lat},${lng}`);
-        setGeoMessage("GPS pin added to Google Maps link.");
-        setLocating(false);
-      },
-      () => {
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    const onSuccess = (pos: GeolocationPosition) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      updateField("mapsUrl", `https://maps.google.com/?q=${lat},${lng}`);
+      setGeoIsError(false);
+      setGeoMessage("GPS pin added to Google Maps link.");
+      setLocating(false);
+    };
+
+    const showFailure = (err: GeolocationPositionError) => {
+      setGeoIsError(true);
+      if (err.code === err.PERMISSION_DENIED) {
         setGeoMessage(
-          "Could not access GPS permission. You can still type your address or paste a Maps link.",
+          isIOS
+            ? "Location is off for this browser on iPhone/iPad. Go to Settings → Privacy & Security → Location Services → Safari Websites (or Chrome) → While Using the App, then tap Pin My Location again — or paste a Maps link below."
+            : "Location permission was denied. Allow location in your browser site settings, or type your address / paste a Maps link below.",
         );
-        setLocating(false);
+      } else if (err.code === err.TIMEOUT) {
+        setGeoMessage(
+          "GPS timed out indoors. Step near a window and retry, or paste a Google Maps link below.",
+        );
+      } else {
+        setGeoMessage(
+          "Could not read GPS location right now. You can type your address or paste a Google Maps link below.",
+        );
+      }
+      setLocating(false);
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      onSuccess,
+      (err) => {
+        // On iOS indoors, high-accuracy GPS can time out; retry once with Wi-Fi/cell triangulation
+        if (err.code === err.TIMEOUT || err.code === err.POSITION_UNAVAILABLE) {
+          navigator.geolocation.getCurrentPosition(onSuccess, showFailure, {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 120000,
+          });
+          return;
+        }
+        showFailure(err);
       },
-      { enableHighAccuracy: true, timeout: 10000 },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
     );
   }
 
@@ -239,6 +286,7 @@ export function AddressFormFields({
             Delivery Location Link / GPS Pin (Optional)
           </label>
           <Button
+            type="button"
             variant="secondary"
             size="sm"
             onClick={handleUseCurrentLocation}
@@ -257,7 +305,12 @@ export function AddressFormFields({
           className="mt-1.5 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
         />
         {geoMessage && (
-          <p className="mt-1 text-xs text-[var(--accent-primary)]">
+          <p
+            role={geoIsError ? "alert" : "status"}
+            className={`mt-1.5 text-xs font-medium ${
+              geoIsError ? "text-[var(--danger)]" : "text-[var(--accent-primary)]"
+            }`}
+          >
             {geoMessage}
           </p>
         )}

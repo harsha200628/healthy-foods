@@ -14,14 +14,23 @@ export const WEEKLY_SUBSCRIPTION_CONFIG = {
   label: "Weekly Plan · Next 7 Days",
   totalDays: 7,
   maxSkipsPerWeek: 2,
-  discountPercent: 10,
+  maxBowlsPerDay: 10,
+  discountPercent: 20,
 } as const;
+
+export interface SubscriptionDayBowlItem {
+  readonly itemId: string;
+  readonly itemTitle: string;
+  readonly quantity: number;
+  readonly unitPriceCents: number;
+}
 
 export interface SubscriptionDayItem {
   readonly date: string;
   readonly dayLabel: string;
   readonly skipped: boolean;
-  readonly itemId: string;
+  readonly bowlCount: number;
+  readonly items: readonly SubscriptionDayBowlItem[];
   readonly itemTitle: string;
   readonly unitPriceCents: number;
 }
@@ -36,6 +45,7 @@ export interface SubscriptionRecord {
   readonly planLabel: string;
   readonly activeDaysCount: number;
   readonly skippedDaysCount: number;
+  readonly totalBowlsCount: number;
   readonly discountPercent: number;
   readonly schedule: readonly SubscriptionDayItem[];
   readonly totalCents: number;

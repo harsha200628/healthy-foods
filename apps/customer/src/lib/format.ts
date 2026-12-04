@@ -63,7 +63,11 @@ export function generateSubscriptionCode(): string {
 }
 
 export function computeWeeklyScheduleTotalCents(
-  schedule: readonly { skipped: boolean; unitPriceCents: number }[],
+  schedule: readonly {
+    skipped: boolean;
+    bowlCount: number;
+    unitPriceCents: number;
+  }[],
   discountPercent: number,
 ): {
   regularTotalCents: number;
@@ -71,16 +75,19 @@ export function computeWeeklyScheduleTotalCents(
   savingsCents: number;
   activeDaysCount: number;
   skippedDaysCount: number;
+  totalBowlsCount: number;
 } {
   let regularTotalCents = 0;
   let activeDaysCount = 0;
   let skippedDaysCount = 0;
+  let totalBowlsCount = 0;
 
   for (const day of schedule) {
     if (day.skipped) {
       skippedDaysCount += 1;
     } else {
       activeDaysCount += 1;
+      totalBowlsCount += day.bowlCount;
       regularTotalCents += day.unitPriceCents;
     }
   }
@@ -100,6 +107,7 @@ export function computeWeeklyScheduleTotalCents(
     savingsCents,
     activeDaysCount,
     skippedDaysCount,
+    totalBowlsCount,
   };
 }
 
