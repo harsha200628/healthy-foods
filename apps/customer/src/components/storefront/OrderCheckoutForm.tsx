@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
-  ChevronDown,
+  Clock,
   Lock,
   MapPin,
   Minus,
@@ -22,10 +22,8 @@ import { saveCustomerAddress, formatAddressOneLine } from "@/lib/addresses";
 import { computeCartSummary, formatPrice, generateOrderCode } from "@/lib/format";
 import {
   AddressInputSchema,
-  DELIVERY_WINDOWS,
   DELIVERY_WINDOW_LABELS,
   type AddressInput,
-  type DeliveryWindow,
   type MenuItem,
 } from "@/types/domain";
 import { useCustomerAuth } from "@/components/providers/AuthProvider";
@@ -77,8 +75,7 @@ export function OrderCheckoutForm({
   const [addressErrors, setAddressErrors] = useState<
     Partial<Record<keyof AddressInput, string>>
   >({});
-  const [pickupWindow, setPickupWindow] =
-    useState<DeliveryWindow>("morning-7am");
+  const pickupWindow = "morning-7am" as const;
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
@@ -485,32 +482,15 @@ export function OrderCheckoutForm({
           )}
 
           <div>
-            <label
-              htmlFor={`${prefix}-window`}
-              className="block text-sm font-semibold text-[var(--text-primary)]"
-            >
-              Preferred Delivery Window
-            </label>
-            <div className="relative mt-1.5">
-              <select
-                id={`${prefix}-window`}
-                value={pickupWindow}
-                onChange={(e) =>
-                  setPickupWindow(e.target.value as DeliveryWindow)
-                }
-                style={{ appearance: "none", WebkitAppearance: "none" }}
-                className="w-full max-w-full appearance-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 pr-10 text-sm text-[var(--text-primary)]"
-              >
-                {DELIVERY_WINDOWS.map((win) => (
-                  <option key={win} value={win}>
-                    {DELIVERY_WINDOW_LABELS[win]}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+            <p className="block text-sm font-semibold text-[var(--text-primary)]">
+              Delivery Window
+            </p>
+            <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)]">
+              <Clock
+                className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
                 aria-hidden="true"
               />
+              <span>{DELIVERY_WINDOW_LABELS["morning-7am"]}</span>
             </div>
           </div>
 

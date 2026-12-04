@@ -16,6 +16,7 @@ import {
   CalendarCheck2,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Lock,
   MapPin,
   Plus,
@@ -32,11 +33,9 @@ import {
 } from "@/lib/format";
 import {
   AddressInputSchema,
-  DELIVERY_WINDOWS,
   DELIVERY_WINDOW_LABELS,
   WEEKLY_SUBSCRIPTION_CONFIG,
   type AddressInput,
-  type DeliveryWindow,
   type MenuItem,
   type SubscriptionDayItem,
   type SubscriptionRecord,
@@ -138,8 +137,7 @@ export default function SubscriptionsPage() {
   const [subsLoading, setSubsLoading] = useState(true);
 
   const [schedule, setSchedule] = useState<SubscriptionDayItem[]>([]);
-  const [deliveryWindow, setDeliveryWindow] =
-    useState<DeliveryWindow>("morning-7am");
+  const deliveryWindow = "morning-7am" as const;
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [addingAddress, setAddingAddress] = useState(false);
   const [newAddress, setNewAddress] = useState<AddressInput>(EMPTY_NEW_ADDRESS);
@@ -683,31 +681,15 @@ export default function SubscriptionsPage() {
             {/* Step 2: Delivery Window & Optional Note */}
             <div className="grid gap-4 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor={`${idPrefix}-slot`}
-                  className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
-                >
+                <p className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   2. Daily Delivery Window
-                </label>
-                <div className="relative mt-1.5">
-                  <select
-                    id={`${idPrefix}-slot`}
-                    value={deliveryWindow}
-                    onChange={(e) =>
-                      setDeliveryWindow(e.target.value as DeliveryWindow)
-                    }
-                    className="min-h-11 w-full appearance-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 pr-10 text-sm font-medium text-[var(--text-primary)]"
-                  >
-                    {DELIVERY_WINDOWS.map((win) => (
-                      <option key={win} value={win}>
-                        {DELIVERY_WINDOW_LABELS[win]}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                </p>
+                <div className="mt-1.5 flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 text-sm font-semibold text-[var(--text-primary)]">
+                  <Clock
+                    className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
                     aria-hidden="true"
                   />
+                  <span>{DELIVERY_WINDOW_LABELS["morning-7am"]}</span>
                 </div>
               </div>
 
