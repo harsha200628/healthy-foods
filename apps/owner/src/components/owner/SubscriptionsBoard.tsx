@@ -22,7 +22,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { firestoreDb, formatPrice } from "@/lib/firebase";
-import type { SubscriptionRecord, SubscriptionStatus } from "@/types/owner";
+import type {
+  SubscriptionDayItem,
+  SubscriptionRecord,
+  SubscriptionStatus,
+} from "@/types/owner";
 
 type FilterTab = "all" | SubscriptionStatus;
 
@@ -72,19 +76,30 @@ export function SubscriptionsBoard() {
         const next: SubscriptionRecord[] = snap.docs.map((d) => {
           const raw = d.data();
           const created = raw.createdAt as { toMillis?: () => number } | null;
+          const rawSchedule = Array.isArray(raw.schedule) ? raw.schedule : [];
+          const cleanSchedule: SubscriptionDayItem[] = rawSchedule.map((entry) => {
+            const e = (entry ?? {}) as Record<string, unknown>;
+            return {
+              date: String(e.date ?? ""),
+              dayLabel: String(e.dayLabel ?? ""),
+              skipped: Boolean(e.skipped ?? false),
+              itemId: String(e.itemId ?? ""),
+              itemTitle: String(e.itemTitle ?? ""),
+              unitPriceCents: Number(e.unitPriceCents ?? 0),
+            };
+          });
           return {
             id: d.id,
             subscriptionCode: String(raw.subscriptionCode ?? d.id),
             customerUid: String(raw.customerUid ?? ""),
             customerName: String(raw.customerName ?? ""),
             customerPhone: String(raw.customerPhone ?? ""),
-            planType: (raw.planType as SubscriptionRecord["planType"]) ?? "weekly",
-            planLabel: String(raw.planLabel ?? "Weekly Plan"),
-            deliveriesCount: Number(raw.deliveriesCount ?? 7),
+            planType: "weekly",
+            planLabel: String(raw.planLabel ?? "Weekly Plan · Next 7 Days"),
+            activeDaysCount: Number(raw.activeDaysCount ?? 7),
+            skippedDaysCount: Number(raw.skippedDaysCount ?? 0),
             discountPercent: Number(raw.discountPercent ?? 10),
-            itemId: String(raw.itemId ?? ""),
-            itemTitle: String(raw.itemTitle ?? ""),
-            dailyUnitPriceCents: Number(raw.dailyUnitPriceCents ?? 0),
+            schedule: cleanSchedule,
             totalCents: Number(raw.totalCents ?? 0),
             startDate: String(raw.startDate ?? ""),
             deliverySlot: String(raw.deliverySlot ?? ""),
@@ -151,22 +166,22 @@ export function SubscriptionsBoard() {
     <div className="space-y-6">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-          Weekly &amp; Monthly Subscriptions
+          Weekly Subscriptions (7 Days)
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Review incoming Weekly (7-day) and Monthly (28-day) meal plan
-          applications, accept them to activate daily prep, or pause/complete
-          anytime.
+          Review incoming 7-day per-bowl subscription applications, see each
+          customer&apos;s day-by-day bowl picks and skip days, and accept or
+          manage plans.
         </p>
       </div>
 
-      {/* Active plans daily prep summary */}
+      {/* Active subscribers summary */}
       {counts.active > 0 && (
         <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-5">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
             <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
             <span>
-              Active Subscribers Daily Prep ({counts.active}{" "}
+              Active Weekly Subscribers ({counts.active}{" "}
               {counts.active === 1 ? "plan" : "plans"})
             </span>
           </p>
@@ -179,10 +194,11 @@ export function SubscriptionsBoard() {
                   className="inline-flex items-center gap-2 rounded-full border border-[#a8d5b5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
                 >
                   <span className="font-bold text-[var(--accent-primary)]">
-                    {s.itemTitle}
+                    {s.customerName}
                   </span>
                   <span className="text-[var(--text-muted)]">
-                    · {s.customerName} ({s.deliverySlot.split("·")[0]?.trim()})
+                    · {s.activeDaysCount} bowls ·{" "}
+                    {s.deliverySlot.split("·")[0]?.trim()}
                   </span>
                 </span>
               ))}
@@ -254,7 +270,7 @@ export function SubscriptionsBoard() {
                         {badge.label}
                       </span>
                       <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
-                        {sub.planType === "monthly" ? "Monthly · 28 Days" : "Weekly · 7 Days"}
+                        {sub.activeDaysCount} Bowls · {sub.skippedDaysCount} Skipped
                       </span>
                     </div>
 
@@ -283,35 +299,54 @@ export function SubscriptionsBoard() {
                       {formatPrice(sub.totalCents)}
                     </p>
                     <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                      {sub.deliveriesCount} bowls · Save {sub.discountPercent}%
+                      {sub.activeDaysCount} bowls · Save {sub.discountPercent}%
                     </p>
                   </div>
                 </div>
 
-                {/* Plan Item & Delivery Address */}
+                {/* 7-Day Per-Bowl Schedule & Delivery Address */}
                 <div className="mt-4 grid gap-4 lg:grid-cols-12">
-                  <div className="rounded-2xl bg-[var(--bg-elevated)]/65 p-4 lg:col-span-5">
+                  <div className="rounded-2xl bg-[var(--bg-elevated)]/65 p-4 lg:col-span-6">
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Subscribed Daily Item
+                      7-Day Bowl Schedule
                     </p>
-                    <p className="mt-1.5 text-base font-bold text-[var(--text-primary)]">
-                      {sub.itemTitle}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      Regular price {formatPrice(sub.dailyUnitPriceCents)}/day ·{" "}
-                      {sub.deliveriesCount} scheduled deliveries
-                    </p>
+                    <div className="mt-2.5 space-y-1.5">
+                      {sub.schedule.map((d) => (
+                        <div
+                          key={d.date}
+                          className={`flex items-center justify-between rounded-xl px-3 py-1.5 text-xs ${
+                            d.skipped
+                              ? "bg-white/60 text-[var(--text-muted)]"
+                              : "bg-white text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <span className="font-bold">{d.dayLabel}</span>
+                          <span
+                            className={
+                              d.skipped
+                                ? "italic"
+                                : "font-semibold text-[var(--accent-primary)]"
+                            }
+                          >
+                            {d.skipped ? "Skipped" : d.itemTitle}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                     {sub.customerNote && (
                       <p className="mt-2.5 rounded-xl bg-white p-2.5 text-xs text-[var(--text-secondary)]">
-                        <strong>Customer Request:</strong> {sub.customerNote}
+                        <strong>Customer Note:</strong> {sub.customerNote}
                       </p>
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 lg:col-span-7">
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 lg:col-span-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                        <MapPin className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                        <MapPin
+                          className="h-3.5 w-3.5 text-[var(--accent-primary)]"
+                          aria-hidden="true"
+                        />
                         <span>Delivery Location — {addr.label}</span>
                       </p>
 
@@ -323,7 +358,10 @@ export function SubscriptionsBoard() {
                           className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                         >
                           <span>Open Delivery Pin</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          <ExternalLink
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
                         </a>
                       )}
                     </div>
@@ -370,7 +408,9 @@ export function SubscriptionsBoard() {
                         <button
                           type="button"
                           disabled={isUpdating}
-                          onClick={() => void updateSubscriptionStatus(sub, "active")}
+                          onClick={() =>
+                            void updateSubscriptionStatus(sub, "active")
+                          }
                           className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -379,10 +419,15 @@ export function SubscriptionsBoard() {
                         <button
                           type="button"
                           disabled={isUpdating}
-                          onClick={() => void updateSubscriptionStatus(sub, "declined")}
+                          onClick={() =>
+                            void updateSubscriptionStatus(sub, "declined")
+                          }
                           className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
                         >
-                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <XCircle
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Decline</span>
                         </button>
                       </>
@@ -393,19 +438,29 @@ export function SubscriptionsBoard() {
                         <button
                           type="button"
                           disabled={isUpdating}
-                          onClick={() => void updateSubscriptionStatus(sub, "paused")}
+                          onClick={() =>
+                            void updateSubscriptionStatus(sub, "paused")
+                          }
                           className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
-                          <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <PauseCircle
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Pause</span>
                         </button>
                         <button
                           type="button"
                           disabled={isUpdating}
-                          onClick={() => void updateSubscriptionStatus(sub, "completed")}
+                          onClick={() =>
+                            void updateSubscriptionStatus(sub, "completed")
+                          }
                           className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
-                          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          <CheckCheck
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Mark Completed</span>
                         </button>
                       </>
@@ -416,19 +471,29 @@ export function SubscriptionsBoard() {
                         <button
                           type="button"
                           disabled={isUpdating}
-                          onClick={() => void updateSubscriptionStatus(sub, "active")}
+                          onClick={() =>
+                            void updateSubscriptionStatus(sub, "active")
+                          }
                           className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
-                          <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <PlayCircle
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Resume Active</span>
                         </button>
                         <button
                           type="button"
                           disabled={isUpdating}
-                          onClick={() => void updateSubscriptionStatus(sub, "completed")}
+                          onClick={() =>
+                            void updateSubscriptionStatus(sub, "completed")
+                          }
                           className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
-                          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          <CheckCheck
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Mark Completed</span>
                         </button>
                       </>

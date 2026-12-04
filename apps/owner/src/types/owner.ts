@@ -2,13 +2,22 @@ import { z } from "zod";
 
 export type OrderStatus = "pending" | "accepted" | "declined" | "delivered";
 
-export type SubscriptionPlanType = "weekly" | "monthly";
+export type SubscriptionPlanType = "weekly";
 export type SubscriptionStatus =
   | "pending"
   | "active"
   | "paused"
   | "declined"
   | "completed";
+
+export interface SubscriptionDayItem {
+  readonly date: string;
+  readonly dayLabel: string;
+  readonly skipped: boolean;
+  readonly itemId: string;
+  readonly itemTitle: string;
+  readonly unitPriceCents: number;
+}
 
 export interface SubscriptionRecord {
   readonly id: string;
@@ -18,11 +27,10 @@ export interface SubscriptionRecord {
   readonly customerPhone: string;
   readonly planType: SubscriptionPlanType;
   readonly planLabel: string;
-  readonly deliveriesCount: number;
+  readonly activeDaysCount: number;
+  readonly skippedDaysCount: number;
   readonly discountPercent: number;
-  readonly itemId: string;
-  readonly itemTitle: string;
-  readonly dailyUnitPriceCents: number;
+  readonly schedule: readonly SubscriptionDayItem[];
   readonly totalCents: number;
   readonly startDate: string;
   readonly deliverySlot: string;

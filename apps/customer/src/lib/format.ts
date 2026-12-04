@@ -62,28 +62,44 @@ export function generateSubscriptionCode(): string {
   return code;
 }
 
-export function computeSubscriptionTotalCents(
-  dailyUnitPriceCents: number,
-  deliveriesCount: number,
+export function computeWeeklyScheduleTotalCents(
+  schedule: readonly { skipped: boolean; unitPriceCents: number }[],
   discountPercent: number,
 ): {
   regularTotalCents: number;
   discountedTotalCents: number;
   savingsCents: number;
-  effectiveDailyCents: number;
+  activeDaysCount: number;
+  skippedDaysCount: number;
 } {
-  const regularTotalCents = dailyUnitPriceCents * deliveriesCount;
-  const discountedTotalCents = Math.max(
-    100,
-    Math.round((regularTotalCents * (100 - discountPercent)) / 100),
-  );
+  let regularTotalCents = 0;
+  let activeDaysCount = 0;
+  let skippedDaysCount = 0;
+
+  for (const day of schedule) {
+    if (day.skipped) {
+      skippedDaysCount += 1;
+    } else {
+      activeDaysCount += 1;
+      regularTotalCents += day.unitPriceCents;
+    }
+  }
+
+  const discountedTotalCents =
+    regularTotalCents > 0
+      ? Math.max(
+          100,
+          Math.round((regularTotalCents * (100 - discountPercent)) / 100),
+        )
+      : 0;
   const savingsCents = Math.max(0, regularTotalCents - discountedTotalCents);
-  const effectiveDailyCents = Math.round(discountedTotalCents / deliveriesCount);
+
   return {
     regularTotalCents,
     discountedTotalCents,
     savingsCents,
-    effectiveDailyCents,
+    activeDaysCount,
+    skippedDaysCount,
   };
 }
 

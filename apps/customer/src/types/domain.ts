@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export type OrderStatus = "pending" | "accepted" | "declined" | "delivered";
 
-export type SubscriptionPlanType = "weekly" | "monthly";
+export type SubscriptionPlanType = "weekly";
 export type SubscriptionStatus =
   | "pending"
   | "active"
@@ -10,34 +10,21 @@ export type SubscriptionStatus =
   | "declined"
   | "completed";
 
-export const SUBSCRIPTION_PLAN_META: Record<
-  SubscriptionPlanType,
-  {
-    label: string;
-    shortLabel: string;
-    deliveriesCount: number;
-    discountPercent: number;
-    cadence: string;
-    perks: readonly string[];
-  }
-> = {
-  weekly: {
-    label: "Weekly Plan · 7 Days (Mon–Sun)",
-    shortLabel: "Weekly (7 Days)",
-    deliveriesCount: 7,
-    discountPercent: 10,
-    cadence: "7 fresh deliveries over 1 week (Mon–Sun)",
-    perks: ["Save 10% on every bowl", "Fixed daily delivery slot", "Skip or swap via kitchen note"],
-  },
-  monthly: {
-    label: "Monthly Plan · 28 Days (4 Weeks)",
-    shortLabel: "Monthly (28 Days)",
-    deliveriesCount: 28,
-    discountPercent: 15,
-    cadence: "28 fresh deliveries over 4 weeks (Mon–Sun)",
-    perks: ["Save 15% maximum value", "Priority kitchen prep", "Flexible bowl rotation requests"],
-  },
-};
+export const WEEKLY_SUBSCRIPTION_CONFIG = {
+  label: "Weekly Plan · Next 7 Days",
+  totalDays: 7,
+  maxSkipsPerWeek: 2,
+  discountPercent: 10,
+} as const;
+
+export interface SubscriptionDayItem {
+  readonly date: string;
+  readonly dayLabel: string;
+  readonly skipped: boolean;
+  readonly itemId: string;
+  readonly itemTitle: string;
+  readonly unitPriceCents: number;
+}
 
 export interface SubscriptionRecord {
   readonly id: string;
@@ -47,11 +34,10 @@ export interface SubscriptionRecord {
   readonly customerPhone: string;
   readonly planType: SubscriptionPlanType;
   readonly planLabel: string;
-  readonly deliveriesCount: number;
+  readonly activeDaysCount: number;
+  readonly skippedDaysCount: number;
   readonly discountPercent: number;
-  readonly itemId: string;
-  readonly itemTitle: string;
-  readonly dailyUnitPriceCents: number;
+  readonly schedule: readonly SubscriptionDayItem[];
   readonly totalCents: number;
   readonly startDate: string;
   readonly deliverySlot: string;

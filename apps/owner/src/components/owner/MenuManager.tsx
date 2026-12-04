@@ -300,9 +300,9 @@ export function MenuManager() {
                 Your live Firestore menu is empty
               </h2>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Load your 6 Nutri Bowls (Egg Bowl, Paneer Bowl, Chicken Bowl,
-                Veggies Bowl, Sprouts Bowl, Fruits Bowl) with INR pricing in one
-                click.
+                Load your 7 Nutri Bowls (Egg Bowl, Paneer Bowl, Chicken Bowl,
+                Veggies Bowl, Sprouts Bowl, Fruits Bowl, Oats Bowl) with INR
+                pricing in one click.
               </p>
             </div>
             <button
@@ -312,7 +312,7 @@ export function MenuManager() {
               className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>{seeding ? "Loading 6 Bowls..." : "Load 6 Nutri Bowls"}</span>
+              <span>{seeding ? "Loading 7 Bowls..." : "Load 7 Nutri Bowls"}</span>
             </button>
           </div>
         </div>

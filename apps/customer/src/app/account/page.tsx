@@ -210,10 +210,10 @@ export default function AccountPage() {
                     </span>
                     <span>
                       <span className="block text-sm font-bold text-[var(--text-primary)]">
-                        Weekly &amp; Monthly Meal Plans
+                        Weekly 7-Day Meal Plan
                       </span>
                       <span className="block text-xs text-[var(--text-secondary)]">
-                        Apply for 7-day or 28-day delivery plans &amp; save up to 15%
+                        Starts tomorrow · Pick each day&apos;s bowl (up to 2 skips/week) &amp; save 10%
                       </span>
                     </span>
                   </span>

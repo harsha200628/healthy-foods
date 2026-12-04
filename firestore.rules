@@ -86,23 +86,24 @@ rules_version = '2';
 //     - updatedAt: timestamp (required)
 //
 // Collection: subscriptions/{subscriptionId}
-//   Customer recurring salad subscriptions (PII). Readable by owning customer or Owner.
+//   Customer weekly per-day customizable salad subscriptions (PII). Readable by
+//   owning customer or Owner.
 //   Creatable by authenticated customer with customerUid == request.auth.uid,
-//   initial status 'pending', ownerNote '', and server timestamps.
+//   initial status 'pending', ownerNote '', activeDaysCount + skippedDaysCount == 7,
+//   and server timestamps.
 //   Updatable only by Owner (status, ownerNote, updatedAt only). Deletion disabled.
-//   Fields (20 exact keys):
+//   Fields (19 exact keys):
 //     - subscriptionCode: string (required, 4..24)
 //     - customerUid: string (required, matches request.auth.uid on create)
 //     - customerName: string (required, 2..80)
 //     - customerPhone: string (required, 7..25)
-//     - planType: string (required, 'weekly' | 'monthly')
+//     - planType: string (required, 'weekly')
 //     - planLabel: string (required, 2..80)
-//     - deliveriesCount: int (required, 1..60)
+//     - activeDaysCount: int (required, 5..7)
+//     - skippedDaysCount: int (required, 0..2)
 //     - discountPercent: int (required, 0..50)
-//     - itemId: string (required, 1..80)
-//     - itemTitle: string (required, 2..100)
-//     - dailyUnitPriceCents: int (required, 1..500000)
-//     - totalCents: int (required, 1..15000000)
+//     - schedule: list (required, size == 7)
+//     - totalCents: int (required, 1..5000000)
 //     - startDate: string (required, 8..20)
 //     - deliverySlot: string (required, 2..60)
 //     - deliveryAddress: map (required, exact 10 string keys)
@@ -324,11 +325,10 @@ service cloud.firestore {
         'customerPhone',
         'planType',
         'planLabel',
-        'deliveriesCount',
+        'activeDaysCount',
+        'skippedDaysCount',
         'discountPercent',
-        'itemId',
-        'itemTitle',
-        'dailyUnitPriceCents',
+        'schedule',
         'totalCents',
         'startDate',
         'deliverySlot',
@@ -345,22 +345,23 @@ service cloud.firestore {
         && isNonEmptyString(data.customerName, 2, 80)
         && isNonEmptyString(data.customerPhone, 7, 25)
         && data.planType is string
-        && data.planType in ['weekly', 'monthly']
+        && data.planType == 'weekly'
         && isNonEmptyString(data.planLabel, 2, 80)
-        && data.deliveriesCount is int
-        && data.deliveriesCount >= 1
-        && data.deliveriesCount <= 60
+        && data.activeDaysCount is int
+        && data.activeDaysCount >= 5
+        && data.activeDaysCount <= 7
+        && data.skippedDaysCount is int
+        && data.skippedDaysCount >= 0
+        && data.skippedDaysCount <= 2
+        && data.activeDaysCount + data.skippedDaysCount == 7
         && data.discountPercent is int
         && data.discountPercent >= 0
         && data.discountPercent <= 50
-        && isNonEmptyString(data.itemId, 1, 80)
-        && isNonEmptyString(data.itemTitle, 2, 100)
-        && data.dailyUnitPriceCents is int
-        && data.dailyUnitPriceCents >= 1
-        && data.dailyUnitPriceCents <= 500000
+        && data.schedule is list
+        && data.schedule.size() == 7
         && data.totalCents is int
         && data.totalCents >= 1
-        && data.totalCents <= 15000000
+        && data.totalCents <= 5000000
         && isNonEmptyString(data.startDate, 8, 20)
         && isNonEmptyString(data.deliverySlot, 2, 60)
         && isValidDeliveryAddress(data.deliveryAddress)
@@ -441,6 +442,7 @@ service cloud.firestore {
         && request.resource.data.ownerNote == ''
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
+        && request.resource.data.activeDaysCount + request.resource.data.skippedDaysCount == 7
         && isValidSubscription(request.resource.data);
       allow update: if isOwner()
         && isValidSubscriptionOwnerUpdate(request.resource.data, resource.data);
