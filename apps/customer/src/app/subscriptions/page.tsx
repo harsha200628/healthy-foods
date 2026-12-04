@@ -229,7 +229,7 @@ export default function SubscriptionsPage() {
             customerPhone: String(raw.customerPhone ?? ""),
             planType: (raw.planType as SubscriptionPlanType) ?? "weekly",
             planLabel: String(raw.planLabel ?? "Weekly Plan"),
-            deliveriesCount: Number(raw.deliveriesCount ?? 6),
+            deliveriesCount: Number(raw.deliveriesCount ?? 7),
             discountPercent: Number(raw.discountPercent ?? 10),
             itemId: String(raw.itemId ?? ""),
             itemTitle: String(raw.itemTitle ?? ""),

@@ -213,7 +213,7 @@ export default function AccountPage() {
                         Weekly &amp; Monthly Meal Plans
                       </span>
                       <span className="block text-xs text-[var(--text-secondary)]">
-                        Apply for 6-day or 24-day delivery plans &amp; save up to 15%
+                        Apply for 7-day or 28-day delivery plans &amp; save up to 15%
                       </span>
                     </span>
                   </span>

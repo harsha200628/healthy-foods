@@ -80,7 +80,7 @@ export function SubscriptionsBoard() {
             customerPhone: String(raw.customerPhone ?? ""),
             planType: (raw.planType as SubscriptionRecord["planType"]) ?? "weekly",
             planLabel: String(raw.planLabel ?? "Weekly Plan"),
-            deliveriesCount: Number(raw.deliveriesCount ?? 6),
+            deliveriesCount: Number(raw.deliveriesCount ?? 7),
             discountPercent: Number(raw.discountPercent ?? 10),
             itemId: String(raw.itemId ?? ""),
             itemTitle: String(raw.itemTitle ?? ""),
@@ -154,7 +154,7 @@ export function SubscriptionsBoard() {
           Weekly &amp; Monthly Subscriptions
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Review incoming Weekly (6-day) and Monthly (24-day) meal plan
+          Review incoming Weekly (7-day) and Monthly (28-day) meal plan
           applications, accept them to activate daily prep, or pause/complete
           anytime.
         </p>
@@ -254,7 +254,7 @@ export function SubscriptionsBoard() {
                         {badge.label}
                       </span>
                       <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
-                        {sub.planType === "monthly" ? "Monthly · 24 Days" : "Weekly · 6 Days"}
+                        {sub.planType === "monthly" ? "Monthly · 28 Days" : "Weekly · 7 Days"}
                       </span>
                     </div>
 

@@ -10,14 +10,17 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
 } from "firebase/firestore";
 import {
   ImagePlus,
   Pencil,
   Plus,
+  Sparkles,
   Trash2,
 } from "lucide-react";
+import { STARTER_SEED_ITEMS } from "@/data/starter-seed";
 import {
   firestoreDb,
   formatPrice,
@@ -96,6 +99,7 @@ export function MenuManager() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
     const q = query(
@@ -140,6 +144,37 @@ export function MenuManager() {
 
     return () => unsub();
   }, []);
+
+  async function handleSeedSixBowls() {
+    setSeeding(true);
+    setFormError(null);
+    try {
+      for (const starter of STARTER_SEED_ITEMS) {
+        await setDoc(doc(firestoreDb, "menuItems", starter.id), {
+          itemNumber: starter.itemNumber,
+          title: starter.title,
+          tagline: starter.tagline,
+          description: starter.description,
+          ingredients: [...starter.ingredients],
+          dressing: starter.dressing,
+          priceCents: starter.priceCents,
+          calories: starter.calories,
+          proteinGrams: starter.proteinGrams,
+          prepMinutes: starter.prepMinutes,
+          dietaryTags: [...starter.dietaryTags],
+          imageUrl: starter.imageUrl,
+          isAvailable: starter.isAvailable,
+          sortOrder: starter.sortOrder,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+    } catch {
+      setFormError("Could not load 6 bowls. Check Firestore permissions.");
+    } finally {
+      setSeeding(false);
+    }
+  }
 
   async function handleImageFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -258,14 +293,28 @@ export function MenuManager() {
       </div>
 
       {!loading && items.length === 0 && !editingId && (
-        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center shadow-2xs">
-          <h2 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-            No menu items yet
-          </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Your menu is completely cleared. Click &ldquo;Add Menu Item&rdquo;
-            above to add your new dishes, photos, and INR prices.
-          </p>
+        <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+                Your live Firestore menu is empty
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Load your 6 Nutri Bowls (Egg Bowl, Paneer Bowl, Chicken Bowl,
+                Veggies Bowl, Sprouts Bowl, Fruits Bowl) with INR pricing in one
+                click.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={seeding}
+              onClick={() => void handleSeedSixBowls()}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>{seeding ? "Loading 6 Bowls..." : "Load 6 Nutri Bowls"}</span>
+            </button>
+          </div>
         </div>
       )}
 

@@ -22,19 +22,19 @@ export const SUBSCRIPTION_PLAN_META: Record<
   }
 > = {
   weekly: {
-    label: "Weekly Plan · 6 Days (Mon–Sat)",
-    shortLabel: "Weekly (6 Days)",
-    deliveriesCount: 6,
+    label: "Weekly Plan · 7 Days (Mon–Sun)",
+    shortLabel: "Weekly (7 Days)",
+    deliveriesCount: 7,
     discountPercent: 10,
-    cadence: "6 fresh deliveries over 1 week (Mon–Sat)",
+    cadence: "7 fresh deliveries over 1 week (Mon–Sun)",
     perks: ["Save 10% on every bowl", "Fixed daily delivery slot", "Skip or swap via kitchen note"],
   },
   monthly: {
-    label: "Monthly Plan · 24 Days (4 Weeks)",
-    shortLabel: "Monthly (24 Days)",
-    deliveriesCount: 24,
+    label: "Monthly Plan · 28 Days (4 Weeks)",
+    shortLabel: "Monthly (28 Days)",
+    deliveriesCount: 28,
     discountPercent: 15,
-    cadence: "24 fresh deliveries over 4 weeks (Mon–Sat)",
+    cadence: "28 fresh deliveries over 4 weeks (Mon–Sun)",
     perks: ["Save 15% maximum value", "Priority kitchen prep", "Flexible bowl rotation requests"],
   },
 };
