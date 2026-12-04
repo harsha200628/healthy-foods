@@ -3,7 +3,7 @@ import type { StoreSettings } from "@/types/owner";
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brandName: "Nutri Bowl",
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
-  serviceHours: "Mon–Sun · 8:00 AM – 8:00 PM",
+  serviceHours: "Daily Delivery · 7:00 AM – 9:00 AM",
   contactEmail: "gcreddyprofessional@gmail.com",
   contactHandle: "@nutribowl.kitchen",
   isKitchenOpen: true,

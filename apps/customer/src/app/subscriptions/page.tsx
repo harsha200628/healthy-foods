@@ -139,7 +139,7 @@ export default function SubscriptionsPage() {
 
   const [schedule, setSchedule] = useState<SubscriptionDayItem[]>([]);
   const [deliveryWindow, setDeliveryWindow] =
-    useState<DeliveryWindow>("lunch-1230pm");
+    useState<DeliveryWindow>("morning-7am");
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [addingAddress, setAddingAddress] = useState(false);
   const [newAddress, setNewAddress] = useState<AddressInput>(EMPTY_NEW_ADDRESS);
@@ -478,9 +478,10 @@ export default function SubscriptionsPage() {
                   <Badge tone="green">Save 10%</Badge>
                 </div>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  Starts tomorrow! Pick which bowl you want for each of the next
-                  7 days (you can skip up to 2 days per week), and submit for
-                  kitchen approval.
+                  Starts tomorrow with daily delivery around{" "}
+                  <strong>7:00 AM – 9:00 AM</strong>. Pick which bowl you want
+                  for each of the next 7 days (up to 2 skips per week), and
+                  submit for kitchen approval.
                 </p>
               </div>
             </div>

@@ -4,7 +4,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brandName: "Nutri Bowl",
   tagline: "The Complete Bowl · Fresh daily salads",
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
-  serviceHours: "Mon–Sat · 11:00 AM – 6:30 PM",
+  serviceHours: "Daily Delivery · 7:00 AM – 9:00 AM",
   contactEmail: "gcreddyprofessional@gmail.com",
   contactHandle: "@healthyfoods.kitchen",
   isKitchenOpen: true,

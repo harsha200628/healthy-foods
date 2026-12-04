@@ -55,9 +55,9 @@ export function HeroSection({
                   ? `The Complete Bowl · ${settings.serviceHours}`
                   : `The Complete Bowl · ${menuCount} ${menuCount === 1 ? "fresh item" : "fresh items"} · ${settings.serviceHours}`}
               </p>
-              <p className="mt-0.5 hidden items-center gap-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
-                <Sparkles className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />
-                Triple-washed daily greens · Delivered to your saved address
+              <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)]">
+                <Sparkles className="h-3 w-3 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>Daily delivery around 7:00 AM – 9:00 AM</span>
               </p>
             </div>
           </div>

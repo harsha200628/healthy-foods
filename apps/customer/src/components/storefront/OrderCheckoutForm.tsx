@@ -78,7 +78,7 @@ export function OrderCheckoutForm({
     Partial<Record<keyof AddressInput, string>>
   >({});
   const [pickupWindow, setPickupWindow] =
-    useState<DeliveryWindow>("lunch-1230pm");
+    useState<DeliveryWindow>("morning-7am");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);

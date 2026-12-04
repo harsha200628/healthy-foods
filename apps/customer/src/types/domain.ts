@@ -49,6 +49,7 @@ export interface SubscriptionRecord {
 }
 
 export const DELIVERY_WINDOWS = [
+  "morning-7am",
   "morning-11am",
   "lunch-1230pm",
   "afternoon-230pm",
@@ -57,7 +58,8 @@ export const DELIVERY_WINDOWS = [
 export type DeliveryWindow = (typeof DELIVERY_WINDOWS)[number];
 
 export const DELIVERY_WINDOW_LABELS: Record<DeliveryWindow, string> = {
-  "morning-11am": "Morning Batch · 11:00 AM – 12:00 PM",
+  "morning-7am": "Daily Morning Delivery · 7:00 AM – 9:00 AM",
+  "morning-11am": "Mid-Morning Batch · 11:00 AM – 12:00 PM",
   "lunch-1230pm": "Lunch Rush · 12:30 PM – 1:30 PM",
   "afternoon-230pm": "Afternoon Fresh · 2:30 PM – 3:30 PM",
   "evening-530pm": "Evening Batch · 5:30 PM – 6:30 PM",
