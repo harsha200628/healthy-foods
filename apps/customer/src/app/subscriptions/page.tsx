@@ -100,18 +100,19 @@ const SUB_STATUS_META: Record<
 function summarizeDayItems(
   items: readonly SubscriptionDayBowlItem[],
 ): Pick<SubscriptionDayItem, "bowlCount" | "unitPriceCents" | "itemTitle"> {
-  const bowlCount = items.reduce((sum, x) => sum + x.quantity, 0);
-  const unitPriceCents = items.reduce(
+  const selected = items.filter((x) => x.itemId.trim() !== "");
+  const bowlCount = selected.reduce((sum, x) => sum + x.quantity, 0);
+  const unitPriceCents = selected.reduce(
     (sum, x) => sum + x.unitPriceCents * x.quantity,
     0,
   );
-  const itemTitle = items
+  const itemTitle = selected
     .map((x) => (x.quantity > 1 ? `${x.quantity}× ${x.itemTitle}` : x.itemTitle))
     .join(", ");
   return { bowlCount, unitPriceCents, itemTitle };
 }
 
-function buildNext7Days(defaultItem: MenuItem): SubscriptionDayItem[] {
+function buildNext7Days(): SubscriptionDayItem[] {
   const days: SubscriptionDayItem[] = [];
   const now = new Date();
 
@@ -133,10 +134,10 @@ function buildNext7Days(defaultItem: MenuItem): SubscriptionDayItem[] {
 
     const initialItems: SubscriptionDayBowlItem[] = [
       {
-        itemId: defaultItem.id,
-        itemTitle: defaultItem.title,
+        itemId: "",
+        itemTitle: "",
         quantity: 1,
-        unitPriceCents: defaultItem.priceCents,
+        unitPriceCents: 0,
       },
     ];
 
@@ -226,9 +227,7 @@ export default function SubscriptionsPage() {
       if (prev.length === WEEKLY_SUBSCRIPTION_CONFIG.totalDays) {
         return prev;
       }
-      const defaultItem =
-        menu.find((m) => m.title.toLowerCase().includes("paneer")) ?? menu[0];
-      return defaultItem ? buildNext7Days(defaultItem) : [];
+      return buildNext7Days();
     });
   }, [menu]);
 
@@ -363,6 +362,23 @@ export default function SubscriptionsPage() {
     lineIndex: number,
     itemId: string,
   ) {
+    setErrorMsg(null);
+    if (!itemId) {
+      updateDayItems(dayIndex, (items) =>
+        items.map((line, lIdx) =>
+          lIdx === lineIndex
+            ? {
+                ...line,
+                itemId: "",
+                itemTitle: "",
+                unitPriceCents: 0,
+              }
+            : line,
+        ),
+      );
+      return;
+    }
+
     const chosen = menu.find((m) => m.id === itemId);
     if (!chosen) return;
     updateDayItems(dayIndex, (items) =>
@@ -381,7 +397,9 @@ export default function SubscriptionsPage() {
 
   function handleDayLineQty(dayIndex: number, lineIndex: number, delta: number) {
     updateDayItems(dayIndex, (items) => {
-      const totalBefore = items.reduce((s, x) => s + x.quantity, 0);
+      const totalBefore = items
+        .filter((x) => x.itemId !== "")
+        .reduce((s, x) => s + x.quantity, 0);
       if (delta > 0 && totalBefore >= WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay) {
         return [...items];
       }
@@ -396,21 +414,19 @@ export default function SubscriptionsPage() {
   function handleAddBowlToDay(dayIndex: number) {
     if (menu.length === 0) return;
     updateDayItems(dayIndex, (items) => {
-      const totalBowls = items.reduce((s, x) => s + x.quantity, 0);
+      const totalBowls = items
+        .filter((x) => x.itemId !== "")
+        .reduce((s, x) => s + x.quantity, 0);
       if (totalBowls >= WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay) {
         return [...items];
       }
-      const usedIds = new Set(items.map((x) => x.itemId));
-      const nextVariety =
-        menu.find((m) => !usedIds.has(m.id)) ?? menu[0];
-      if (!nextVariety) return [...items];
       return [
         ...items,
         {
-          itemId: nextVariety.id,
-          itemTitle: nextVariety.title,
+          itemId: "",
+          itemTitle: "",
           quantity: 1,
-          unitPriceCents: nextVariety.priceCents,
+          unitPriceCents: 0,
         },
       ];
     });
@@ -481,6 +497,17 @@ export default function SubscriptionsPage() {
     if (pricing.skippedDaysCount > WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek) {
       setErrorMsg("You can skip at most 2 days per week.");
       return;
+    }
+
+    for (let i = 0; i < schedule.length; i += 1) {
+      const day = schedule[i];
+      if (!day || day.skipped) continue;
+      if (day.bowlCount === 0 || day.items.some((item) => !item.itemId)) {
+        setErrorMsg(
+          `Please select a bowl for Day ${i + 1} (${day.dayLabel}), or click Skip Day / remove extra blank row.`,
+        );
+        return;
+      }
     }
 
     if (pricing.activeDaysCount < 5 || pricing.discountedTotalCents <= 0) {
@@ -696,6 +723,8 @@ export default function SubscriptionsPage() {
                           </span>
                           {day.skipped ? (
                             <Badge tone="neutral">Skipped</Badge>
+                          ) : day.bowlCount === 0 ? (
+                            <Badge tone="warm">Select a bowl</Badge>
                           ) : (
                             <Badge tone="green">
                               {day.bowlCount}{" "}
@@ -761,8 +790,13 @@ export default function SubscriptionsPage() {
                                       e.target.value,
                                     )
                                   }
-                                  className="min-h-10 w-full appearance-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 pr-8 text-xs font-semibold text-[var(--text-primary)] sm:text-sm"
+                                  className={`min-h-10 w-full appearance-none rounded-xl border bg-[var(--bg-surface)] px-3 pr-8 text-xs font-semibold sm:text-sm ${
+                                    line.itemId
+                                      ? "border-[var(--border-strong)] text-[var(--text-primary)]"
+                                      : "border-[var(--accent-warm)] text-[var(--text-muted)]"
+                                  }`}
                                 >
+                                  <option value="">Please select a bowl</option>
                                   {menu.map((item) => (
                                     <option key={item.id} value={item.id}>
                                       {item.title} —{" "}
@@ -780,11 +814,11 @@ export default function SubscriptionsPage() {
                                 <div
                                   className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-white"
                                   role="group"
-                                  aria-label={`Quantity for ${line.itemTitle} on ${day.dayLabel}`}
+                                  aria-label={`Quantity for ${line.itemTitle || "bowl"} on ${day.dayLabel}`}
                                 >
                                   <button
                                     type="button"
-                                    disabled={line.quantity <= 1}
+                                    disabled={!line.itemId || line.quantity <= 1}
                                     onClick={() =>
                                       handleDayLineQty(idx, lIdx, -1)
                                     }
@@ -802,8 +836,9 @@ export default function SubscriptionsPage() {
                                   <button
                                     type="button"
                                     disabled={
+                                      !line.itemId ||
                                       day.bowlCount >=
-                                      WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay
+                                        WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay
                                     }
                                     onClick={() =>
                                       handleDayLineQty(idx, lIdx, 1)
@@ -1072,7 +1107,9 @@ export default function SubscriptionsPage() {
             >
               {submitting
                 ? "Submitting Application..."
-                : `Apply for Weekly Plan (${pricing.totalBowlsCount} Bowls) · ${formatPrice(pricing.discountedTotalCents)}`}
+                : pricing.totalBowlsCount === 0
+                  ? "Select Bowls Above to Apply"
+                  : `Apply for Weekly Plan (${pricing.totalBowlsCount} Bowls) · ${formatPrice(pricing.discountedTotalCents)}`}
             </Button>
           </form>
 
