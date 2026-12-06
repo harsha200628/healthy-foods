@@ -15,7 +15,7 @@ export const WEEKLY_SUBSCRIPTION_CONFIG = {
   totalDays: 7,
   maxSkipsPerWeek: 2,
   maxBowlsPerDay: 10,
-  discountPercent: 20,
+  discountPercent: 10,
 } as const;
 
 export interface SubscriptionDayBowlItem {

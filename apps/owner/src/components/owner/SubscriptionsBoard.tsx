@@ -113,7 +113,7 @@ export function SubscriptionsBoard() {
             totalBowlsCount: Number(
               raw.totalBowlsCount ?? raw.activeDaysCount ?? 7,
             ),
-            discountPercent: Number(raw.discountPercent ?? 20),
+            discountPercent: Number(raw.discountPercent ?? 10),
             schedule: cleanSchedule,
             totalCents: Number(raw.totalCents ?? 0),
             startDate: String(raw.startDate ?? ""),
@@ -181,7 +181,7 @@ export function SubscriptionsBoard() {
     <div className="space-y-6">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-          Weekly Subscriptions (7 Days · 20% Off)
+          Weekly Subscriptions (7 Days · 10% Off)
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Review incoming 7-day subscription applications, see each

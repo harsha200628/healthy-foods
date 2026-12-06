@@ -213,7 +213,7 @@ export default function AccountPage() {
                         Weekly 7-Day Meal Plan
                       </span>
                       <span className="block text-xs text-[var(--text-secondary)]">
-                        Starts tomorrow · Pick multiple bowls per day (up to 2 skips/week) &amp; save 20%
+                        Starts tomorrow · Pick multiple bowls per day (up to 2 skips/week) &amp; save 10%
                       </span>
                     </span>
                   </span>

@@ -615,7 +615,7 @@ export default function SubscriptionsPage() {
                   <h1 className="font-serif text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
                     Weekly Bowl Plan (Next 7 Days)
                   </h1>
-                  <Badge tone="green">Save 20%</Badge>
+                  <Badge tone="green">Save 10%</Badge>
                 </div>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   Starts tomorrow with morning delivery{" "}
@@ -908,7 +908,7 @@ export default function SubscriptionsPage() {
                         aria-hidden="true"
                       />
                       <span>
-                        20% Weekly Plan discount saves you{" "}
+                        10% Weekly Plan discount saves you{" "}
                         {formatPrice(pricing.savingsCents)}
                       </span>
                     </p>
