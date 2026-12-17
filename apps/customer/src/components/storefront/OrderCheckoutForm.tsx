@@ -200,7 +200,7 @@ export function OrderCheckoutForm({
   if (confirmedCode) {
     return (
       <div
-        className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-6 text-[var(--text-primary)]"
+        className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-6 text-[var(--text-primary)]"
         role="status"
         aria-live="polite"
       >
@@ -226,7 +226,7 @@ export function OrderCheckoutForm({
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/orders"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[#17120c] hover:bg-[var(--accent-warm)]"
           >
             Track Live Status
           </Link>
@@ -371,7 +371,7 @@ export function OrderCheckoutForm({
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link
                   href="/login"
-                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[#17120c] hover:bg-[var(--accent-warm)]"
                 >
                   Sign In
                 </Link>

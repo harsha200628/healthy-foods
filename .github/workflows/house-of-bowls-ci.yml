@@ -1,0 +1,51 @@
+name: House of Bowls validation
+
+on:
+  push:
+    branches: ["house-of-bowls"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check customer and owner apps
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyBJzJCpYp2IoiegK3Gv9gMQkw7C9-82kKo' }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'healthy-foods-2e04e.firebaseapp.com' }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'healthy-foods-2e04e' }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'healthy-foods-2e04e.firebasestorage.app' }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '6698764243' }}
+          NEXT_PUBLIC_CUSTOMER_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_CUSTOMER_FIREBASE_APP_ID || '1:6698764243:web:0d5a63faa2a923b70fd126' }}
+          NEXT_PUBLIC_OWNER_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_OWNER_FIREBASE_APP_ID || '1:6698764243:web:fc6823db1d1f0f710fd126' }}
+          NEXT_PUBLIC_OWNER_EMAIL: ${{ vars.NEXT_PUBLIC_OWNER_EMAIL || 'gcreddyprofessional@gmail.com' }}
+        run: npm run typecheck
+
+      - name: Build customer and owner apps
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyBJzJCpYp2IoiegK3Gv9gMQkw7C9-82kKo' }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'healthy-foods-2e04e.firebaseapp.com' }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'healthy-foods-2e04e' }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'healthy-foods-2e04e.firebasestorage.app' }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '6698764243' }}
+          NEXT_PUBLIC_CUSTOMER_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_CUSTOMER_FIREBASE_APP_ID || '1:6698764243:web:0d5a63faa2a923b70fd126' }}
+          NEXT_PUBLIC_OWNER_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_OWNER_FIREBASE_APP_ID || '1:6698764243:web:fc6823db1d1f0f710fd126' }}
+          NEXT_PUBLIC_OWNER_EMAIL: ${{ vars.NEXT_PUBLIC_OWNER_EMAIL || 'gcreddyprofessional@gmail.com' }}
+        run: npm run build

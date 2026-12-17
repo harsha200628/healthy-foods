@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f7f8f5;
-  --bg-surface: #ffffff;
-  --bg-elevated: #eff3ee;
-  --bg-accent-soft: #e3f1e7;
-  --text-primary: #102418;
-  --text-secondary: #374b3e;
-  --text-muted: #5b6e62;
-  --border-subtle: #d8e2d9;
-  --border-strong: #b4c6b7;
-  --accent-primary: #156e39;
-  --accent-primary-hover: #0f562c;
-  --accent-warm: #b45309;
-  --accent-warm-soft: #fef3c7;
-  --danger: #b91c1c;
-  --shadow-card: 0 1px 2px rgba(16, 36, 24, 0.04), 0 10px 26px -14px rgba(16, 36, 24, 0.14);
+  --bg-canvas: #11110f;
+  --bg-surface: #1b1a17;
+  --bg-elevated: #25221d;
+  --bg-accent-soft: #352719;
+  --text-primary: #f7f1e8;
+  --text-secondary: #d5c9b9;
+  --text-muted: #a99d8e;
+  --border-subtle: #39342d;
+  --border-strong: #5a4a38;
+  --accent-primary: #f28c28;
+  --accent-primary-hover: #d97706;
+  --accent-warm: #ffbd69;
+  --accent-warm-soft: #3b2b1b;
+  --danger: #f87171;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 12px 30px -14px rgba(0, 0, 0, 0.5);
 }
 
 @theme inline {
@@ -51,7 +51,7 @@ a {
 }
 
 .glass-bar {
-  background-color: rgba(247, 248, 245, 0.94);
+  background-color: rgba(17, 17, 15, 0.94);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }

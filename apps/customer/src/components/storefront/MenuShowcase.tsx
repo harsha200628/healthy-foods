@@ -207,7 +207,7 @@ export function MenuShowcase({
                           !item.isAvailable ? "opacity-55 grayscale-[30%]" : ""
                         }`}
                       />
-                      <span className="absolute left-1.5 top-1.5 rounded-md bg-white/92 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-primary)] shadow-2xs backdrop-blur-xs">
+                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#171614]/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-primary)] shadow-2xs backdrop-blur-xs">
                         {item.itemNumber}
                       </span>
                       {!item.isAvailable && (
@@ -247,7 +247,7 @@ export function MenuShowcase({
                         </span>
                       </span>
 
-                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-[#e6f2ea] px-1.5 py-0.5 text-[10px] font-bold text-[#156e39]">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-[var(--bg-accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--accent-warm)]">
                         <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                         {item.calories}
                       </span>
@@ -272,7 +272,7 @@ export function MenuShowcase({
 
                   {/* Compact Price + ADD / Stepper footer */}
                   <div className="mt-2.5 flex items-center justify-between gap-1.5 pt-1">
-                    <span className="rounded bg-[#fef3c7] px-1.5 py-0.5 text-xs font-extrabold text-[var(--text-primary)] sm:text-sm">
+                    <span className="rounded bg-[var(--bg-accent-soft)] px-1.5 py-0.5 text-xs font-extrabold text-[var(--accent-warm)] sm:text-sm">
                       {formatPrice(item.priceCents)}
                     </span>
 
@@ -285,7 +285,7 @@ export function MenuShowcase({
                         type="button"
                         onClick={() => onIncrement(item.id)}
                         aria-label={`Add ${item.title} to bag`}
-                        className="min-h-8 min-w-[64px] cursor-pointer rounded-lg border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-extrabold tracking-wide text-[var(--accent-primary)] shadow-2xs transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)] active:scale-95"
+                        className="min-h-8 min-w-[64px] cursor-pointer rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-extrabold tracking-wide text-[var(--accent-primary)] shadow-2xs transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)] active:scale-95"
                       >
                         ADD
                       </button>
