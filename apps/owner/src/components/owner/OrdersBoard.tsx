@@ -29,19 +29,19 @@ const STATUS_BADGE: Record<
 > = {
   pending: {
     label: "Pending",
-    classes: "bg-[#fef3c7] text-[#b45309] border-[#fde68a]",
+    classes: "bg-[#3b2b1b] text-[#ffbd69] border-[#6b4827]",
   },
   accepted: {
     label: "Accepted",
-    classes: "bg-[#e3f1e7] text-[#156e39] border-[#b7dfc3]",
+    classes: "bg-[#183525] text-[#86d6a0] border-[#285a3b]",
   },
   delivered: {
     label: "Delivered",
-    classes: "bg-[#eef2f6] text-[#334155] border-[#cbd5e1]",
+    classes: "bg-[#282d35] text-[#cbd5e1] border-[#46505e]",
   },
   declined: {
     label: "Declined",
-    classes: "bg-[#fee2e2] text-[#b91c1c] border-[#fecaca]",
+    classes: "bg-[#3b2020] text-[#fca5a5] border-[#713333]",
   },
 };
 
@@ -215,7 +215,7 @@ export function OrdersBoard() {
               <span>{tab.label}</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[11px] ${
-                  active ? "bg-white/20 text-white" : "bg-[var(--bg-elevated)]"
+                  active ? "bg-[var(--bg-elevated)]/20 text-white" : "bg-[var(--bg-elevated)]"
                 }`}
               >
                 {counts[tab.id]}
@@ -227,7 +227,7 @@ export function OrdersBoard() {
 
       {actionError && (
         <p
-          className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[var(--danger)]"
+          className="rounded-xl border border-[#713333] bg-[#3b2020] px-4 py-3 text-xs font-medium text-[var(--danger)]"
           role="alert"
         >
           {actionError}
@@ -324,7 +324,7 @@ export function OrdersBoard() {
                         </p>
                         <a
                           href={`tel:${addr.phone || order.customerPhone}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)]"
                         >
                           <Phone className="h-3 w-3" aria-hidden="true" />
                           {addr.phone || order.customerPhone}
@@ -345,7 +345,7 @@ export function OrdersBoard() {
                         href={mapHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary)] shadow-xs ring-1 ring-[var(--border-subtle)] hover:bg-[var(--bg-accent-soft)]"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary)] shadow-xs ring-1 ring-[var(--border-subtle)] hover:bg-[var(--bg-accent-soft)]"
                       >
                         <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
@@ -391,7 +391,7 @@ export function OrdersBoard() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void updateOrderStatus(order, "declined")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#713333] bg-[#3b2020] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
                         >
                           <XCircle className="h-4 w-4" aria-hidden="true" />
                           Decline
@@ -414,7 +414,7 @@ export function OrdersBoard() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void updateOrderStatus(order, "declined")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#713333] bg-[#3b2020] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
                         >
                           <XCircle className="h-4 w-4" aria-hidden="true" />
                           Decline
