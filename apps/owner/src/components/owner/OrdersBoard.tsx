@@ -170,12 +170,13 @@ export function OrdersBoard() {
         </div>
       </div>
 
-      <section aria-label="Today's order summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section aria-label="Today's order summary" className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[
           { label: "Orders today", value: todaySummary.total, detail: "All order statuses" },
           { label: "Awaiting action", value: todaySummary.pending, detail: "Pending acceptance" },
           { label: "In preparation", value: todaySummary.preparing, detail: "Accepted orders" },
-          { label: "Delivered today", value: todaySummary.delivered, detail: `${formatPrice(todaySummary.orderValue)} order value` },
+          { label: "Delivered today", value: todaySummary.delivered, detail: "Orders marked delivered" },
+          { label: "Order value today", value: formatPrice(todaySummary.orderValue), detail: "Value across all orders" },
         ].map((stat) => (
           <div key={stat.label} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)]">
             <p className="text-xs font-semibold text-[var(--text-muted)]">{stat.label}</p>
