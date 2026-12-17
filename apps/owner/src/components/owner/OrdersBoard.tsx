@@ -105,6 +105,19 @@ export function OrdersBoard() {
     return map;
   }, [orders]);
 
+  const todaySummary = useMemo(() => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const todayOrders = orders.filter((order) => order.createdAtMs >= start.getTime());
+    return {
+      total: todayOrders.length,
+      pending: todayOrders.filter((order) => order.status === "pending").length,
+      preparing: todayOrders.filter((order) => order.status === "accepted").length,
+      delivered: todayOrders.filter((order) => order.status === "delivered").length,
+      orderValue: todayOrders.reduce((sum, order) => sum + order.totalCents, 0),
+    };
+  }, [orders]);
+
   const activePrepTally = useMemo(() => {
     const totals = new Map<string, { label: string; qty: number }>();
     for (const o of orders) {
@@ -156,6 +169,21 @@ export function OrdersBoard() {
           </p>
         </div>
       </div>
+
+      <section aria-label="Today's order summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          { label: "Orders today", value: todaySummary.total, detail: "All order statuses" },
+          { label: "Awaiting action", value: todaySummary.pending, detail: "Pending acceptance" },
+          { label: "In preparation", value: todaySummary.preparing, detail: "Accepted orders" },
+          { label: "Delivered today", value: todaySummary.delivered, detail: `${formatPrice(todaySummary.orderValue)} order value` },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)]">
+            <p className="text-xs font-semibold text-[var(--text-muted)]">{stat.label}</p>
+            <p className="mt-2 font-serif text-3xl font-bold text-[var(--text-primary)]">{loading ? "—" : stat.value}</p>
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">{stat.detail}</p>
+          </div>
+        ))}
+      </section>
 
       {/* Active Prep Summary */}
       <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
