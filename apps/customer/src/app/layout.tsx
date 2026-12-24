@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "House Of Bowls | Fresh Daily Bowls",
   description:
-    "House Of Bowls (HOB). Next-gen high-protein bowls crafted fresh every morning with 7:00 AM – 9:00 AM delivery and flexible 7-day weekly plans.",
+    "House Of Bowls (HOB). Next-gen high-protein bowls crafted fresh daily with Morning (7–11 AM) and Evening (5–11 PM) delivery, plus 6-day weekly & 24-day monthly meal packs.",
   appleWebApp: {
     capable: true,
     title: "House Of Bowls",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "House Of Bowls",
     description:
-      "Fresh, macro-balanced bowls prepared each morning for 7:00 AM – 9:00 AM delivery.",
+      "Fresh, macro-balanced bowls with Morning (7–11 AM) or Evening (5–11 PM) delivery.",
     type: "website",
     locale: "en_IN",
     siteName: "House Of Bowls",

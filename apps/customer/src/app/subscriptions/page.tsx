@@ -42,11 +42,13 @@ import {
 import {
   AddressInputSchema,
   DELIVERY_WINDOW_LABELS,
+  DELIVERY_WINDOW_OPTIONS,
   SUBSCRIPTION_BENEFITS,
   SUBSCRIPTION_DURATIONS,
   SUBSCRIPTION_MAX_SETS_PER_PACK,
   SUBSCRIPTION_PACKS,
   type AddressInput,
+  type DeliveryWindow,
   type SubscriptionPackDefinition,
   type SubscriptionPackId,
   type SubscriptionPackSelection,
@@ -96,7 +98,7 @@ const SUB_STATUS_META: Record<
   active: {
     label: "Accepted · Active Plan",
     tone: "green",
-    hint: "Approved by House Of Bowls! Fresh packs arrive every morning (7:00 AM – 9:00 AM).",
+    hint: "Approved by House Of Bowls! Fresh packs arrive daily in your chosen time slot.",
   },
   paused: {
     label: "Paused",
@@ -177,6 +179,8 @@ export default function SubscriptionsPage() {
     Record<SubscriptionPackId, number>
   >(INITIAL_SETS_BY_PACK);
   const [startDate, setStartDate] = useState<string>(() => toDateInputValue(1));
+  const [deliveryWindow, setDeliveryWindow] =
+    useState<DeliveryWindow>("morning-7-11");
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [addingAddress, setAddingAddress] = useState(false);
   const [newAddress, setNewAddress] =
@@ -272,7 +276,7 @@ export default function SubscriptionsPage() {
             totalCents: Number(raw.totalCents ?? 0),
             startDate: String(raw.startDate ?? ""),
             deliverySlot: String(
-              raw.deliverySlot ?? DELIVERY_WINDOW_LABELS["morning-7am"],
+              raw.deliverySlot ?? DELIVERY_WINDOW_LABELS["morning-7-11"],
             ),
             deliveryAddress:
               raw.deliveryAddress as SubscriptionRecord["deliveryAddress"],
@@ -391,7 +395,7 @@ export default function SubscriptionsPage() {
         totalBowlsCount: summary.totalBowlsCount,
         totalCents: summary.totalCents,
         startDate: startDate || minStartDate,
-        deliverySlot: DELIVERY_WINDOW_LABELS["morning-7am"],
+        deliverySlot: DELIVERY_WINDOW_LABELS[deliveryWindow],
         deliveryAddress: {
           label: chosenAddress.label,
           recipientName: chosenAddress.recipientName,
@@ -485,7 +489,11 @@ export default function SubscriptionsPage() {
                   </strong>
                   . Every subscription arrives fresh between{" "}
                   <strong className="text-[var(--text-primary)]">
-                    7:00 AM – 9:00 AM
+                    Morning (7–11 AM)
+                  </strong>{" "}
+                  or{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    Evening (5–11 PM)
                   </strong>{" "}
                   with zero delivery charges.
                 </p>
@@ -840,8 +848,8 @@ export default function SubscriptionsPage() {
                   </h2>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-12">
-                  <div className="sm:col-span-5">
+                <div className="space-y-4">
+                  <div>
                     <label
                       htmlFor={`${idPrefix}-start-date`}
                       className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
@@ -859,16 +867,46 @@ export default function SubscriptionsPage() {
                     />
                   </div>
 
-                  <div className="sm:col-span-7">
+                  <div>
                     <p className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Daily Delivery Slot
+                      Choose Daily Delivery Slot
                     </p>
-                    <div className="mt-1.5 flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3.5 text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
-                      <Clock
-                        className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      />
-                      <span>{DELIVERY_WINDOW_LABELS["morning-7am"]}</span>
+                    <div
+                      role="radiogroup"
+                      aria-label="Daily delivery slot"
+                      className="mt-1.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                    >
+                      {DELIVERY_WINDOW_OPTIONS.map((slot) => {
+                        const active = deliveryWindow === slot.id;
+                        return (
+                          <button
+                            key={slot.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => setDeliveryWindow(slot.id)}
+                            className={`flex cursor-pointer flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-colors duration-100 ${
+                              active
+                                ? "lime-glow border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
+                              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{slot.shortLabel}</span>
+                            </span>
+                            <span
+                              className={`mt-0.5 text-xs font-semibold ${
+                                active
+                                  ? "text-[var(--accent-ink)]"
+                                  : "text-[var(--text-secondary)]"
+                              }`}
+                            >
+                              {slot.timeRange}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

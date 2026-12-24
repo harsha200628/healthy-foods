@@ -74,7 +74,7 @@ export function OrderDrawer({
               Your Order Bag
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Morning delivery · 7:00 AM – 9:00 AM
+              Morning 7:00 AM – 11:00 AM · Evening 5:00 PM – 11:00 PM
             </p>
           </div>
           <button

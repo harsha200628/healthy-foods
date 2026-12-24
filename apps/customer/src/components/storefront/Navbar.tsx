@@ -46,7 +46,7 @@ export function Navbar({
         <Container className="flex h-8 items-center justify-between gap-2 text-[11px] font-semibold">
           <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
             <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">Morning Delivery · 7:00 AM – 9:00 AM</span>
+            <span className="truncate">Morning 7–11 AM · Evening 5–11 PM</span>
           </span>
           <Link
             href="/subscriptions"

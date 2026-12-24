@@ -4,7 +4,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brandName: "House Of Bowls",
   tagline: "Fresh daily bowls",
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
-  serviceHours: "Daily Delivery · 7:00 AM – 9:00 AM",
+  serviceHours: "Morning 7–11 AM · Evening 5–11 PM",
   contactEmail: "gcreddyprofessional@gmail.com",
   contactHandle: "@healthyfoods.kitchen",
   isKitchenOpen: true,

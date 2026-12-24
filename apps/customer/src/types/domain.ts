@@ -142,12 +142,30 @@ export interface SubscriptionRecord {
   readonly createdAtMs: number;
 }
 
-export const DELIVERY_WINDOWS = ["morning-7am"] as const;
+export const DELIVERY_WINDOWS = ["morning-7-11", "evening-5-11"] as const;
 export type DeliveryWindow = (typeof DELIVERY_WINDOWS)[number];
 
 export const DELIVERY_WINDOW_LABELS: Record<DeliveryWindow, string> = {
-  "morning-7am": "Morning Delivery · 7:00 AM – 9:00 AM",
+  "morning-7-11": "Morning Delivery · 7:00 AM – 11:00 AM",
+  "evening-5-11": "Evening Delivery · 5:00 PM – 11:00 PM",
 };
+
+export const DELIVERY_WINDOW_OPTIONS: readonly {
+  readonly id: DeliveryWindow;
+  readonly shortLabel: string;
+  readonly timeRange: string;
+}[] = [
+  {
+    id: "morning-7-11",
+    shortLabel: "Morning",
+    timeRange: "7:00 AM – 11:00 AM",
+  },
+  {
+    id: "evening-5-11",
+    shortLabel: "Evening",
+    timeRange: "5:00 PM – 11:00 PM",
+  },
+] as const;
 
 export interface MenuItem {
   readonly id: string;

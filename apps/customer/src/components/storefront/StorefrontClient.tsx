@@ -192,11 +192,7 @@ export function StorefrontClient() {
       />
 
       <main id="main-content" className="flex-1">
-        <HeroSection
-          settings={settings}
-          items={menu}
-          isLoadingMenu={menuLoading}
-        />
+        <HeroSection settings={settings} />
 
         <MenuShowcase
           items={menu}
@@ -228,7 +224,7 @@ export function StorefrontClient() {
               <p className="mt-2 text-sm opacity-85 sm:text-base">
                 Mix Oats, Sprouts &amp; Fruit (from ₹469), Veg Bowl (from ₹999),
                 and Non-Veg Bowl (from ₹1,099). Flexible pause &amp; resume, zero
-                delivery charges, delivered fresh 7:00 AM – 9:00 AM.
+                delivery charges, delivered Morning 7–11 AM or Evening 5–11 PM.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
                 <span className="rounded-full bg-black/15 px-3 py-1">
@@ -293,10 +289,10 @@ export function StorefrontClient() {
               </span>
               <div>
                 <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                  7:00 AM – 9:00 AM Drop
+                  Morning 7–11 AM · Evening 5–11 PM
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Consistent morning delivery straight to your door.
+                  Pick the delivery window that fits your schedule.
                 </p>
               </div>
             </div>

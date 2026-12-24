@@ -3,7 +3,7 @@ import type { StoreSettings } from "@/types/owner";
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brandName: "House Of Bowls",
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
-  serviceHours: "Daily Delivery · 7:00 AM – 9:00 AM",
+  serviceHours: "Morning 7–11 AM · Evening 5–11 PM",
   contactEmail: "gcreddyprofessional@gmail.com",
   contactHandle: "@nutribowl.kitchen",
   isKitchenOpen: true,

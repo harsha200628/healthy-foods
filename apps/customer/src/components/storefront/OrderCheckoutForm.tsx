@@ -23,7 +23,9 @@ import { computeCartSummary, formatPrice, generateOrderCode } from "@/lib/format
 import {
   AddressInputSchema,
   DELIVERY_WINDOW_LABELS,
+  DELIVERY_WINDOW_OPTIONS,
   type AddressInput,
+  type DeliveryWindow,
   type MenuItem,
 } from "@/types/domain";
 import { useCustomerAuth } from "@/components/providers/AuthProvider";
@@ -75,7 +77,8 @@ export function OrderCheckoutForm({
   const [addressErrors, setAddressErrors] = useState<
     Partial<Record<keyof AddressInput, string>>
   >({});
-  const pickupWindow = "morning-7am" as const;
+  const [pickupWindow, setPickupWindow] =
+    useState<DeliveryWindow>("morning-7-11");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
@@ -483,14 +486,44 @@ export function OrderCheckoutForm({
 
           <div>
             <p className="block text-sm font-semibold text-[var(--text-primary)]">
-              Delivery Window
+              Choose Delivery Slot
             </p>
-            <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)]">
-              <Clock
-                className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-                aria-hidden="true"
-              />
-              <span>{DELIVERY_WINDOW_LABELS["morning-7am"]}</span>
+            <div
+              role="radiogroup"
+              aria-label="Delivery window"
+              className="mt-2 grid grid-cols-2 gap-2.5"
+            >
+              {DELIVERY_WINDOW_OPTIONS.map((slot) => {
+                const active = pickupWindow === slot.id;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setPickupWindow(slot.id)}
+                    className={`flex cursor-pointer flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-colors duration-100 ${
+                      active
+                        ? "lime-glow border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{slot.shortLabel}</span>
+                    </span>
+                    <span
+                      className={`mt-0.5 text-xs font-semibold ${
+                        active
+                          ? "text-[var(--accent-ink)]"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      {slot.timeRange}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
