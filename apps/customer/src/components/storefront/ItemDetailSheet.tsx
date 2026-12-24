@@ -50,12 +50,12 @@ export function ItemDetailSheet({
       aria-labelledby="item-sheet-title"
     >
       <div
-        className="fixed inset-0 bg-[#112619]/45 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="pb-safe relative z-10 flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[26px] bg-[var(--bg-surface)] shadow-2xl md:max-w-md md:rounded-3xl">
+      <div className="pb-safe relative z-10 flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl md:max-w-md md:rounded-3xl">
         <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
         </div>
@@ -64,7 +64,7 @@ export function ItemDetailSheet({
           type="button"
           onClick={onClose}
           aria-label="Close item details"
-          className="absolute right-3.5 top-3.5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[var(--text-primary)] shadow-sm backdrop-blur-sm"
+          className="absolute right-3.5 top-3.5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/60 text-white shadow-sm backdrop-blur-md hover:bg-black/80"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -78,7 +78,7 @@ export function ItemDetailSheet({
             sizes="(max-width: 768px) 100vw, 448px"
             className="object-cover"
           />
-          <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] shadow-xs">
+          <span className="absolute left-3.5 top-3.5 rounded-full border border-white/25 bg-black/60 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
             {item.itemNumber}
           </span>
         </div>
@@ -88,7 +88,7 @@ export function ItemDetailSheet({
             <div>
               <h2
                 id="item-sheet-title"
-                className="font-serif text-xl font-bold text-[var(--text-primary)]"
+                className="font-display text-xl font-extrabold text-[var(--text-primary)]"
               >
                 {item.title}
               </h2>
@@ -98,17 +98,17 @@ export function ItemDetailSheet({
                 </p>
               )}
             </div>
-            <p className="font-serif text-xl font-bold text-[var(--text-primary)]">
+            <p className="font-display text-xl font-extrabold text-[var(--text-primary)]">
               {formatPrice(item.priceCents)}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
-              <Flame className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)] px-2.5 py-1 font-bold text-[var(--accent-primary)]">
+              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
               {item.calories} kcal · {item.proteinGrams}g protein
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
               <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
               {item.prepMinutes} mins
             </span>
@@ -128,7 +128,7 @@ export function ItemDetailSheet({
             </div>
           )}
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3 text-xs">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3.5 text-xs">
             <p className="font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Ingredients &amp; Dressing
             </p>
@@ -148,7 +148,7 @@ export function ItemDetailSheet({
             <button
               type="button"
               disabled
-              className="min-h-11 w-full rounded-xl bg-[var(--bg-elevated)] text-sm font-bold text-[var(--text-muted)]"
+              className="min-h-11 w-full rounded-full bg-[var(--bg-elevated)] text-sm font-bold text-[var(--text-muted)]"
             >
               {!isKitchenOpen ? "Kitchen Paused" : "Sold Out"}
             </button>
@@ -156,19 +156,19 @@ export function ItemDetailSheet({
             <button
               type="button"
               onClick={() => onIncrement(item.id)}
-              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] text-sm font-bold text-white shadow-sm hover:bg-[var(--accent-primary-hover)] active:scale-[0.99]"
+              className="lime-glow flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] text-sm font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Add to Bag · {formatPrice(item.priceCents)}</span>
             </button>
           ) : (
             <div className="flex items-center justify-between gap-3">
-              <div className="inline-flex items-center rounded-xl border border-[var(--accent-primary)] bg-[var(--bg-accent-soft)] p-1">
+              <div className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1">
                 <button
                   type="button"
                   onClick={() => onDecrement(item.id)}
                   aria-label="Decrease quantity"
-                  className="flex h-9 w-10 cursor-pointer items-center justify-center rounded-lg bg-white text-[var(--accent-primary)]"
+                  className="flex h-9 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)]"
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -180,7 +180,7 @@ export function ItemDetailSheet({
                   type="button"
                   onClick={() => onIncrement(item.id)}
                   aria-label="Increase quantity"
-                  className="flex h-9 w-10 cursor-pointer items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white"
+                  className="flex h-9 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-ink)]"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -188,7 +188,7 @@ export function ItemDetailSheet({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-11 flex-1 cursor-pointer rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-bold text-white"
+                className="lime-glow min-h-11 flex-1 cursor-pointer rounded-full bg-[var(--accent-primary)] px-4 text-sm font-bold text-[var(--accent-ink)]"
               >
                 Done · {formatPrice(item.priceCents * quantity)}
               </button>

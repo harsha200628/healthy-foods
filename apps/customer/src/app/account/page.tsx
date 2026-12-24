@@ -61,7 +61,7 @@ export default function AccountPage() {
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <Link
                   href="/login"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--accent-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--accent-primary)] px-6 text-sm font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)]"
                 >
                   Sign In with Password
                 </Link>
@@ -202,10 +202,10 @@ export default function AccountPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <Link
                   href="/subscriptions"
-                  className="flex items-center justify-between rounded-2xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)]/55 p-4 shadow-2xs transition-colors hover:bg-[var(--bg-accent-soft)] sm:col-span-2"
+                  className="flex items-center justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)]/55 p-4 shadow-2xs transition-colors hover:bg-[var(--bg-accent-soft)] sm:col-span-2"
                 >
                   <span className="inline-flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-ink)]">
                       <CalendarCheck2 className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span>

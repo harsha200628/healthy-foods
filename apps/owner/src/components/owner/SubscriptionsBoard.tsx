@@ -37,23 +37,23 @@ const SUB_STATUS_BADGE: Record<
 > = {
   pending: {
     label: "Pending Approval",
-    classes: "bg-[#fef3c7] text-[#b45309] border-[#fde68a]",
+    classes: "bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border-[var(--accent-warm)]/30",
   },
   active: {
     label: "Active Plan",
-    classes: "bg-[#e3f1e7] text-[#156e39] border-[#b7dfc3]",
+    classes: "bg-[#e3f1e7] text-[#156e39] border-[var(--border-strong)]",
   },
   paused: {
     label: "Paused",
-    classes: "bg-[#eef2f6] text-[#334155] border-[#cbd5e1]",
+    classes: "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   },
   declined: {
     label: "Declined",
-    classes: "bg-[#fee2e2] text-[#b91c1c] border-[#fecaca]",
+    classes: "bg-[var(--danger)]/14 text-[var(--danger)] border-[var(--danger)]/35",
   },
   completed: {
     label: "Completed",
-    classes: "bg-[#eef2f6] text-[#334155] border-[#cbd5e1]",
+    classes: "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   },
 };
 
@@ -192,7 +192,7 @@ export function SubscriptionsBoard() {
 
       {/* Active subscribers summary */}
       {counts.active > 0 && (
-        <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-5">
+        <div className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-5">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
             <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -206,7 +206,7 @@ export function SubscriptionsBoard() {
               .map((s) => (
                 <span
                   key={s.id}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#a8d5b5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
                 >
                   <span className="font-bold text-[var(--accent-primary)]">
                     {s.customerName}
@@ -233,7 +233,7 @@ export function SubscriptionsBoard() {
               onClick={() => setActiveTab(tab)}
               className={`min-h-10 cursor-pointer rounded-full border px-4 text-xs font-semibold capitalize transition-colors ${
                 active
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
@@ -246,7 +246,7 @@ export function SubscriptionsBoard() {
       {actionError && (
         <p
           role="alert"
-          className="rounded-2xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[var(--danger)]"
+          className="rounded-2xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 py-3 text-sm font-medium text-[var(--danger)]"
         >
           {actionError}
         </p>
@@ -331,8 +331,8 @@ export function SubscriptionsBoard() {
                           key={d.date}
                           className={`flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs ${
                             d.skipped
-                              ? "bg-white/60 text-[var(--text-muted)]"
-                              : "bg-white text-[var(--text-primary)]"
+                              ? "bg-[var(--bg-surface)]/50 text-[var(--text-muted)]"
+                              : "bg-[var(--bg-surface)] text-[var(--text-primary)]"
                           }`}
                         >
                           <span className="shrink-0 font-bold">
@@ -352,7 +352,7 @@ export function SubscriptionsBoard() {
                       ))}
                     </div>
                     {sub.customerNote && (
-                      <p className="mt-2.5 rounded-xl bg-white p-2.5 text-xs text-[var(--text-secondary)]">
+                      <p className="mt-2.5 rounded-xl bg-[var(--bg-surface)] p-2.5 text-xs text-[var(--text-secondary)]">
                         <strong>Customer Note:</strong> {sub.customerNote}
                       </p>
                     )}
@@ -429,7 +429,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "active")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Accept Subscription</span>
@@ -440,7 +440,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "declined")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[var(--danger)]/20 disabled:opacity-50"
                         >
                           <XCircle
                             className="h-3.5 w-3.5"
@@ -459,7 +459,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "paused")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
                           <PauseCircle
                             className="h-3.5 w-3.5"
@@ -473,7 +473,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "completed")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <CheckCheck
                             className="h-3.5 w-3.5"
@@ -492,7 +492,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "active")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <PlayCircle
                             className="h-3.5 w-3.5"
@@ -506,7 +506,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "completed")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
                           <CheckCheck
                             className="h-3.5 w-3.5"

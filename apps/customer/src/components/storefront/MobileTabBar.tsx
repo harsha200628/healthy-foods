@@ -70,7 +70,9 @@ export function MobileTabBar() {
             >
               <span
                 className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
-                  tab.active ? "bg-[var(--bg-accent-soft)]" : ""
+                  tab.active
+                    ? "bg-[var(--accent-primary)] text-[var(--accent-ink)] lime-glow"
+                    : ""
                 }`}
               >
                 <Icon className="h-[18px] w-[18px]" aria-hidden="true" />

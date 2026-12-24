@@ -53,13 +53,13 @@ export function OrderDrawer({
       aria-labelledby="drawer-heading"
     >
       <div
-        className="fixed inset-0 bg-[#112619]/45 backdrop-blur-[3px]"
+        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Mobile: iOS bottom sheet; Desktop: Right-side drawer */}
-      <div className="pb-safe relative z-10 flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-2xl md:h-full md:max-h-full md:max-w-lg md:rounded-none md:border-l md:border-t-0">
+      <div className="pb-safe relative z-10 flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border-t border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-2xl md:h-full md:max-h-full md:max-w-lg md:rounded-none md:border-l md:border-t-0">
         {/* Mobile sheet drag handle */}
         <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
@@ -69,19 +69,19 @@ export function OrderDrawer({
           <div>
             <h2
               id="drawer-heading"
-              className="font-serif text-xl font-semibold text-[var(--text-primary)]"
+              className="font-display text-xl font-extrabold text-[var(--text-primary)]"
             >
-              Your Nutri Bag
+              Your Order Bag
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Delivered to your saved address
+              Morning delivery · 7:00 AM – 9:00 AM
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close order bag"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

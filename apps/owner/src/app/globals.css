@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f7f8f5;
+  --bg-canvas: #f2f8ef;
   --bg-surface: #ffffff;
-  --bg-elevated: #eff3ee;
-  --bg-accent-soft: #e3f1e7;
-  --text-primary: #102418;
-  --text-secondary: #374b3e;
-  --text-muted: #5b6e62;
-  --border-subtle: #d8e2d9;
-  --border-strong: #b4c6b7;
-  --accent-primary: #156e39;
-  --accent-primary-hover: #0f562c;
+  --bg-elevated: #e5efe1;
+  --bg-accent-soft: #dcf0d6;
+  --text-primary: #0b1f14;
+  --text-secondary: #2c4736;
+  --text-muted: #4f6b5a;
+  --border-subtle: #cfe0cd;
+  --border-strong: #94bd95;
+  --accent-primary: #0d6a36;
+  --accent-primary-hover: #095229;
+  --accent-ink: #ffffff;
   --accent-warm: #b45309;
   --accent-warm-soft: #fef3c7;
   --danger: #b91c1c;
-  --shadow-card: 0 1px 2px rgba(16, 36, 24, 0.04), 0 10px 26px -14px rgba(16, 36, 24, 0.14);
+  --glass-bg: rgba(242, 248, 239, 0.88);
+  --shadow-card: 0 2px 6px rgba(11, 31, 20, 0.04), 0 14px 32px -18px rgba(11, 31, 20, 0.16);
+  --shadow-glow: 0 8px 24px -8px rgba(13, 106, 54, 0.36);
+}
+
+html.dark {
+  --bg-canvas: #07120c;
+  --bg-surface: #0e1f15;
+  --bg-elevated: #152b1e;
+  --bg-accent-soft: rgba(168, 236, 90, 0.13);
+  --text-primary: #f2f8f3;
+  --text-secondary: #c0d3c6;
+  --text-muted: #8ea797;
+  --border-subtle: rgba(168, 236, 90, 0.13);
+  --border-strong: rgba(168, 236, 90, 0.34);
+  --accent-primary: #a8ec5a;
+  --accent-primary-hover: #bcf47a;
+  --accent-ink: #06140b;
+  --accent-warm: #fbbf24;
+  --accent-warm-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --glass-bg: rgba(7, 18, 12, 0.84);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 36px -22px rgba(0, 0, 0, 0.72);
+  --shadow-glow: 0 0 24px -6px rgba(168, 236, 90, 0.5);
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Lora Variable", Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -35,6 +60,12 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: contain;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
 }
 
 @media (max-width: 767px) {
@@ -51,9 +82,13 @@ a {
 }
 
 .glass-bar {
-  background-color: rgba(247, 248, 245, 0.94);
+  background-color: var(--glass-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.lime-glow {
+  box-shadow: var(--shadow-glow);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -72,6 +107,11 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
+}
+
+option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,19 +29,19 @@ const STATUS_BADGE: Record<
 > = {
   pending: {
     label: "Pending",
-    classes: "bg-[#fef3c7] text-[#b45309] border-[#fde68a]",
+    classes: "bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border-[var(--accent-warm)]/30",
   },
   accepted: {
     label: "Accepted",
-    classes: "bg-[#e3f1e7] text-[#156e39] border-[#b7dfc3]",
+    classes: "bg-[#e3f1e7] text-[#156e39] border-[var(--border-strong)]",
   },
   delivered: {
     label: "Delivered",
-    classes: "bg-[#eef2f6] text-[#334155] border-[#cbd5e1]",
+    classes: "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   },
   declined: {
     label: "Declined",
-    classes: "bg-[#fee2e2] text-[#b91c1c] border-[#fecaca]",
+    classes: "bg-[var(--danger)]/14 text-[var(--danger)] border-[var(--danger)]/35",
   },
 };
 
@@ -173,7 +173,7 @@ export function OrdersBoard() {
                 key={entry.label}
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
               >
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1.5 text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1.5 text-[var(--accent-ink)] font-bold">
                   {entry.qty}
                 </span>
                 {entry.label}
@@ -208,14 +208,14 @@ export function OrdersBoard() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors ${
                 active
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[11px] ${
-                  active ? "bg-white/20 text-white" : "bg-[var(--bg-elevated)]"
+                  active ? "bg-black/20 text-[var(--accent-ink)]" : "bg-[var(--bg-elevated)]"
                 }`}
               >
                 {counts[tab.id]}
@@ -227,7 +227,7 @@ export function OrdersBoard() {
 
       {actionError && (
         <p
-          className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[var(--danger)]"
+          className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 py-3 text-xs font-medium text-[var(--danger)]"
           role="alert"
         >
           {actionError}
@@ -324,7 +324,7 @@ export function OrdersBoard() {
                         </p>
                         <a
                           href={`tel:${addr.phone || order.customerPhone}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)]"
                         >
                           <Phone className="h-3 w-3" aria-hidden="true" />
                           {addr.phone || order.customerPhone}
@@ -345,7 +345,7 @@ export function OrdersBoard() {
                         href={mapHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary)] shadow-xs ring-1 ring-[var(--border-subtle)] hover:bg-[var(--bg-accent-soft)]"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary)] shadow-xs ring-1 ring-[var(--border-subtle)] hover:bg-[var(--bg-accent-soft)]"
                       >
                         <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
@@ -382,7 +382,7 @@ export function OrdersBoard() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void updateOrderStatus(order, "accepted")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <Check className="h-4 w-4" aria-hidden="true" />
                           Accept
@@ -391,7 +391,7 @@ export function OrdersBoard() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void updateOrderStatus(order, "declined")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[var(--danger)]/20 disabled:opacity-50"
                         >
                           <XCircle className="h-4 w-4" aria-hidden="true" />
                           Decline
@@ -405,7 +405,7 @@ export function OrdersBoard() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void updateOrderStatus(order, "delivered")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <CheckCheck className="h-4 w-4" aria-hidden="true" />
                           Delivered
@@ -414,7 +414,7 @@ export function OrdersBoard() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void updateOrderStatus(order, "declined")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[#fee2e2] disabled:opacity-50"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 text-xs font-semibold text-[var(--danger)] hover:bg-[var(--danger)]/20 disabled:opacity-50"
                         >
                           <XCircle className="h-4 w-4" aria-hidden="true" />
                           Decline

@@ -140,7 +140,7 @@ export default function MyOrdersPage() {
               <div className="mt-5 flex justify-center gap-3">
                 <Link
                   href="/login"
-                  className="inline-flex min-h-11 items-center rounded-full bg-[var(--accent-primary)] px-6 text-sm font-semibold text-white"
+                  className="inline-flex min-h-11 items-center rounded-full bg-[var(--accent-primary)] px-6 text-sm font-bold text-[var(--accent-ink)] lime-glow"
                 >
                   Sign In
                 </Link>
@@ -159,7 +159,7 @@ export default function MyOrdersPage() {
               </p>
               <Link
                 href="/#menu"
-                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[var(--accent-primary)] px-6 text-sm font-semibold text-white"
+                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[var(--accent-primary)] px-6 text-sm font-bold text-[var(--accent-ink)] lime-glow"
               >
                 Browse Fresh Salads
               </Link>

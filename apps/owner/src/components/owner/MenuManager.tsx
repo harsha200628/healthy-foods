@@ -316,7 +316,7 @@ export function MenuManager() {
             setEditingId("new");
             setFormError(null);
           }}
-          className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-primary-hover)] sm:w-auto"
+          className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--accent-ink)] lime-glow shadow-sm hover:bg-[var(--accent-primary-hover)] sm:w-auto"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Menu Item</span>
@@ -327,7 +327,7 @@ export function MenuManager() {
         items.length > 0 &&
         !items.some((i) => i.id === "oats-bowl") &&
         !editingId && (
-          <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-5">
+          <div className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
@@ -341,7 +341,7 @@ export function MenuManager() {
                 type="button"
                 disabled={seeding}
                 onClick={() => void handleAddOatsBowl()}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{seeding ? "Adding..." : "Add Oats Bowl"}</span>
@@ -351,7 +351,7 @@ export function MenuManager() {
         )}
 
       {!loading && items.length === 0 && !editingId && (
-        <div className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-6">
+        <div className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
@@ -367,7 +367,7 @@ export function MenuManager() {
               type="button"
               disabled={seeding}
               onClick={() => void handleSeedSixBowls()}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>{seeding ? "Loading 7 Bowls..." : "Load 7 Nutri Bowls"}</span>
@@ -698,7 +698,7 @@ export function MenuManager() {
 
           {formError && (
             <p
-              className="mt-4 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[var(--danger)]"
+              className="mt-4 rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 py-3 text-xs font-medium text-[var(--danger)]"
               role="alert"
             >
               {formError}
@@ -709,14 +709,14 @@ export function MenuManager() {
             <button
               type="button"
               onClick={() => setEditingId(null)}
-              className="min-h-11 cursor-pointer rounded-full border border-[var(--border-strong)] bg-white px-5 text-sm font-semibold"
+              className="min-h-11 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 text-sm font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || uploadingImage}
-              className="min-h-11 cursor-pointer rounded-full bg-[var(--accent-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+              className="min-h-11 cursor-pointer rounded-full bg-[var(--accent-primary)] px-6 text-sm font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
             >
               {saving ? "Saving to Firestore..." : "Save Menu Item"}
             </button>
@@ -746,7 +746,7 @@ export function MenuManager() {
                       !item.isAvailable ? "opacity-55 grayscale-[30%]" : ""
                     }`}
                   />
-                  <span className="absolute left-1.5 top-1.5 rounded-md bg-white/95 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-primary)] shadow-2xs">
+                  <span className="absolute left-1.5 top-1.5 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/20 shadow-2xs">
                     {item.itemNumber}
                   </span>
                 </div>
@@ -757,8 +757,8 @@ export function MenuManager() {
                     onClick={() => void handleToggleAvailability(item)}
                     className={`cursor-pointer rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                       item.isAvailable
-                        ? "border-[#b7dfc3] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]"
-                        : "border-[#fecaca] bg-[#fef2f2] text-[var(--danger)]"
+                        ? "border-[var(--border-strong)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]"
+                        : "border-[var(--danger)]/35 bg-[var(--danger)]/12 text-[var(--danger)]"
                     }`}
                   >
                     {item.isAvailable ? "In Stock" : "Sold Out"}
@@ -800,7 +800,7 @@ export function MenuManager() {
                         setEditingId(item.id);
                         setFormError(null);
                       }}
-                      className="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--border-strong)] bg-white px-2 text-[11px] font-bold hover:bg-[var(--bg-elevated)]"
+                      className="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-[11px] font-bold hover:bg-[var(--bg-elevated)]"
                     >
                       <Pencil className="h-3 w-3" aria-hidden="true" />
                       Edit
@@ -810,7 +810,7 @@ export function MenuManager() {
                       type="button"
                       onClick={() => setConfirmDeleteId(item.id)}
                       aria-label={`Delete ${item.title}`}
-                      className="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[#fecaca] bg-[#fef2f2] px-2 text-[11px] font-bold text-[var(--danger)] hover:bg-[#fee2e2]"
+                      className="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-2 text-[11px] font-bold text-[var(--danger)] hover:bg-[var(--danger)]/20"
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                       Del

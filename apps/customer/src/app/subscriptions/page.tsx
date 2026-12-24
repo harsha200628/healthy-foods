@@ -630,7 +630,7 @@ export default function SubscriptionsPage() {
           {confirmedCode && (
             <div
               role="status"
-              className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-5 shadow-2xs"
+              className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-5 shadow-2xs"
             >
               <div className="flex items-start gap-3">
                 <CheckCircle2
@@ -748,7 +748,7 @@ export default function SubscriptionsPage() {
                           className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                             day.skipped
                               ? "border-[var(--accent-primary)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]"
-                              : "border-[var(--border-strong)] bg-white text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                              : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
                           {day.skipped ? (
@@ -812,7 +812,7 @@ export default function SubscriptionsPage() {
 
                               <div className="flex shrink-0 items-center gap-1.5">
                                 <div
-                                  className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-white"
+                                  className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]"
                                   role="group"
                                   aria-label={`Quantity for ${line.itemTitle || "bowl"} on ${day.dayLabel}`}
                                 >
@@ -860,7 +860,7 @@ export default function SubscriptionsPage() {
                                       handleRemoveBowlFromDay(idx, lIdx)
                                     }
                                     aria-label={`Remove ${line.itemTitle} from ${day.dayLabel}`}
-                                    className="flex h-10 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#fecaca] bg-[#fef2f2] text-[var(--danger)] hover:bg-[#fee2e2]"
+                                    className="flex h-10 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 text-[var(--danger)] hover:bg-[var(--danger)]/20"
                                   >
                                     <Trash2
                                       className="h-3.5 w-3.5"
@@ -893,7 +893,7 @@ export default function SubscriptionsPage() {
 
             {/* Dynamic 7-Day Price Summary */}
             {schedule.length > 0 && (
-              <div className="rounded-2xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)]/55 p-4">
+              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)]/55 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
@@ -966,7 +966,7 @@ export default function SubscriptionsPage() {
                   Checking your account session...
                 </p>
               ) : !user ? (
-                <div className="rounded-2xl border border-[#c4e3cc] bg-[var(--bg-accent-soft)] p-4">
+                <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-4">
                   <p className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
                     <Lock
                       className="h-4 w-4 text-[var(--accent-primary)]"
@@ -981,13 +981,13 @@ export default function SubscriptionsPage() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link
                       href="/login"
-                      className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-white hover:bg-[var(--accent-primary-hover)]"
+                      className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)]"
                     >
                       Sign In with Password
                     </Link>
                     <Link
                       href="/signup"
-                      className="inline-flex min-h-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-bold text-[var(--text-primary)]"
+                      className="inline-flex min-h-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-bold text-[var(--text-primary)]"
                     >
                       Create Account
                     </Link>
@@ -1094,7 +1094,7 @@ export default function SubscriptionsPage() {
             {errorMsg && (
               <p
                 role="alert"
-                className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
+                className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
               >
                 {errorMsg}
               </p>
@@ -1221,7 +1221,7 @@ export default function SubscriptionsPage() {
                       )}
 
                       {sub.ownerNote && (
-                        <p className="mt-2 rounded-xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
+                        <p className="mt-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
                           <strong>Kitchen Note:</strong> {sub.ownerNote}
                         </p>
                       )}

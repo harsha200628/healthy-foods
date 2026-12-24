@@ -342,7 +342,7 @@ export default function SignupPage() {
 
               {errorMessage && (
                 <p
-                  className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[var(--danger)]"
+                  className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 py-3 text-xs font-medium text-[var(--danger)]"
                   role="alert"
                 >
                   {errorMessage}

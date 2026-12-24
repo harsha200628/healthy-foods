@@ -204,7 +204,7 @@ export function SettingsForm() {
 
           {savedBanner && (
             <p
-              className="inline-flex w-full items-center gap-2 rounded-xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] px-4 py-3 text-xs font-semibold text-[var(--accent-primary)]"
+              className="inline-flex w-full items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] px-4 py-3 text-xs font-semibold text-[var(--accent-primary)]"
               role="status"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -214,7 +214,7 @@ export function SettingsForm() {
 
           {errorMsg && (
             <p
-              className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[var(--danger)]"
+              className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-4 py-3 text-xs font-medium text-[var(--danger)]"
               role="alert"
             >
               {errorMsg}
@@ -224,7 +224,7 @@ export function SettingsForm() {
           <button
             type="submit"
             disabled={saving}
-            className="min-h-11 w-full cursor-pointer rounded-full bg-[var(--accent-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+            className="min-h-11 w-full cursor-pointer rounded-full bg-[var(--accent-primary)] px-6 text-sm font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Kitchen Settings"}
           </button>

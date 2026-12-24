@@ -12,9 +12,9 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral:
     "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   green:
-    "bg-[var(--bg-accent-soft)] text-[var(--accent-primary)] border-[#c4e3cc]",
-  warm: "bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border-[#fde68a]",
-  danger: "bg-[#fee2e2] text-[var(--danger)] border-[#fecaca]",
+    "bg-[var(--bg-accent-soft)] text-[var(--accent-primary)] border-[var(--border-strong)]",
+  warm: "bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border-[var(--accent-warm)]/30",
+  danger: "bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]/30",
 };
 
 export function Badge({

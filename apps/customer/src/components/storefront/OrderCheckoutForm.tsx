@@ -200,7 +200,7 @@ export function OrderCheckoutForm({
   if (confirmedCode) {
     return (
       <div
-        className="rounded-3xl border border-[#b7dfc3] bg-[var(--bg-accent-soft)] p-6 text-[var(--text-primary)]"
+        className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-6 text-[var(--text-primary)]"
         role="status"
         aria-live="polite"
       >
@@ -226,7 +226,7 @@ export function OrderCheckoutForm({
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/orders"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)]"
           >
             Track Live Status
           </Link>
@@ -328,7 +328,7 @@ export function OrderCheckoutForm({
                   type="button"
                   onClick={() => onIncrement(item.id)}
                   aria-label={`Increase quantity for ${item.title}`}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-primary)] text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-primary-hover)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -371,7 +371,7 @@ export function OrderCheckoutForm({
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link
                   href="/login"
-                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)]"
                 >
                   Sign In
                 </Link>
@@ -496,7 +496,7 @@ export function OrderCheckoutForm({
 
           {errorMsg && (
             <p
-              className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
+              className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
               role="alert"
             >
               {errorMsg}

@@ -1,12 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import {
+  ArrowRight,
+  Clock,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
 import { DEFAULT_STORE_SETTINGS } from "@/data/starter-menu";
 import { firestoreDb } from "@/lib/firebase";
 import { computeCartSummary, formatPrice } from "@/lib/format";
 import type { MenuItem, StoreSettings } from "@/types/domain";
+import { Container } from "@/components/ui/Container";
 import { HeroSection } from "@/components/storefront/HeroSection";
 import { ItemDetailSheet } from "@/components/storefront/ItemDetailSheet";
 import { MenuShowcase } from "@/components/storefront/MenuShowcase";
@@ -64,22 +72,22 @@ export function StorefrontClient() {
           const raw = d.data();
           return {
             id: d.id,
-            itemNumber: String(raw.itemNumber ?? "Item"),
-            title: String(raw.title ?? "Fresh Salad"),
+            itemNumber: String(raw.itemNumber ?? "Bowl"),
+            title: String(raw.title ?? "Fresh Bowl"),
             tagline: String(raw.tagline ?? ""),
             description: String(raw.description ?? ""),
             ingredients: Array.isArray(raw.ingredients)
               ? raw.ingredients.map(String)
               : [],
             dressing: String(raw.dressing ?? ""),
-            priceCents: Number(raw.priceCents ?? 900),
+            priceCents: Number(raw.priceCents ?? 12900),
             calories: Number(raw.calories ?? 350),
-            proteinGrams: Number(raw.proteinGrams ?? 12),
-            prepMinutes: Number(raw.prepMinutes ?? 10),
+            proteinGrams: Number(raw.proteinGrams ?? 15),
+            prepMinutes: Number(raw.prepMinutes ?? 8),
             dietaryTags: Array.isArray(raw.dietaryTags)
               ? raw.dietaryTags.map(String)
               : [],
-            imageUrl: String(raw.imageUrl ?? "/images/salad-item-1.jpg"),
+            imageUrl: String(raw.imageUrl ?? "/images/bowl-paneer.jpg"),
             isAvailable: Boolean(raw.isAvailable ?? true),
             sortOrder: Number(raw.sortOrder ?? 0),
           };
@@ -176,7 +184,7 @@ export function StorefrontClient() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col pb-28 md:pb-8">
+    <div className="flex min-h-screen flex-col pb-28 md:pb-0">
       <Navbar
         totalItems={totalItems}
         onOpenBag={() => setIsDrawerOpen(true)}
@@ -186,9 +194,10 @@ export function StorefrontClient() {
       <main id="main-content" className="flex-1">
         <HeroSection
           settings={settings}
-          menuCount={menu.length}
+          items={menu}
           isLoadingMenu={menuLoading}
         />
+
         <MenuShowcase
           items={menu}
           isLoading={menuLoading}
@@ -199,22 +208,105 @@ export function StorefrontClient() {
           onDecrement={handleDecrement}
           onSelectItem={setSelectedItem}
         />
+
+        {/* High-contrast electric lime Weekly Plan banner (Bowlify-inspired) */}
+        <section
+          aria-labelledby="plan-banner-heading"
+          className="bg-[var(--bg-banner)] py-10 text-[var(--bg-banner-ink)] sm:py-14"
+        >
+          <Container className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">
+                7-Day Flexible Subscription · Save 10%
+              </p>
+              <h2
+                id="plan-banner-heading"
+                className="mt-1 font-display text-2xl font-extrabold sm:text-4xl"
+              >
+                Your week, freshly prepared.
+              </h2>
+              <p className="mt-2 text-sm opacity-85 sm:text-base">
+                Pick one or multiple bowls for each of the next 7 days starting
+                tomorrow, skip up to 2 days per week, and get morning delivery
+                between 7:00 AM – 9:00 AM.
+              </p>
+            </div>
+
+            <Link
+              href="/subscriptions"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-black/85 px-6 text-sm font-bold text-[#f4faf2] transition-transform duration-150 hover:bg-black active:scale-[0.98]"
+            >
+              <span>Build Weekly Plan</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Container>
+        </section>
+
+        {/* Minimal 3-column futuristic trust strip */}
+        <section
+          aria-label="House Of Bowls promise"
+          className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas-alt)] py-8 sm:py-10"
+        >
+          <Container className="grid gap-4 sm:grid-cols-3 sm:gap-6">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
+                  Crafted Fresh Daily
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Zero preservatives. Triple-washed morning prep.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
+                  Macro-Balanced Fuel
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Transparent protein and calories on every bowl.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
+                <Clock className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
+                  7:00 AM – 9:00 AM Drop
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Consistent morning delivery straight to your door.
+                </p>
+              </div>
+            </div>
+          </Container>
+        </section>
       </main>
 
       {/* Sticky mobile floating cart pill above bottom tab bar */}
       {totalItems > 0 && !isDrawerOpen && !selectedItem && (
-        <div className="fixed inset-x-3 bottom-[76px] z-30 md:hidden">
+        <div className="fixed inset-x-3 bottom-[78px] z-30 md:hidden">
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
-            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[var(--accent-primary)] px-4 py-3 text-white shadow-xl ring-1 ring-white/20 active:scale-[0.99]"
+            className="lime-glow flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[var(--accent-primary)] px-4 py-3 text-[var(--accent-ink)] active:scale-[0.99]"
           >
-            <span className="inline-flex items-center gap-2 text-xs font-bold">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs">
+            <span className="inline-flex items-center gap-2 text-xs font-extrabold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/15 text-xs">
                 {totalItems}
               </span>
               <span>
-                {totalItems === 1 ? "1 Item" : `${totalItems} Items`} |{" "}
+                {totalItems === 1 ? "1 Bowl" : `${totalItems} Bowls`} |{" "}
                 {formatPrice(totalCents)}
               </span>
             </span>
