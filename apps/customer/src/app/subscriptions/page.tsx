@@ -60,6 +60,7 @@ import { useCustomerAuth } from "@/components/providers/AuthProvider";
 import { AddressFormFields } from "@/components/addresses/AddressFormFields";
 import { MobileTabBar } from "@/components/storefront/MobileTabBar";
 import { Navbar } from "@/components/storefront/Navbar";
+import { FloatingSocialDock } from "@/components/storefront/SocialLinks";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -1377,6 +1378,8 @@ export default function SubscriptionsPage() {
           </a>
         </div>
       )}
+
+      <FloatingSocialDock hideOnMobile={summary.selectedPacks.length > 0} />
 
       <MobileTabBar />
     </div>

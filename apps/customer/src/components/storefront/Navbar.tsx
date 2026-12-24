@@ -13,6 +13,7 @@ import {
   UserCircle2,
 } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { SocialIconButtons } from "@/components/storefront/SocialLinks";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
@@ -109,6 +110,8 @@ export function Navbar({
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            <SocialIconButtons className="hidden sm:flex" />
+
             <button
               type="button"
               onClick={toggleTheme}

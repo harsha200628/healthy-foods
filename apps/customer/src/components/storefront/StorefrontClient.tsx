@@ -21,6 +21,15 @@ import { MenuShowcase } from "@/components/storefront/MenuShowcase";
 import { MobileTabBar } from "@/components/storefront/MobileTabBar";
 import { Navbar } from "@/components/storefront/Navbar";
 import { OrderDrawer } from "@/components/storefront/OrderDrawer";
+import {
+  FloatingSocialDock,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  InstagramIcon,
+  WHATSAPP_NUMBER,
+  WHATSAPP_URL,
+  WhatsAppIcon,
+} from "@/components/storefront/SocialLinks";
 
 const BAG_STORAGE_KEY = "hf_customer_bag_v1";
 
@@ -297,6 +306,33 @@ export function StorefrontClient() {
               </div>
             </div>
           </Container>
+
+          {/* Compact WhatsApp & Instagram Quick Connect Bar */}
+          <Container className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
+            <p className="text-xs font-semibold text-[var(--text-muted)]">
+              Connect with House Of Bowls
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#25D366]/45 bg-[#25D366]/14 px-4 text-xs font-bold text-[#25D366] transition-colors hover:bg-[#25D366] hover:text-[#05180c]"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>WhatsApp · {WHATSAPP_NUMBER}</span>
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#E1306C]/45 bg-[#E1306C]/14 px-4 text-xs font-bold text-[#f06292] transition-colors hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white"
+              >
+                <InstagramIcon className="h-4 w-4" />
+                <span>@{INSTAGRAM_HANDLE}</span>
+              </a>
+            </div>
+          </Container>
         </section>
       </main>
 
@@ -325,6 +361,10 @@ export function StorefrontClient() {
           </button>
         </div>
       )}
+
+      <FloatingSocialDock
+        hideOnMobile={totalItems > 0 || isDrawerOpen || Boolean(selectedItem)}
+      />
 
       <MobileTabBar />
 

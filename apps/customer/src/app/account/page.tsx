@@ -15,6 +15,14 @@ import { formatAddressOneLine } from "@/lib/addresses";
 import { useCustomerAuth } from "@/components/providers/AuthProvider";
 import { MobileTabBar } from "@/components/storefront/MobileTabBar";
 import { Navbar } from "@/components/storefront/Navbar";
+import {
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  InstagramIcon,
+  WHATSAPP_NUMBER,
+  WHATSAPP_URL,
+  WhatsAppIcon,
+} from "@/components/storefront/SocialLinks";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -71,6 +79,51 @@ export default function AccountPage() {
                 >
                   Create Account
                 </Link>
+              </div>
+              <div className="mt-5 grid gap-3 text-left sm:grid-cols-2">
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#25D366]/35 bg-[#25D366]/10 p-4 shadow-2xs transition-colors hover:bg-[#25D366]/18"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-[#05180c]">
+                      <WhatsAppIcon className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-[var(--text-primary)]">
+                        Chat on WhatsApp
+                      </span>
+                      <span className="block text-xs text-[var(--text-muted)]">
+                        Direct chat · +91 {WHATSAPP_NUMBER}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#E1306C]/35 bg-[#E1306C]/10 p-4 shadow-2xs transition-colors hover:bg-[#E1306C]/18"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white">
+                      <InstagramIcon className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-[var(--text-primary)]">
+                        Instagram
+                      </span>
+                      <span className="block text-xs text-[var(--text-muted)]">
+                        @{INSTAGRAM_HANDLE}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[#f06292]" aria-hidden="true" />
+                </a>
               </div>
             </div>
           ) : (
@@ -259,6 +312,50 @@ export default function AccountPage() {
                   </span>
                   <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
                 </Link>
+
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#25D366]/35 bg-[#25D366]/10 p-4 shadow-2xs transition-colors hover:bg-[#25D366]/18"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-[#05180c]">
+                      <WhatsAppIcon className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-[var(--text-primary)]">
+                        Chat on WhatsApp
+                      </span>
+                      <span className="block text-xs text-[var(--text-muted)]">
+                        Direct chat · +91 {WHATSAPP_NUMBER}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[#25D366]" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-2xl border border-[#E1306C]/35 bg-[#E1306C]/10 p-4 shadow-2xs transition-colors hover:bg-[#E1306C]/18"
+                >
+                  <span className="inline-flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white">
+                      <InstagramIcon className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-[var(--text-primary)]">
+                        Instagram
+                      </span>
+                      <span className="block text-xs text-[var(--text-muted)]">
+                        @{INSTAGRAM_HANDLE}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[#f06292]" aria-hidden="true" />
+                </a>
               </div>
             </>
           )}

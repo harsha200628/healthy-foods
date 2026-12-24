@@ -5,7 +5,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   pickupLocation: "Campus Commons & Local Neighborhood Delivery",
   serviceHours: "Morning 7–11 AM · Evening 5–11 PM",
   contactEmail: "gcreddyprofessional@gmail.com",
-  contactHandle: "@nutribowl.kitchen",
+  contactHandle: "@houseofbowls_hob",
   isKitchenOpen: true,
 };
 
