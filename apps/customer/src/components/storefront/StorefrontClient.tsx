@@ -209,34 +209,45 @@ export function StorefrontClient() {
           onSelectItem={setSelectedItem}
         />
 
-        {/* High-contrast electric lime Weekly Plan banner (Bowlify-inspired) */}
+        {/* High-contrast electric lime Meal Subscription banner */}
         <section
           aria-labelledby="plan-banner-heading"
           className="bg-[var(--bg-banner)] py-10 text-[var(--bg-banner-ink)] sm:py-14"
         >
-          <Container className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div className="max-w-xl">
+          <Container className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">
-                7-Day Flexible Subscription · Save 10%
+                Healthy Meal Subscription · 6-Day Weekly &amp; 24-Day Monthly
               </p>
               <h2
                 id="plan-banner-heading"
                 className="mt-1 font-display text-2xl font-extrabold sm:text-4xl"
               >
-                Your week, freshly prepared.
+                Pick one pack, or stack multiple sets daily.
               </h2>
               <p className="mt-2 text-sm opacity-85 sm:text-base">
-                Pick one or multiple bowls for each of the next 7 days starting
-                tomorrow, skip up to 2 days per week, and get morning delivery
-                between 7:00 AM – 9:00 AM.
+                Mix Oats, Sprouts &amp; Fruit (from ₹469), Veg Bowl (from ₹999),
+                and Non-Veg Bowl (from ₹1,099). Flexible pause &amp; resume, zero
+                delivery charges, delivered fresh 7:00 AM – 9:00 AM.
               </p>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+                <span className="rounded-full bg-black/15 px-3 py-1">
+                  Oats, Sprouts &amp; Fruit · ~₹74/bowl
+                </span>
+                <span className="rounded-full bg-black/15 px-3 py-1">
+                  Veg Bowl · ~₹159/bowl
+                </span>
+                <span className="rounded-full bg-black/15 px-3 py-1">
+                  Non-Veg Bowl · ~₹174/bowl
+                </span>
+              </div>
             </div>
 
             <Link
               href="/subscriptions"
               className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-black/85 px-6 text-sm font-bold text-[#f4faf2] transition-transform duration-150 hover:bg-black active:scale-[0.98]"
             >
-              <span>Build Weekly Plan</span>
+              <span>Choose Your Plan</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Container>

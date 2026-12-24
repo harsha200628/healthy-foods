@@ -23,8 +23,9 @@ import {
 } from "lucide-react";
 import { firestoreDb, formatPrice } from "@/lib/firebase";
 import type {
-  SubscriptionDayBowlItem,
-  SubscriptionDayItem,
+  SubscriptionPackId,
+  SubscriptionPackSelection,
+  SubscriptionPlanType,
   SubscriptionRecord,
   SubscriptionStatus,
 } from "@/types/owner";
@@ -37,23 +38,28 @@ const SUB_STATUS_BADGE: Record<
 > = {
   pending: {
     label: "Pending Approval",
-    classes: "bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border-[var(--accent-warm)]/30",
+    classes:
+      "bg-[var(--accent-warm-soft)] text-[var(--accent-warm)] border-[var(--accent-warm)]/30",
   },
   active: {
     label: "Active Plan",
-    classes: "bg-[#e3f1e7] text-[#156e39] border-[var(--border-strong)]",
+    classes:
+      "bg-[var(--bg-accent-soft)] text-[var(--accent-primary)] border-[var(--border-strong)]",
   },
   paused: {
     label: "Paused",
-    classes: "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
+    classes:
+      "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   },
   declined: {
     label: "Declined",
-    classes: "bg-[var(--danger)]/14 text-[var(--danger)] border-[var(--danger)]/35",
+    classes:
+      "bg-[var(--danger)]/14 text-[var(--danger)] border-[var(--danger)]/35",
   },
   completed: {
     label: "Completed",
-    classes: "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
+    classes:
+      "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   },
 };
 
@@ -77,44 +83,37 @@ export function SubscriptionsBoard() {
         const next: SubscriptionRecord[] = snap.docs.map((d) => {
           const raw = d.data();
           const created = raw.createdAt as { toMillis?: () => number } | null;
-          const rawSchedule = Array.isArray(raw.schedule) ? raw.schedule : [];
-          const cleanSchedule: SubscriptionDayItem[] = rawSchedule.map((entry) => {
-            const e = (entry ?? {}) as Record<string, unknown>;
-            const rawItems = Array.isArray(e.items) ? e.items : [];
-            const items: SubscriptionDayBowlItem[] = rawItems.map((it) => {
-              const row = (it ?? {}) as Record<string, unknown>;
-              return {
-                itemId: String(row.itemId ?? ""),
-                itemTitle: String(row.itemTitle ?? ""),
-                quantity: Number(row.quantity ?? 1),
-                unitPriceCents: Number(row.unitPriceCents ?? 0),
-              };
-            });
+          const rawPacks = Array.isArray(raw.packs) ? raw.packs : [];
+          const cleanPacks: SubscriptionPackSelection[] = rawPacks.map((row) => {
+            const p = (row ?? {}) as Record<string, unknown>;
             return {
-              date: String(e.date ?? ""),
-              dayLabel: String(e.dayLabel ?? ""),
-              skipped: Boolean(e.skipped ?? false),
-              bowlCount: Number(e.bowlCount ?? (e.skipped ? 0 : 1)),
-              items,
-              itemTitle: String(e.itemTitle ?? ""),
-              unitPriceCents: Number(e.unitPriceCents ?? 0),
+              packId: String(p.packId ?? "veg-bowl") as SubscriptionPackId,
+              packTitle: String(p.packTitle ?? "Meal Pack"),
+              shortLabel: String(p.shortLabel ?? "Bowl Pack"),
+              setsPerDay: Number(p.setsPerDay ?? 1),
+              unitPriceCents: Number(p.unitPriceCents ?? 0),
+              lineTotalCents: Number(p.lineTotalCents ?? 0),
             };
           });
+          const pType: SubscriptionPlanType =
+            raw.planType === "weekly" ? "weekly" : "monthly";
           return {
             id: d.id,
             subscriptionCode: String(raw.subscriptionCode ?? d.id),
             customerUid: String(raw.customerUid ?? ""),
             customerName: String(raw.customerName ?? ""),
             customerPhone: String(raw.customerPhone ?? ""),
-            planType: "weekly",
-            planLabel: String(raw.planLabel ?? "Weekly Plan · Next 7 Days"),
-            activeDaysCount: Number(raw.activeDaysCount ?? 7),
-            skippedDaysCount: Number(raw.skippedDaysCount ?? 0),
-            totalBowlsCount: Number(
-              raw.totalBowlsCount ?? raw.activeDaysCount ?? 7,
+            planType: pType,
+            planLabel: String(
+              raw.planLabel ??
+                (pType === "weekly" ? "6 Days (Weekly)" : "24 Days (Monthly)"),
             ),
-            discountPercent: Number(raw.discountPercent ?? 10),
-            schedule: cleanSchedule,
+            durationDays: Number(
+              raw.durationDays ?? (pType === "weekly" ? 6 : 24),
+            ),
+            packs: cleanPacks,
+            totalSetsPerDay: Number(raw.totalSetsPerDay ?? 0),
+            totalBowlsCount: Number(raw.totalBowlsCount ?? 0),
             totalCents: Number(raw.totalCents ?? 0),
             startDate: String(raw.startDate ?? ""),
             deliverySlot: String(raw.deliverySlot ?? ""),
@@ -152,6 +151,21 @@ export function SubscriptionsBoard() {
     return map;
   }, [subscriptions]);
 
+  const dailyPrepTotals = useMemo(() => {
+    const totals: Record<string, number> = {
+      "Oats, Sprouts & Fruit": 0,
+      "Veg Bowl": 0,
+      "Non-Veg Bowl": 0,
+    };
+    for (const sub of subscriptions) {
+      if (sub.status !== "active") continue;
+      for (const p of sub.packs) {
+        totals[p.shortLabel] = (totals[p.shortLabel] ?? 0) + p.setsPerDay;
+      }
+    }
+    return totals;
+  }, [subscriptions]);
+
   const filteredSubs =
     activeTab === "all"
       ? subscriptions
@@ -180,42 +194,39 @@ export function SubscriptionsBoard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-          Weekly Subscriptions (7 Days · 10% Off)
+        <h1 className="font-display text-3xl font-extrabold text-[var(--text-primary)]">
+          Meal Pack Subscriptions
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Review incoming 7-day subscription applications, see each
-          customer&apos;s per-day bowl counts and variety picks, and accept or
-          manage plans.
+          Review 6-Day Weekly and 24-Day Monthly pack subscriptions, track daily
+          morning prep counts per variety, and approve, pause, or complete plans.
         </p>
       </div>
 
-      {/* Active subscribers summary */}
+      {/* Active subscribers daily prep count summary */}
       {counts.active > 0 && (
         <div className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-5">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
             <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
             <span>
-              Active Weekly Subscribers ({counts.active}{" "}
-              {counts.active === 1 ? "plan" : "plans"})
+              Daily Morning Prep · {counts.active} Active{" "}
+              {counts.active === 1 ? "Plan" : "Plans"}
             </span>
           </p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {subscriptions
-              .filter((s) => s.status === "active")
-              .map((s) => (
-                <span
-                  key={s.id}
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
-                >
-                  <span className="font-bold text-[var(--accent-primary)]">
-                    {s.customerName}
-                  </span>
-                  <span className="text-[var(--text-muted)]">
-                    · {s.totalBowlsCount} bowls ({s.activeDaysCount} days)
-                  </span>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            {Object.entries(dailyPrepTotals).map(([label, qty]) => (
+              <div
+                key={label}
+                className="flex items-center justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs"
+              >
+                <span className="font-bold text-[var(--text-primary)]">
+                  {label}
                 </span>
-              ))}
+                <span className="font-display text-base font-extrabold text-[var(--accent-primary)]">
+                  {qty} {qty === 1 ? "set" : "sets"}/day
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -284,8 +295,8 @@ export function SubscriptionsBoard() {
                         {badge.label}
                       </span>
                       <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
-                        {sub.totalBowlsCount} Bowls · {sub.activeDaysCount} Days ·{" "}
-                        {sub.skippedDaysCount} Skipped
+                        {sub.planLabel} · {sub.totalSetsPerDay}{" "}
+                        {sub.totalSetsPerDay === 1 ? "set" : "sets"}/day
                       </span>
                     </div>
 
@@ -310,44 +321,45 @@ export function SubscriptionsBoard() {
                   </div>
 
                   <div className="text-right">
-                    <p className="font-serif text-2xl font-bold text-[var(--accent-primary)]">
+                    <p className="font-display text-2xl font-extrabold text-[var(--accent-primary)]">
                       {formatPrice(sub.totalCents)}
                     </p>
                     <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                      {sub.totalBowlsCount} bowls · Save {sub.discountPercent}%
+                      {sub.totalBowlsCount} bowls · {sub.durationDays} days ·
+                      Free delivery
                     </p>
                   </div>
                 </div>
 
-                {/* 7-Day Per-Bowl Schedule & Delivery Address */}
+                {/* Selected Packs & Delivery Address */}
                 <div className="mt-4 grid gap-4 lg:grid-cols-12">
                   <div className="rounded-2xl bg-[var(--bg-elevated)]/65 p-4 lg:col-span-6">
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      7-Day Bowl Schedule
+                      Selected Packs &amp; Daily Sets
                     </p>
-                    <div className="mt-2.5 space-y-1.5">
-                      {sub.schedule.map((d) => (
+                    <div className="mt-2.5 space-y-2">
+                      {sub.packs.map((pack) => (
                         <div
-                          key={d.date}
-                          className={`flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs ${
-                            d.skipped
-                              ? "bg-[var(--bg-surface)]/50 text-[var(--text-muted)]"
-                              : "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                          }`}
+                          key={pack.packId}
+                          className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface)] px-3.5 py-2 text-xs"
                         >
-                          <span className="shrink-0 font-bold">
-                            {d.dayLabel}
-                            {!d.skipped && ` (${d.bowlCount})`}
-                          </span>
-                          <span
-                            className={`text-right ${
-                              d.skipped
-                                ? "italic"
-                                : "font-semibold text-[var(--accent-primary)]"
-                            }`}
-                          >
-                            {d.skipped ? "Skipped" : d.itemTitle}
-                          </span>
+                          <div>
+                            <p className="font-bold text-[var(--text-primary)]">
+                              {pack.shortLabel}
+                            </p>
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {pack.packTitle}
+                            </p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="font-extrabold text-[var(--accent-primary)]">
+                              {pack.setsPerDay}{" "}
+                              {pack.setsPerDay === 1 ? "set" : "sets"}/day
+                            </p>
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {formatPrice(pack.lineTotalCents)}
+                            </p>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -409,7 +421,7 @@ export function SubscriptionsBoard() {
                 <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <input
                     type="text"
-                    placeholder="Kitchen note for subscriber (e.g., Plan approved! Starting tomorrow)"
+                    placeholder="Kitchen note for subscriber (e.g., Approved! Starts tomorrow 7 AM)"
                     value={notesBySub[sub.id] ?? sub.ownerNote}
                     onChange={(e) =>
                       setNotesBySub((prev) => ({
@@ -429,7 +441,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "active")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="lime-glow inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Accept Subscription</span>
@@ -473,7 +485,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "completed")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="lime-glow inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <CheckCheck
                             className="h-3.5 w-3.5"
@@ -492,7 +504,7 @@ export function SubscriptionsBoard() {
                           onClick={() =>
                             void updateSubscriptionStatus(sub, "active")
                           }
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                          className="lime-glow inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                         >
                           <PlayCircle
                             className="h-3.5 w-3.5"

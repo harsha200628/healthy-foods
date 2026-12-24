@@ -25,7 +25,7 @@
   --accent-warm-soft: #fef3c7;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
-  --glass-bg: rgba(242, 248, 239, 0.86);
+  --glass-bg: rgba(242, 248, 239, 0.95);
   --shadow-card: 0 2px 6px rgba(11, 31, 20, 0.04), 0 18px 36px -22px rgba(11, 31, 20, 0.18);
   --shadow-elevated: 0 22px 46px -18px rgba(13, 106, 54, 0.24);
   --shadow-glow: 0 8px 28px -8px rgba(13, 106, 54, 0.42);
@@ -59,7 +59,7 @@ html.dark {
   --accent-warm-soft: rgba(251, 191, 36, 0.14);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.14);
-  --glass-bg: rgba(7, 18, 12, 0.82);
+  --glass-bg: rgba(7, 18, 12, 0.92);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.72);
   --shadow-elevated: 0 0 0 1px rgba(168, 236, 90, 0.24), 0 24px 48px -20px rgba(0, 0, 0, 0.85);
   --shadow-glow: 0 0 28px -6px rgba(168, 236, 90, 0.55);

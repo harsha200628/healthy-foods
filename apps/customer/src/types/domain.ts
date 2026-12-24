@@ -2,7 +2,11 @@ import { z } from "zod";
 
 export type OrderStatus = "pending" | "accepted" | "declined" | "delivered";
 
-export type SubscriptionPlanType = "weekly";
+export type SubscriptionPlanType = "weekly" | "monthly";
+export type SubscriptionPackId =
+  | "oats-sprouts-fruit"
+  | "veg-bowl"
+  | "non-veg-bowl";
 export type SubscriptionStatus =
   | "pending"
   | "active"
@@ -10,29 +14,110 @@ export type SubscriptionStatus =
   | "declined"
   | "completed";
 
-export const WEEKLY_SUBSCRIPTION_CONFIG = {
-  label: "Weekly Plan · Next 7 Days",
-  totalDays: 7,
-  maxSkipsPerWeek: 2,
-  maxBowlsPerDay: 10,
-  discountPercent: 10,
-} as const;
+export const SUBSCRIPTION_MAX_SETS_PER_PACK = 10;
 
-export interface SubscriptionDayBowlItem {
-  readonly itemId: string;
-  readonly itemTitle: string;
-  readonly quantity: number;
-  readonly unitPriceCents: number;
+export interface SubscriptionDurationConfig {
+  readonly id: SubscriptionPlanType;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly durationDays: 6 | 24;
+  readonly cadenceLabel: string;
+  readonly badge?: string;
 }
 
-export interface SubscriptionDayItem {
-  readonly date: string;
-  readonly dayLabel: string;
-  readonly skipped: boolean;
-  readonly bowlCount: number;
-  readonly items: readonly SubscriptionDayBowlItem[];
-  readonly itemTitle: string;
+export const SUBSCRIPTION_DURATIONS: Record<
+  SubscriptionPlanType,
+  SubscriptionDurationConfig
+> = {
+  weekly: {
+    id: "weekly",
+    label: "6 Days (Weekly)",
+    shortLabel: "Weekly · 6 Days",
+    durationDays: 6,
+    cadenceLabel: "6 morning deliveries",
+  },
+  monthly: {
+    id: "monthly",
+    label: "24 Days (Monthly)",
+    shortLabel: "Monthly · 24 Days",
+    durationDays: 24,
+    cadenceLabel: "24 morning deliveries",
+    badge: "Best Value",
+  },
+};
+
+export interface SubscriptionPackDefinition {
+  readonly id: SubscriptionPackId;
+  readonly shortLabel: string;
+  readonly title: string;
+  readonly description: string;
+  readonly varieties: readonly string[];
+  readonly weeklyPriceCents: number;
+  readonly monthlyPriceCents: number;
+  readonly approxPerBowlInr: number;
+  readonly featured?: boolean;
+  readonly accent: "sage" | "emerald" | "terracotta";
+  readonly images: readonly string[];
+}
+
+export const SUBSCRIPTION_PACKS: readonly SubscriptionPackDefinition[] = [
+  {
+    id: "oats-sprouts-fruit",
+    shortLabel: "Oats, Sprouts & Fruit",
+    title: "Oats, Sprouts & Fruit Bowl",
+    description: "Power-packed breakfast & morning fuel",
+    varieties: ["Oats Bowl", "Sprouts Bowl", "Fruit Bowl"],
+    weeklyPriceCents: 46900,
+    monthlyPriceCents: 177600,
+    approxPerBowlInr: 74,
+    accent: "sage",
+    images: [
+      "/images/bowl-oats.jpg",
+      "/images/bowl-sprouts.jpg",
+      "/images/bowl-fruits.jpg",
+    ],
+  },
+  {
+    id: "veg-bowl",
+    shortLabel: "Veg Bowl",
+    title: "Veg Salad Bowl · Paneer Salad Bowl",
+    description: "Nutritious, high-protein vegetarian bowls",
+    varieties: ["Veg Salad Bowl", "Paneer Salad Bowl"],
+    weeklyPriceCents: 99900,
+    monthlyPriceCents: 381600,
+    approxPerBowlInr: 159,
+    featured: true,
+    accent: "emerald",
+    images: ["/images/bowl-paneer.jpg", "/images/bowl-veggies.jpg"],
+  },
+  {
+    id: "non-veg-bowl",
+    shortLabel: "Non-Veg Bowl",
+    title: "Egg Salad Bowl · Chicken Salad Bowl",
+    description: "Lean protein, fresh greens & custom dressings",
+    varieties: ["Egg Salad Bowl", "Chicken Salad Bowl"],
+    weeklyPriceCents: 109900,
+    monthlyPriceCents: 417600,
+    approxPerBowlInr: 174,
+    accent: "terracotta",
+    images: ["/images/bowl-chicken.jpg", "/images/bowl-egg.jpg"],
+  },
+] as const;
+
+export const SUBSCRIPTION_BENEFITS = [
+  "Delivered Fresh Daily",
+  "Flexible Pause & Resume",
+  "No Delivery Charges",
+  "100% Wholesome Ingredients",
+] as const;
+
+export interface SubscriptionPackSelection {
+  readonly packId: SubscriptionPackId;
+  readonly packTitle: string;
+  readonly shortLabel: string;
+  readonly setsPerDay: number;
   readonly unitPriceCents: number;
+  readonly lineTotalCents: number;
 }
 
 export interface SubscriptionRecord {
@@ -43,11 +128,10 @@ export interface SubscriptionRecord {
   readonly customerPhone: string;
   readonly planType: SubscriptionPlanType;
   readonly planLabel: string;
-  readonly activeDaysCount: number;
-  readonly skippedDaysCount: number;
+  readonly durationDays: number;
+  readonly packs: readonly SubscriptionPackSelection[];
+  readonly totalSetsPerDay: number;
   readonly totalBowlsCount: number;
-  readonly discountPercent: number;
-  readonly schedule: readonly SubscriptionDayItem[];
   readonly totalCents: number;
   readonly startDate: string;
   readonly deliverySlot: string;

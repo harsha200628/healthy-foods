@@ -86,30 +86,32 @@ rules_version = '2';
 //     - updatedAt: timestamp (required)
 //
 // Collection: subscriptions/{subscriptionId}
-//   Customer weekly per-day customizable salad subscriptions (PII). Readable by
-//   owning customer or Owner.
+//   Customer multi-pack salad subscriptions (weekly 6-day or monthly 24-day, PII).
+//   Readable by owning customer or Owner.
 //   Creatable by authenticated customer with customerUid == request.auth.uid,
-//   initial status 'pending', ownerNote '', activeDaysCount + skippedDaysCount == 7,
+//   initial status 'pending', ownerNote '', valid planType/durationDays pairing
+//   (weekly -> 6, monthly -> 24), totalBowlsCount == totalSetsPerDay * durationDays,
 //   and server timestamps.
-//   Updatable only by Owner (status, ownerNote, updatedAt only). Deletion disabled.
-//   Fields (20 exact keys):
+//   Updatable by Owner (status, ownerNote, updatedAt only), or by owning customer
+//   for flexible pause/resume only (status active <-> paused and updatedAt only).
+//   Deletion disabled.
+//   Fields (19 exact keys):
 //     - subscriptionCode: string (required, 4..24)
 //     - customerUid: string (required, matches request.auth.uid on create)
 //     - customerName: string (required, 2..80)
 //     - customerPhone: string (required, 7..25)
-//     - planType: string (required, 'weekly')
+//     - planType: string (required, 'weekly' or 'monthly')
 //     - planLabel: string (required, 2..80)
-//     - activeDaysCount: int (required, 5..7)
-//     - skippedDaysCount: int (required, 0..2)
-//     - totalBowlsCount: int (required, 5..140)
-//     - discountPercent: int (required, 0..50)
-//     - schedule: list (required, size == 7)
+//     - durationDays: int (required, 6 for 'weekly', 24 for 'monthly')
+//     - packs: list (required, size 1..3; items: { packId, packTitle, shortLabel, setsPerDay, unitPriceCents, lineTotalCents })
+//     - totalSetsPerDay: int (required, 1..30)
+//     - totalBowlsCount: int (required, 6..720, == totalSetsPerDay * durationDays)
 //     - totalCents: int (required, 1..10000000)
 //     - startDate: string (required, 8..20)
 //     - deliverySlot: string (required, 2..60)
 //     - deliveryAddress: map (required, exact 10 string keys)
-//     - customerNote: string (required, 0..300)
-//     - status: string (required, 'pending' on create; enum on owner update)
+//     - customerNote: string (required key, optional content 0..300)
+//     - status: string (required, 'pending' on create; enum on update)
 //     - ownerNote: string (required, '' on create; 0..300 on owner update)
 //     - createdAt: timestamp (required, == request.time on create, immutable on update)
 //     - updatedAt: timestamp (required, == request.time on create and update)
@@ -326,11 +328,10 @@ service cloud.firestore {
         'customerPhone',
         'planType',
         'planLabel',
-        'activeDaysCount',
-        'skippedDaysCount',
+        'durationDays',
+        'packs',
+        'totalSetsPerDay',
         'totalBowlsCount',
-        'discountPercent',
-        'schedule',
         'totalCents',
         'startDate',
         'deliverySlot',
@@ -347,23 +348,21 @@ service cloud.firestore {
         && isNonEmptyString(data.customerName, 2, 80)
         && isNonEmptyString(data.customerPhone, 7, 25)
         && data.planType is string
-        && data.planType == 'weekly'
+        && data.planType in ['weekly', 'monthly']
         && isNonEmptyString(data.planLabel, 2, 80)
-        && data.activeDaysCount is int
-        && data.activeDaysCount >= 5
-        && data.activeDaysCount <= 7
-        && data.skippedDaysCount is int
-        && data.skippedDaysCount >= 0
-        && data.skippedDaysCount <= 2
-        && data.activeDaysCount + data.skippedDaysCount == 7
+        && data.durationDays is int
+        && ((data.planType == 'weekly' && data.durationDays == 6)
+          || (data.planType == 'monthly' && data.durationDays == 24))
+        && data.packs is list
+        && data.packs.size() >= 1
+        && data.packs.size() <= 3
+        && data.totalSetsPerDay is int
+        && data.totalSetsPerDay >= 1
+        && data.totalSetsPerDay <= 30
         && data.totalBowlsCount is int
-        && data.totalBowlsCount >= 5
-        && data.totalBowlsCount <= 140
-        && data.discountPercent is int
-        && data.discountPercent >= 0
-        && data.discountPercent <= 50
-        && data.schedule is list
-        && data.schedule.size() == 7
+        && data.totalBowlsCount >= 6
+        && data.totalBowlsCount <= 720
+        && data.totalBowlsCount == data.totalSetsPerDay * data.durationDays
         && data.totalCents is int
         && data.totalCents >= 1
         && data.totalCents <= 10000000
@@ -384,6 +383,15 @@ service cloud.firestore {
         && newData.status is string
         && newData.status in ['pending', 'active', 'paused', 'declined', 'completed']
         && isOptionalString(newData.ownerNote, 300)
+        && newData.createdAt == oldData.createdAt
+        && newData.updatedAt == request.time;
+    }
+
+    function isValidSubscriptionCustomerPauseResume(newData, oldData) {
+      return isValidSubscription(newData)
+        && newData.diff(oldData).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && ((oldData.status == 'active' && newData.status == 'paused')
+          || (oldData.status == 'paused' && newData.status == 'active'))
         && newData.createdAt == oldData.createdAt
         && newData.updatedAt == request.time;
     }
@@ -447,10 +455,12 @@ service cloud.firestore {
         && request.resource.data.ownerNote == ''
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && request.resource.data.activeDaysCount + request.resource.data.skippedDaysCount == 7
         && isValidSubscription(request.resource.data);
-      allow update: if isOwner()
-        && isValidSubscriptionOwnerUpdate(request.resource.data, resource.data);
+      allow update: if (isOwner()
+          && isValidSubscriptionOwnerUpdate(request.resource.data, resource.data))
+        || (isSignedIn()
+          && resource.data.customerUid == request.auth.uid
+          && isValidSubscriptionCustomerPauseResume(request.resource.data, resource.data));
       allow delete: if false;
     }
 

@@ -52,7 +52,7 @@ export function Navbar({
             href="/subscriptions"
             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider transition-colors hover:bg-black/25"
           >
-            <span>Weekly Plan · 10% Off</span>
+            <span>Meal Plans · From ₹469</span>
           </Link>
         </Container>
       </div>

@@ -98,7 +98,8 @@ export function HeroSection({
               <strong className="font-semibold text-[var(--text-primary)]">
                 7:00 AM – 9:00 AM
               </strong>
-              . Order single bowls anytime or customize your next 7 days.
+              . Order single bowls anytime or subscribe to weekly &amp; monthly
+              meal packs with free daily delivery.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -115,7 +116,7 @@ export function HeroSection({
                 className="glass-panel inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] px-6 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)] active:scale-[0.98]"
               >
                 <Zap className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                <span>Weekly Plan · Save 10%</span>
+                <span>Meal Plans · From ₹469</span>
               </Link>
             </div>
 

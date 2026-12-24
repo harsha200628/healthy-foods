@@ -2,7 +2,11 @@ import { z } from "zod";
 
 export type OrderStatus = "pending" | "accepted" | "declined" | "delivered";
 
-export type SubscriptionPlanType = "weekly";
+export type SubscriptionPlanType = "weekly" | "monthly";
+export type SubscriptionPackId =
+  | "oats-sprouts-fruit"
+  | "veg-bowl"
+  | "non-veg-bowl";
 export type SubscriptionStatus =
   | "pending"
   | "active"
@@ -10,21 +14,13 @@ export type SubscriptionStatus =
   | "declined"
   | "completed";
 
-export interface SubscriptionDayBowlItem {
-  readonly itemId: string;
-  readonly itemTitle: string;
-  readonly quantity: number;
+export interface SubscriptionPackSelection {
+  readonly packId: SubscriptionPackId;
+  readonly packTitle: string;
+  readonly shortLabel: string;
+  readonly setsPerDay: number;
   readonly unitPriceCents: number;
-}
-
-export interface SubscriptionDayItem {
-  readonly date: string;
-  readonly dayLabel: string;
-  readonly skipped: boolean;
-  readonly bowlCount: number;
-  readonly items: readonly SubscriptionDayBowlItem[];
-  readonly itemTitle: string;
-  readonly unitPriceCents: number;
+  readonly lineTotalCents: number;
 }
 
 export interface SubscriptionRecord {
@@ -35,11 +31,10 @@ export interface SubscriptionRecord {
   readonly customerPhone: string;
   readonly planType: SubscriptionPlanType;
   readonly planLabel: string;
-  readonly activeDaysCount: number;
-  readonly skippedDaysCount: number;
+  readonly durationDays: number;
+  readonly packs: readonly SubscriptionPackSelection[];
+  readonly totalSetsPerDay: number;
   readonly totalBowlsCount: number;
-  readonly discountPercent: number;
-  readonly schedule: readonly SubscriptionDayItem[];
   readonly totalCents: number;
   readonly startDate: string;
   readonly deliverySlot: string;

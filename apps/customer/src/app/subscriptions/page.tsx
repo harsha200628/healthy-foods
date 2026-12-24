@@ -1,46 +1,56 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import {
   addDoc,
   collection,
+  doc,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import {
   ArrowLeft,
   CalendarCheck2,
+  Check,
   CheckCircle2,
-  ChevronDown,
   Clock,
+  Leaf,
   Lock,
   MapPin,
   Minus,
+  PauseCircle,
+  PlayCircle,
   Plus,
-  SkipForward,
+  ShieldCheck,
   Sparkles,
-  Trash2,
-  Undo2,
+  Truck,
 } from "lucide-react";
 import { firebaseAuth, firestoreDb } from "@/lib/firebase";
 import { formatAddressOneLine, saveCustomerAddress } from "@/lib/addresses";
 import {
-  computeWeeklyScheduleTotalCents,
+  computeSubscriptionPacksSummary,
   formatPrice,
   generateSubscriptionCode,
+  resolveAssetUrl,
 } from "@/lib/format";
 import {
   AddressInputSchema,
   DELIVERY_WINDOW_LABELS,
-  WEEKLY_SUBSCRIPTION_CONFIG,
+  SUBSCRIPTION_BENEFITS,
+  SUBSCRIPTION_DURATIONS,
+  SUBSCRIPTION_MAX_SETS_PER_PACK,
+  SUBSCRIPTION_PACKS,
   type AddressInput,
-  type MenuItem,
-  type SubscriptionDayBowlItem,
-  type SubscriptionDayItem,
+  type SubscriptionPackDefinition,
+  type SubscriptionPackId,
+  type SubscriptionPackSelection,
+  type SubscriptionPlanType,
   type SubscriptionRecord,
   type SubscriptionStatus,
 } from "@/types/domain";
@@ -66,6 +76,14 @@ const EMPTY_NEW_ADDRESS: AddressInput = {
   isDefault: false,
 };
 
+const INITIAL_SETS_BY_PACK: Record<SubscriptionPackId, number> = {
+  "oats-sprouts-fruit": 0,
+  "veg-bowl": 0,
+  "non-veg-bowl": 0,
+};
+
+const BENEFIT_ICONS = [Sparkles, PauseCircle, Truck, Leaf] as const;
+
 const SUB_STATUS_META: Record<
   SubscriptionStatus,
   { label: string; tone: "warm" | "green" | "danger" | "neutral"; hint: string }
@@ -73,17 +91,17 @@ const SUB_STATUS_META: Record<
   pending: {
     label: "Pending Kitchen Approval",
     tone: "warm",
-    hint: "Your 7-day plan application is waiting for owner acceptance.",
+    hint: "Your subscription request is waiting for kitchen acceptance.",
   },
   active: {
     label: "Accepted · Active Plan",
     tone: "green",
-    hint: "Approved by House Of Bowls kitchen! Daily deliveries follow your 7-day schedule.",
+    hint: "Approved by House Of Bowls! Fresh packs arrive every morning (7:00 AM – 9:00 AM).",
   },
   paused: {
     label: "Paused",
     tone: "neutral",
-    hint: "Temporarily paused by the kitchen.",
+    hint: "Deliveries are paused. Resume anytime to restart morning drops.",
   },
   declined: {
     label: "Declined",
@@ -93,80 +111,76 @@ const SUB_STATUS_META: Record<
   completed: {
     label: "Completed",
     tone: "neutral",
-    hint: "All scheduled deliveries for this week are completed.",
+    hint: "All scheduled deliveries in this plan are complete.",
   },
 };
 
-function summarizeDayItems(
-  items: readonly SubscriptionDayBowlItem[],
-): Pick<SubscriptionDayItem, "bowlCount" | "unitPriceCents" | "itemTitle"> {
-  const selected = items.filter((x) => x.itemId.trim() !== "");
-  const bowlCount = selected.reduce((sum, x) => sum + x.quantity, 0);
-  const unitPriceCents = selected.reduce(
-    (sum, x) => sum + x.unitPriceCents * x.quantity,
-    0,
+function toDateInputValue(offsetDays: number): string {
+  const now = new Date();
+  const target = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + offsetDays,
   );
-  const itemTitle = selected
-    .map((x) => (x.quantity > 1 ? `${x.quantity}× ${x.itemTitle}` : x.itemTitle))
-    .join(", ");
-  return { bowlCount, unitPriceCents, itemTitle };
+  const yyyy = target.getFullYear();
+  const mm = String(target.getMonth() + 1).padStart(2, "0");
+  const dd = String(target.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
 }
 
-function buildNext7Days(): SubscriptionDayItem[] {
-  const days: SubscriptionDayItem[] = [];
-  const now = new Date();
-
-  for (let offset = 1; offset <= WEEKLY_SUBSCRIPTION_CONFIG.totalDays; offset += 1) {
-    const d = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + offset,
-    );
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    const dateStr = `${yyyy}-${mm}-${dd}`;
-    const dayLabel = d.toLocaleDateString("en-IN", {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-    });
-
-    const initialItems: SubscriptionDayBowlItem[] = [
-      {
-        itemId: "",
-        itemTitle: "",
-        quantity: 1,
-        unitPriceCents: 0,
-      },
-    ];
-
-    days.push({
-      date: dateStr,
-      dayLabel,
-      skipped: false,
-      items: initialItems,
-      ...summarizeDayItems(initialItems),
-    });
+function getPackAccentStyles(
+  accent: SubscriptionPackDefinition["accent"],
+  isSelected: boolean,
+): {
+  card: string;
+  eyebrow: string;
+  glow: string;
+  checkBg: string;
+} {
+  if (accent === "terracotta") {
+    return {
+      card: isSelected
+        ? "border-[#e07b55] bg-[var(--bg-surface)] shadow-[0_0_0_1px_rgba(224,123,85,0.45),0_18px_45px_rgba(224,123,85,0.16)]"
+        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#e07b55]/55",
+      eyebrow: "border-[#e07b55]/35 bg-[#e07b55]/15 text-[#f09a78]",
+      glow: "from-[#e07b55]/18 via-transparent to-transparent",
+      checkBg: "bg-[#e07b55] text-white",
+    };
   }
-
-  return days;
+  if (accent === "sage") {
+    return {
+      card: isSelected
+        ? "border-[#8fb86e] bg-[var(--bg-surface)] shadow-[0_0_0_1px_rgba(143,184,110,0.45),0_18px_45px_rgba(143,184,110,0.16)]"
+        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#8fb86e]/55",
+      eyebrow: "border-[#8fb86e]/35 bg-[#8fb86e]/15 text-[#a9d188]",
+      glow: "from-[#8fb86e]/18 via-transparent to-transparent",
+      checkBg: "bg-[#8fb86e] text-[#08120c]",
+    };
+  }
+  return {
+    card: isSelected
+      ? "border-[var(--accent-primary)] bg-[var(--bg-surface)] shadow-[0_0_0_1px_var(--accent-primary),0_20px_50px_var(--accent-glow)]"
+      : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]",
+    eyebrow:
+      "border-[var(--border-strong)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]",
+    glow: "from-[var(--accent-primary)]/16 via-transparent to-transparent",
+    checkBg: "bg-[var(--accent-primary)] text-[var(--accent-ink)]",
+  };
 }
 
 export default function SubscriptionsPage() {
   const idPrefix = useId();
   const { user, profile, addresses, loading } = useCustomerAuth();
 
-  const [menu, setMenu] = useState<MenuItem[]>([]);
-  const [menuLoading, setMenuLoading] = useState(true);
-  const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
-  const [subsLoading, setSubsLoading] = useState(true);
-
-  const [schedule, setSchedule] = useState<SubscriptionDayItem[]>([]);
-  const deliveryWindow = "morning-7am" as const;
+  const [planType, setPlanType] = useState<SubscriptionPlanType>("monthly");
+  const [setsByPack, setSetsByPack] = useState<
+    Record<SubscriptionPackId, number>
+  >(INITIAL_SETS_BY_PACK);
+  const [startDate, setStartDate] = useState<string>(() => toDateInputValue(1));
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
   const [addingAddress, setAddingAddress] = useState(false);
-  const [newAddress, setNewAddress] = useState<AddressInput>(EMPTY_NEW_ADDRESS);
+  const [newAddress, setNewAddress] =
+    useState<AddressInput>(EMPTY_NEW_ADDRESS);
   const [addressErrors, setAddressErrors] = useState<
     Partial<Record<keyof AddressInput, string>>
   >({});
@@ -175,61 +189,17 @@ export default function SubscriptionsPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
 
-  useEffect(() => {
-    const q = query(
-      collection(firestoreDb, "menuItems"),
-      orderBy("sortOrder", "asc"),
-    );
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
+  const [subsLoading, setSubsLoading] = useState(true);
+  const [togglingSubId, setTogglingSubId] = useState<string | null>(null);
 
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        const list: MenuItem[] = snap.docs
-          .map((d) => {
-            const raw = d.data();
-            return {
-              id: d.id,
-              itemNumber: String(raw.itemNumber ?? "Bowl"),
-              title: String(raw.title ?? "House Of Bowls"),
-              tagline: String(raw.tagline ?? ""),
-              description: String(raw.description ?? ""),
-              ingredients: Array.isArray(raw.ingredients)
-                ? raw.ingredients.map(String)
-                : [],
-              dressing: String(raw.dressing ?? ""),
-              priceCents: Number(raw.priceCents ?? 12900),
-              calories: Number(raw.calories ?? 350),
-              proteinGrams: Number(raw.proteinGrams ?? 15),
-              prepMinutes: Number(raw.prepMinutes ?? 8),
-              dietaryTags: Array.isArray(raw.dietaryTags)
-                ? raw.dietaryTags.map(String)
-                : [],
-              imageUrl: String(raw.imageUrl ?? "/images/bowl-paneer.jpg"),
-              isAvailable: Boolean(raw.isAvailable ?? true),
-              sortOrder: Number(raw.sortOrder ?? 0),
-            };
-          })
-          .filter((item) => item.isAvailable);
-        setMenu(list);
-        setMenuLoading(false);
-      },
-      () => {
-        setMenuLoading(false);
-      },
-    );
+  const minStartDate = useMemo(() => toDateInputValue(1), []);
+  const maxStartDate = useMemo(() => toDateInputValue(30), []);
 
-    return () => unsub();
-  }, []);
-
-  useEffect(() => {
-    if (menu.length === 0) return;
-    setSchedule((prev) => {
-      if (prev.length === WEEKLY_SUBSCRIPTION_CONFIG.totalDays) {
-        return prev;
-      }
-      return buildNext7Days();
-    });
-  }, [menu]);
+  const summary = useMemo(
+    () => computeSubscriptionPacksSummary(planType, setsByPack),
+    [planType, setsByPack],
+  );
 
   useEffect(() => {
     if (addresses.length > 0 && !selectedAddressId) {
@@ -269,49 +239,41 @@ export default function SubscriptionsPage() {
         const list: SubscriptionRecord[] = snap.docs.map((d) => {
           const raw = d.data();
           const created = raw.createdAt as { toMillis?: () => number } | null;
-          const rawSchedule = Array.isArray(raw.schedule) ? raw.schedule : [];
-          const cleanSchedule: SubscriptionDayItem[] = rawSchedule.map((entry) => {
-            const e = (entry ?? {}) as Record<string, unknown>;
-            const rawItems = Array.isArray(e.items) ? e.items : [];
-            const items: SubscriptionDayBowlItem[] = rawItems.map((it) => {
-              const row = (it ?? {}) as Record<string, unknown>;
-              return {
-                itemId: String(row.itemId ?? ""),
-                itemTitle: String(row.itemTitle ?? ""),
-                quantity: Number(row.quantity ?? 1),
-                unitPriceCents: Number(row.unitPriceCents ?? 0),
-              };
-            });
+          const rawPacks = Array.isArray(raw.packs) ? raw.packs : [];
+          const cleanPacks: SubscriptionPackSelection[] = rawPacks.map((row) => {
+            const p = (row ?? {}) as Record<string, unknown>;
             return {
-              date: String(e.date ?? ""),
-              dayLabel: String(e.dayLabel ?? ""),
-              skipped: Boolean(e.skipped ?? false),
-              bowlCount: Number(e.bowlCount ?? (e.skipped ? 0 : 1)),
-              items,
-              itemTitle: String(e.itemTitle ?? ""),
-              unitPriceCents: Number(e.unitPriceCents ?? 0),
+              packId: String(p.packId ?? "veg-bowl") as SubscriptionPackId,
+              packTitle: String(p.packTitle ?? "Meal Pack"),
+              shortLabel: String(p.shortLabel ?? "Bowl Pack"),
+              setsPerDay: Number(p.setsPerDay ?? 1),
+              unitPriceCents: Number(p.unitPriceCents ?? 0),
+              lineTotalCents: Number(p.lineTotalCents ?? 0),
             };
           });
+          const pType: SubscriptionPlanType =
+            raw.planType === "weekly" ? "weekly" : "monthly";
           return {
             id: d.id,
             subscriptionCode: String(raw.subscriptionCode ?? d.id),
             customerUid: String(raw.customerUid ?? ""),
             customerName: String(raw.customerName ?? ""),
             customerPhone: String(raw.customerPhone ?? ""),
-            planType: "weekly",
-            planLabel: String(raw.planLabel ?? WEEKLY_SUBSCRIPTION_CONFIG.label),
-            activeDaysCount: Number(raw.activeDaysCount ?? 7),
-            skippedDaysCount: Number(raw.skippedDaysCount ?? 0),
-            totalBowlsCount: Number(
-              raw.totalBowlsCount ?? raw.activeDaysCount ?? 7,
+            planType: pType,
+            planLabel: String(
+              raw.planLabel ?? SUBSCRIPTION_DURATIONS[pType].label,
             ),
-            discountPercent: Number(
-              raw.discountPercent ?? WEEKLY_SUBSCRIPTION_CONFIG.discountPercent,
+            durationDays: Number(
+              raw.durationDays ?? SUBSCRIPTION_DURATIONS[pType].durationDays,
             ),
-            schedule: cleanSchedule,
+            packs: cleanPacks,
+            totalSetsPerDay: Number(raw.totalSetsPerDay ?? 0),
+            totalBowlsCount: Number(raw.totalBowlsCount ?? 0),
             totalCents: Number(raw.totalCents ?? 0),
             startDate: String(raw.startDate ?? ""),
-            deliverySlot: String(raw.deliverySlot ?? ""),
+            deliverySlot: String(
+              raw.deliverySlot ?? DELIVERY_WINDOW_LABELS["morning-7am"],
+            ),
             deliveryAddress:
               raw.deliveryAddress as SubscriptionRecord["deliveryAddress"],
             customerNote: String(raw.customerNote ?? ""),
@@ -331,130 +293,25 @@ export default function SubscriptionsPage() {
     return () => unsub();
   }, [user, loading]);
 
-  const pricing = useMemo(
-    () =>
-      computeWeeklyScheduleTotalCents(
-        schedule,
-        WEEKLY_SUBSCRIPTION_CONFIG.discountPercent,
-      ),
-    [schedule],
-  );
-
-  function updateDayItems(
-    dayIndex: number,
-    updater: (items: readonly SubscriptionDayBowlItem[]) => SubscriptionDayBowlItem[],
-  ) {
-    setSchedule((prev) =>
-      prev.map((day, idx) => {
-        if (idx !== dayIndex) return day;
-        const nextItems = updater(day.items);
-        return {
-          ...day,
-          items: nextItems,
-          ...summarizeDayItems(nextItems),
-        };
-      }),
-    );
-  }
-
-  function handleDayLineBowlChange(
-    dayIndex: number,
-    lineIndex: number,
-    itemId: string,
-  ) {
+  function adjustPackSets(packId: SubscriptionPackId, delta: number) {
     setErrorMsg(null);
-    if (!itemId) {
-      updateDayItems(dayIndex, (items) =>
-        items.map((line, lIdx) =>
-          lIdx === lineIndex
-            ? {
-                ...line,
-                itemId: "",
-                itemTitle: "",
-                unitPriceCents: 0,
-              }
-            : line,
-        ),
+    setConfirmedCode(null);
+    setSetsByPack((prev) => {
+      const next = Math.max(
+        0,
+        Math.min(SUBSCRIPTION_MAX_SETS_PER_PACK, (prev[packId] ?? 0) + delta),
       );
-      return;
-    }
-
-    const chosen = menu.find((m) => m.id === itemId);
-    if (!chosen) return;
-    updateDayItems(dayIndex, (items) =>
-      items.map((line, lIdx) =>
-        lIdx === lineIndex
-          ? {
-              ...line,
-              itemId: chosen.id,
-              itemTitle: chosen.title,
-              unitPriceCents: chosen.priceCents,
-            }
-          : line,
-      ),
-    );
-  }
-
-  function handleDayLineQty(dayIndex: number, lineIndex: number, delta: number) {
-    updateDayItems(dayIndex, (items) => {
-      const totalBefore = items
-        .filter((x) => x.itemId !== "")
-        .reduce((s, x) => s + x.quantity, 0);
-      if (delta > 0 && totalBefore >= WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay) {
-        return [...items];
-      }
-      return items.map((line, lIdx) =>
-        lIdx === lineIndex
-          ? { ...line, quantity: Math.max(1, line.quantity + delta) }
-          : line,
-      );
+      return { ...prev, [packId]: next };
     });
   }
 
-  function handleAddBowlToDay(dayIndex: number) {
-    if (menu.length === 0) return;
-    updateDayItems(dayIndex, (items) => {
-      const totalBowls = items
-        .filter((x) => x.itemId !== "")
-        .reduce((s, x) => s + x.quantity, 0);
-      if (totalBowls >= WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay) {
-        return [...items];
-      }
-      return [
-        ...items,
-        {
-          itemId: "",
-          itemTitle: "",
-          quantity: 1,
-          unitPriceCents: 0,
-        },
-      ];
-    });
-  }
-
-  function handleRemoveBowlFromDay(dayIndex: number, lineIndex: number) {
-    updateDayItems(dayIndex, (items) => {
-      if (items.length <= 1) return [...items];
-      return items.filter((_, lIdx) => lIdx !== lineIndex);
-    });
-  }
-
-  function handleToggleSkipDay(dayIndex: number) {
+  function togglePack(packId: SubscriptionPackId) {
     setErrorMsg(null);
-    setSchedule((prev) => {
-      const target = prev[dayIndex];
-      if (!target) return prev;
-      const currentSkips = prev.filter((d) => d.skipped).length;
-      if (
-        !target.skipped &&
-        currentSkips >= WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek
-      ) {
-        return prev;
-      }
-      return prev.map((day, idx) =>
-        idx === dayIndex ? { ...day, skipped: !day.skipped } : day,
-      );
-    });
+    setConfirmedCode(null);
+    setSetsByPack((prev) => ({
+      ...prev,
+      [packId]: prev[packId] > 0 ? 0 : 1,
+    }));
   }
 
   async function handleSaveNewAddress() {
@@ -485,33 +342,16 @@ export default function SubscriptionsPage() {
 
     const currentUser = user ?? firebaseAuth.currentUser;
     if (!currentUser) {
-      setErrorMsg("Please sign in with your mobile number to apply for a plan.");
+      setErrorMsg(
+        "Please sign in with your mobile number to subscribe to a plan.",
+      );
       return;
     }
 
-    if (schedule.length !== WEEKLY_SUBSCRIPTION_CONFIG.totalDays) {
-      setErrorMsg("Menu is still loading. Please wait a moment.");
-      return;
-    }
-
-    if (pricing.skippedDaysCount > WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek) {
-      setErrorMsg("You can skip at most 2 days per week.");
-      return;
-    }
-
-    for (let i = 0; i < schedule.length; i += 1) {
-      const day = schedule[i];
-      if (!day || day.skipped) continue;
-      if (day.bowlCount === 0 || day.items.some((item) => !item.itemId)) {
-        setErrorMsg(
-          `Please select a bowl for Day ${i + 1} (${day.dayLabel}), or click Skip Day / remove extra blank row.`,
-        );
-        return;
-      }
-    }
-
-    if (pricing.activeDaysCount < 5 || pricing.discountedTotalCents <= 0) {
-      setErrorMsg("At least 5 active days are required in your weekly plan.");
+    if (summary.selectedPacks.length === 0 || summary.totalSetsPerDay < 1) {
+      setErrorMsg(
+        "Please select at least one meal pack (and 1 or more sets per day) above.",
+      );
       return;
     }
 
@@ -521,6 +361,8 @@ export default function SubscriptionsPage() {
       return;
     }
 
+    const durationMeta = SUBSCRIPTION_DURATIONS[planType];
+
     setSubmitting(true);
     try {
       const subscriptionCode = generateSubscriptionCode();
@@ -528,38 +370,28 @@ export default function SubscriptionsPage() {
         profile?.name?.trim() || chosenAddress.recipientName || "HOB Member";
       const customerPhone =
         profile?.phoneNumber?.trim() || chosenAddress.phone || "Mobile User";
-      const startDate = schedule[0]?.date ?? "";
 
       await addDoc(collection(firestoreDb, "subscriptions"), {
         subscriptionCode,
         customerUid: currentUser.uid,
         customerName: customerName.slice(0, 80),
         customerPhone: customerPhone.slice(0, 25),
-        planType: "weekly",
-        planLabel: WEEKLY_SUBSCRIPTION_CONFIG.label,
-        activeDaysCount: pricing.activeDaysCount,
-        skippedDaysCount: pricing.skippedDaysCount,
-        totalBowlsCount: pricing.totalBowlsCount,
-        discountPercent: WEEKLY_SUBSCRIPTION_CONFIG.discountPercent,
-        schedule: schedule.map((d) => ({
-          date: d.date,
-          dayLabel: d.dayLabel,
-          skipped: d.skipped,
-          bowlCount: d.skipped ? 0 : d.bowlCount,
-          items: d.skipped
-            ? []
-            : d.items.map((item) => ({
-                itemId: item.itemId,
-                itemTitle: item.itemTitle.slice(0, 100),
-                quantity: item.quantity,
-                unitPriceCents: item.unitPriceCents,
-              })),
-          itemTitle: d.skipped ? "Skipped" : d.itemTitle.slice(0, 240),
-          unitPriceCents: d.skipped ? 0 : d.unitPriceCents,
+        planType,
+        planLabel: durationMeta.label,
+        durationDays: durationMeta.durationDays,
+        packs: summary.selectedPacks.map((p) => ({
+          packId: p.packId,
+          packTitle: p.packTitle,
+          shortLabel: p.shortLabel,
+          setsPerDay: p.setsPerDay,
+          unitPriceCents: p.unitPriceCents,
+          lineTotalCents: p.lineTotalCents,
         })),
-        totalCents: pricing.discountedTotalCents,
-        startDate,
-        deliverySlot: DELIVERY_WINDOW_LABELS[deliveryWindow],
+        totalSetsPerDay: summary.totalSetsPerDay,
+        totalBowlsCount: summary.totalBowlsCount,
+        totalCents: summary.totalCents,
+        startDate: startDate || minStartDate,
+        deliverySlot: DELIVERY_WINDOW_LABELS["morning-7am"],
         deliveryAddress: {
           label: chosenAddress.label,
           recipientName: chosenAddress.recipientName,
@@ -580,57 +412,133 @@ export default function SubscriptionsPage() {
       });
 
       setCustomerNote("");
+      setSetsByPack(INITIAL_SETS_BY_PACK);
       setConfirmedCode(subscriptionCode);
     } catch (err) {
       console.error("Failed to create subscription", err);
       setErrorMsg(
-        "Could not submit your weekly subscription application. Please check your connection and retry.",
+        "Could not submit your subscription request. Please check your connection and retry.",
       );
     } finally {
       setSubmitting(false);
     }
   }
 
+  async function handleTogglePauseResume(sub: SubscriptionRecord) {
+    if (sub.status !== "active" && sub.status !== "paused") return;
+    const nextStatus: SubscriptionStatus =
+      sub.status === "active" ? "paused" : "active";
+    setTogglingSubId(sub.id);
+    setErrorMsg(null);
+    try {
+      await updateDoc(doc(firestoreDb, "subscriptions", sub.id), {
+        status: nextStatus,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error("Failed to toggle pause/resume", err);
+      setErrorMsg(
+        "Could not update pause/resume status right now. Please retry.",
+      );
+    } finally {
+      setTogglingSubId(null);
+    }
+  }
+
+  const activeDuration = SUBSCRIPTION_DURATIONS[planType];
+
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] pb-28 md:pb-12">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-32 md:pb-16">
       <Navbar />
 
-      <main id="main-content" className="py-6 sm:py-10">
-        <Container className="max-w-3xl space-y-6">
-          <div>
+      <main id="main-content">
+        {/* Futuristic Ambient Hero */}
+        <section className="hero-mesh relative overflow-hidden border-b border-[var(--border-subtle)] py-8 sm:py-12">
+          <Container className="max-w-6xl">
             <Link
               href="/"
-              className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+              className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-glass)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] backdrop-blur-md transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-primary)]"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Single Bowl Menu
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to Single Bowls</span>
             </Link>
 
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
-                <CalendarCheck2 className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-serif text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-                    Weekly Bowl Plan (Next 7 Days)
-                  </h1>
-                  <Badge tone="green">Save 10%</Badge>
+            <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-2xl space-y-3">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent-primary)]">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Healthy Meal Subscription</span>
                 </div>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  Starts tomorrow with morning delivery{" "}
-                  <strong>7:00 AM – 9:00 AM</strong>. Pick one or multiple
-                  bowls for each day (up to 2 skips per week), and submit for
-                  kitchen approval.
+
+                <h1 className="font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                  Fresh. Nutritious.{" "}
+                  <span className="text-[var(--accent-primary)]">
+                    Delivered Daily.
+                  </span>
+                </h1>
+
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                  Pick <strong className="text-[var(--text-primary)]">one or multiple packs</strong>{" "}
+                  below and choose{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    one or multiple sets per day
+                  </strong>
+                  . Every subscription arrives fresh between{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    7:00 AM – 9:00 AM
+                  </strong>{" "}
+                  with zero delivery charges.
                 </p>
               </div>
-            </div>
-          </div>
 
+              {/* Futuristic Weekly / Monthly Switcher */}
+              <div
+                role="radiogroup"
+                aria-label="Subscription duration"
+                className="glass-panel inline-flex w-full rounded-full border border-[var(--border-strong)] p-1.5 shadow-[var(--shadow-card)] sm:w-auto"
+              >
+                {(["weekly", "monthly"] as const).map((key) => {
+                  const cfg = SUBSCRIPTION_DURATIONS[key];
+                  const active = planType === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setPlanType(key)}
+                      className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-extrabold transition-all sm:flex-none sm:px-5 sm:text-sm ${
+                        active
+                          ? "lime-glow bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <span>{cfg.label}</span>
+                      {cfg.badge && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                            active
+                              ? "bg-black/15 text-[var(--accent-ink)]"
+                              : "bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]"
+                          }`}
+                        >
+                          {cfg.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Container>
+        </section>
+
+        <Container className="max-w-6xl space-y-10 py-8 sm:py-10">
+          {/* Confirmation Banner */}
           {confirmedCode && (
             <div
               role="status"
-              className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-5 shadow-2xs"
+              className="lime-glow rounded-3xl border border-[var(--accent-primary)] bg-[var(--bg-accent-soft)] p-5"
             >
               <div className="flex items-start gap-3">
                 <CheckCircle2
@@ -639,492 +547,623 @@ export default function SubscriptionsPage() {
                 />
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                    Weekly Plan Applied · {confirmedCode}
+                    Subscription Requested · {confirmedCode}
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                    Your 7-day bowl schedule has been sent to the House Of Bowls
+                  <p className="mt-1 font-display text-base font-bold text-[var(--text-primary)]">
+                    Your meal pack plan has been sent to the House Of Bowls
                     kitchen for approval.
                   </p>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    Once the owner accepts it, status below updates live from{" "}
-                    <strong>Pending Kitchen Approval</strong> to{" "}
-                    <strong>Accepted · Active Plan</strong>.
+                    Track status live below under{" "}
+                    <strong>My Subscriptions</strong>. Once accepted, you can
+                    pause or resume anytime.
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Weekly 7-Day Custom Schedule Form */}
-          <form
-            onSubmit={handleApplySubscription}
-            noValidate
-            className="space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  1. Customize Your Next 7 Days (Starts Tomorrow)
-                </p>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  Add 1 or multiple bowls per day (e.g., Chicken + Paneer +
-                  Fruits), or skip up to <strong>2 days</strong>.
-                </p>
+          {/* Step 1: 3 Futuristic Multi-Pack Cards */}
+          <form onSubmit={handleApplySubscription} noValidate className="space-y-8">
+            <section aria-labelledby="packs-heading" className="space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                    Step 01 · Mix &amp; Match Varieties
+                  </p>
+                  <h2
+                    id="packs-heading"
+                    className="mt-0.5 font-display text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl"
+                  >
+                    Choose your packs &amp; sets per day
+                  </h2>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="green">
+                    {activeDuration.label} · {activeDuration.cadenceLabel}
+                  </Badge>
+                  {summary.totalSetsPerDay > 0 && (
+                    <Badge tone="warm">
+                      {summary.totalSetsPerDay}{" "}
+                      {summary.totalSetsPerDay === 1 ? "set" : "sets"}/day
+                      selected
+                    </Badge>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge tone="green">{pricing.totalBowlsCount} bowls total</Badge>
-                <Badge
-                  tone={
-                    pricing.skippedDaysCount >=
-                    WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek
-                      ? "warm"
-                      : "neutral"
-                  }
-                >
-                  Skips: {pricing.skippedDaysCount} /{" "}
-                  {WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek}
-                </Badge>
-              </div>
-            </div>
 
-            {menuLoading ? (
-              <p className="text-sm text-[var(--text-muted)]">
-                Loading live bowls...
-              </p>
-            ) : menu.length === 0 ? (
-              <p className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-4 text-sm text-[var(--text-secondary)]">
-                Menu items are currently being updated. Check back shortly to
-                schedule your weekly bowls!
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {schedule.map((day, idx) => {
-                  const skipLimitReached =
-                    !day.skipped &&
-                    pricing.skippedDaysCount >=
-                      WEEKLY_SUBSCRIPTION_CONFIG.maxSkipsPerWeek;
+              <div className="grid gap-5 md:grid-cols-3">
+                {SUBSCRIPTION_PACKS.map((pack) => {
+                  const sets = setsByPack[pack.id] ?? 0;
+                  const isSelected = sets > 0;
+                  const styles = getPackAccentStyles(pack.accent, isSelected);
+                  const activePriceCents =
+                    planType === "weekly"
+                      ? pack.weeklyPriceCents
+                      : pack.monthlyPriceCents;
+                  const lineTotalCents = activePriceCents * sets;
+                  const monthlySavings = Math.max(
+                    0,
+                    pack.weeklyPriceCents * 4 - pack.monthlyPriceCents,
+                  );
 
                   return (
-                    <div
-                      key={day.date}
-                      className={`space-y-2.5 rounded-2xl border p-3.5 transition-colors ${
-                        day.skipped
-                          ? "border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)]/45 opacity-80"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-                      }`}
+                    <article
+                      key={pack.id}
+                      className={`card-lift relative flex flex-col justify-between overflow-hidden rounded-[28px] border p-5 transition-all sm:p-6 ${styles.card}`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                            Day {idx + 1}
-                          </span>
-                          <span className="text-sm font-bold text-[var(--text-primary)]">
-                            {day.dayLabel}
-                          </span>
-                          {day.skipped ? (
-                            <Badge tone="neutral">Skipped</Badge>
-                          ) : day.bowlCount === 0 ? (
-                            <Badge tone="warm">Select a bowl</Badge>
-                          ) : (
-                            <Badge tone="green">
-                              {day.bowlCount}{" "}
-                              {day.bowlCount === 1 ? "bowl" : "bowls"} ·{" "}
-                              {formatPrice(day.unitPriceCents)}
-                            </Badge>
-                          )}
-                        </div>
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b ${styles.glow}`}
+                      />
 
-                        <button
-                          type="button"
-                          disabled={skipLimitReached}
-                          onClick={() => handleToggleSkipDay(idx)}
-                          title={
-                            skipLimitReached
-                              ? "Maximum 2 skips allowed per week"
-                              : day.skipped
-                                ? "Restore this day"
-                                : "Skip this day"
-                          }
-                          className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                            day.skipped
-                              ? "border-[var(--accent-primary)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]"
-                              : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-                          }`}
-                        >
-                          {day.skipped ? (
-                            <>
-                              <Undo2 className="h-3 w-3" aria-hidden="true" />
-                              <span>Unskip</span>
-                            </>
-                          ) : (
-                            <>
-                              <SkipForward
-                                className="h-3 w-3"
-                                aria-hidden="true"
-                              />
-                              <span>Skip Day</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {day.skipped ? (
-                        <div className="rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)]">
-                          No delivery scheduled for {day.dayLabel}
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          {day.items.map((line, lIdx) => (
-                            <div
-                              key={`${day.date}-${lIdx}`}
-                              className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+                      <div className="relative space-y-4">
+                        {/* Top Eyebrow + Check */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] ${styles.eyebrow}`}
                             >
-                              <div className="relative min-w-0 flex-1">
-                                <select
-                                  aria-label={`Choose bowl ${lIdx + 1} for ${day.dayLabel}`}
-                                  value={line.itemId}
-                                  onChange={(e) =>
-                                    handleDayLineBowlChange(
-                                      idx,
-                                      lIdx,
-                                      e.target.value,
-                                    )
-                                  }
-                                  className={`min-h-10 w-full appearance-none rounded-xl border bg-[var(--bg-surface)] px-3 pr-8 text-xs font-semibold sm:text-sm ${
-                                    line.itemId
-                                      ? "border-[var(--border-strong)] text-[var(--text-primary)]"
-                                      : "border-[var(--accent-warm)] text-[var(--text-muted)]"
-                                  }`}
-                                >
-                                  <option value="">Please select a bowl</option>
-                                  {menu.map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.title} —{" "}
-                                      {formatPrice(item.priceCents)}
-                                    </option>
-                                  ))}
-                                </select>
-                                <ChevronDown
-                                  className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-                                  aria-hidden="true"
+                              {pack.shortLabel}
+                            </span>
+                            {pack.featured && (
+                              <span className="inline-flex items-center rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-ink)]">
+                                Popular
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => togglePack(pack.id)}
+                            aria-label={
+                              isSelected
+                                ? `Remove ${pack.shortLabel} pack`
+                                : `Select ${pack.shortLabel} pack`
+                            }
+                            aria-pressed={isSelected}
+                            className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all ${
+                              isSelected
+                                ? `border-transparent ${styles.checkBg}`
+                                : "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-transparent hover:border-[var(--accent-primary)]"
+                            }`}
+                          >
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        {/* Overlapping Bowl Photography Showcase */}
+                        <div className="flex items-center justify-center py-2">
+                          <div className="flex -space-x-5">
+                            {pack.images.map((src, idx) => (
+                              <div
+                                key={src}
+                                className={`relative h-24 w-24 overflow-hidden rounded-full border-2 border-[var(--bg-surface)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)] transition-transform duration-300 sm:h-28 sm:w-28 ${
+                                  idx === 1
+                                    ? "z-10 -translate-y-1 scale-105"
+                                    : "opacity-95"
+                                }`}
+                              >
+                                <Image
+                                  src={resolveAssetUrl(src)}
+                                  alt={pack.varieties[idx] ?? pack.title}
+                                  fill
+                                  unoptimized
+                                  sizes="112px"
+                                  className="object-cover"
                                 />
                               </div>
+                            ))}
+                          </div>
+                        </div>
 
-                              <div className="flex shrink-0 items-center gap-1.5">
-                                <div
-                                  className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]"
-                                  role="group"
-                                  aria-label={`Quantity for ${line.itemTitle || "bowl"} on ${day.dayLabel}`}
+                        {/* Title & Description */}
+                        <div className="text-center">
+                          <h3 className="text-balance font-display text-xl font-extrabold leading-tight text-[var(--text-primary)]">
+                            {pack.title}
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                            {pack.description}
+                          </p>
+                        </div>
+
+                        {/* Dual Price Pills Matching Image */}
+                        <div className="space-y-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setPlanType("weekly")}
+                            className={`flex w-full cursor-pointer items-center justify-between rounded-full border px-4 py-2.5 text-xs font-extrabold transition-all sm:text-sm ${
+                              planType === "weekly"
+                                ? "lime-glow border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                            }`}
+                          >
+                            <span className="uppercase tracking-wide">
+                              6 Days (Weekly)
+                            </span>
+                            <span>{formatPrice(pack.weeklyPriceCents)}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setPlanType("monthly")}
+                            className={`flex w-full cursor-pointer items-center justify-between rounded-full border px-4 py-2.5 text-xs font-extrabold transition-all sm:text-sm ${
+                              planType === "monthly"
+                                ? "lime-glow border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                            }`}
+                          >
+                            <span className="uppercase tracking-wide">
+                              24 Days (Monthly)
+                            </span>
+                            <span>{formatPrice(pack.monthlyPriceCents)}</span>
+                          </button>
+
+                          <p className="pt-0.5 text-center text-xs font-bold text-[var(--text-secondary)]">
+                            ~₹{pack.approxPerBowlInr} per bowl{" "}
+                            <span className="font-medium text-[var(--text-muted)]">
+                              · Save {formatPrice(monthlySavings)}/mo vs weekly
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Multi-Set / Day Selector */}
+                      <div className="relative mt-5 border-t border-[var(--border-subtle)] pt-4">
+                        {!isSelected ? (
+                          <button
+                            type="button"
+                            onClick={() => adjustPackSets(pack.id, 1)}
+                            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-xs font-extrabold uppercase tracking-wider text-[var(--text-primary)] transition-all hover:border-[var(--accent-primary)] hover:bg-[var(--bg-accent-soft)] hover:text-[var(--accent-primary)] active:scale-[0.98]"
+                          >
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <span>Add Pack · 1 Set / Day</span>
+                          </button>
+                        ) : (
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                Sets per day
+                              </span>
+                              <div
+                                className="inline-flex h-10 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-0.5"
+                                role="group"
+                                aria-label={`Sets per day for ${pack.shortLabel}`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => adjustPackSets(pack.id, -1)}
+                                  aria-label={`Decrease sets for ${pack.shortLabel}`}
+                                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)]"
                                 >
-                                  <button
-                                    type="button"
-                                    disabled={!line.itemId || line.quantity <= 1}
-                                    onClick={() =>
-                                      handleDayLineQty(idx, lIdx, -1)
-                                    }
-                                    aria-label="Decrease quantity"
-                                    className="flex h-10 w-8 cursor-pointer items-center justify-center rounded-l-xl text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
-                                  >
-                                    <Minus
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                  </button>
-                                  <span className="min-w-6 text-center text-xs font-bold text-[var(--text-primary)]">
-                                    {line.quantity}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    disabled={
-                                      !line.itemId ||
-                                      day.bowlCount >=
-                                        WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay
-                                    }
-                                    onClick={() =>
-                                      handleDayLineQty(idx, lIdx, 1)
-                                    }
-                                    aria-label="Increase quantity"
-                                    className="flex h-10 w-8 cursor-pointer items-center justify-center rounded-r-xl text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-40"
-                                  >
-                                    <Plus
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                  </button>
-                                </div>
-
-                                {day.items.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleRemoveBowlFromDay(idx, lIdx)
-                                    }
-                                    aria-label={`Remove ${line.itemTitle} from ${day.dayLabel}`}
-                                    className="flex h-10 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 text-[var(--danger)] hover:bg-[var(--danger)]/20"
-                                  >
-                                    <Trash2
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                  </button>
-                                )}
+                                  <Minus
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                                <span className="min-w-12 text-center font-display text-sm font-extrabold text-[var(--text-primary)]">
+                                  {sets} {sets === 1 ? "set" : "sets"}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={
+                                    sets >= SUBSCRIPTION_MAX_SETS_PER_PACK
+                                  }
+                                  onClick={() => adjustPackSets(pack.id, 1)}
+                                  aria-label={`Increase sets for ${pack.shortLabel}`}
+                                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-40"
+                                >
+                                  <Plus
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                </button>
                               </div>
                             </div>
-                          ))}
 
-                          {day.bowlCount <
-                            WEEKLY_SUBSCRIPTION_CONFIG.maxBowlsPerDay && (
-                            <button
-                              type="button"
-                              onClick={() => handleAddBowlToDay(idx)}
-                              className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
-                            >
-                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Add another bowl for {day.dayLabel}</span>
-                            </button>
-                          )}
-                        </div>
-                      )}
+                            <div className="flex items-center justify-between rounded-2xl bg-[var(--bg-accent-soft)] px-3.5 py-2 text-xs">
+                              <span className="font-semibold text-[var(--text-secondary)]">
+                                {sets * activeDuration.durationDays} bowls ·{" "}
+                                {activeDuration.durationDays} days
+                              </span>
+                              <span className="font-display text-sm font-extrabold text-[var(--accent-primary)]">
+                                {formatPrice(lineTotalCents)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Subscription Benefits Strip (Matching Image) */}
+            <section
+              aria-label="Subscription benefits"
+              className="glass-panel rounded-3xl border border-[var(--border-subtle)] p-5 sm:p-6"
+            >
+              <p className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-primary)]">
+                Subscription Benefits
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                {SUBSCRIPTION_BENEFITS.map((benefit, idx) => {
+                  const Icon = BENEFIT_ICONS[idx] ?? Sparkles;
+                  return (
+                    <div
+                      key={benefit}
+                      className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                        {benefit}
+                      </span>
                     </div>
                   );
                 })}
               </div>
-            )}
+            </section>
 
-            {/* Dynamic 7-Day Price Summary */}
-            {schedule.length > 0 && (
-              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)]/55 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                      {pricing.totalBowlsCount}{" "}
-                      {pricing.totalBowlsCount === 1 ? "Bowl" : "Bowls"} across{" "}
-                      {pricing.activeDaysCount} Active Days ·{" "}
-                      {pricing.skippedDaysCount} Skipped
-                    </p>
-                    <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)]">
-                      <Sparkles
-                        className="h-3.5 w-3.5 text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        10% Weekly Plan discount saves you{" "}
-                        {formatPrice(pricing.savingsCents)}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <span className="mr-2 text-xs text-[var(--text-muted)] line-through">
-                      {formatPrice(pricing.regularTotalCents)}
-                    </span>
-                    <span className="font-serif text-2xl font-bold text-[var(--accent-primary)]">
-                      {formatPrice(pricing.discountedTotalCents)}
-                    </span>
-                  </div>
+            {/* Step 2 & 3: Live Summary + Schedule & Address Checkout */}
+            <section className="grid gap-6 lg:grid-cols-12">
+              {/* Left: Start Date, Delivery Window, Note, Address */}
+              <div className="space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:col-span-7">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                    Step 02 · Delivery Schedule &amp; Location
+                  </p>
+                  <h2 className="mt-0.5 font-display text-xl font-extrabold text-[var(--text-primary)]">
+                    Confirm where &amp; when to start
+                  </h2>
                 </div>
-              </div>
-            )}
 
-            {/* Step 2: Delivery Window & Optional Note */}
-            <div className="grid gap-4 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-2">
-              <div>
-                <p className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  2. Daily Delivery Window
-                </p>
-                <div className="mt-1.5 flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 text-sm font-semibold text-[var(--text-primary)]">
-                  <Clock
-                    className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-                    aria-hidden="true"
-                  />
-                  <span>{DELIVERY_WINDOW_LABELS["morning-7am"]}</span>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor={`${idPrefix}-note`}
-                  className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
-                >
-                  Spice / Prep Note (Optional)
-                </label>
-                <input
-                  id={`${idPrefix}-note`}
-                  type="text"
-                  maxLength={300}
-                  value={customerNote}
-                  onChange={(e) => setCustomerNote(e.target.value)}
-                  placeholder="e.g., Less spicy, extra lemon, no onion..."
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-                />
-              </div>
-            </div>
-
-            {/* Step 3: Delivery Address & Auth Check */}
-            <div className="border-t border-[var(--border-subtle)] pt-5">
-              {loading ? (
-                <p className="text-sm text-[var(--text-muted)]">
-                  Checking your account session...
-                </p>
-              ) : !user ? (
-                <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-4">
-                  <p className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-                    <Lock
-                      className="h-4 w-4 text-[var(--accent-primary)]"
-                      aria-hidden="true"
+                <div className="grid gap-4 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <label
+                      htmlFor={`${idPrefix}-start-date`}
+                      className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
+                    >
+                      Start Date
+                    </label>
+                    <input
+                      id={`${idPrefix}-start-date`}
+                      type="date"
+                      min={minStartDate}
+                      max={maxStartDate}
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-sm font-semibold text-[var(--text-primary)]"
                     />
-                    <span>Sign in to apply for your Weekly Plan</span>
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    Use your registered mobile number and password so the kitchen
-                    can deliver to your saved address and contact you cleanly.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Link
-                      href="/login"
-                      className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] lime-glow hover:bg-[var(--accent-primary-hover)]"
-                    >
-                      Sign In with Password
-                    </Link>
-                    <Link
-                      href="/signup"
-                      className="inline-flex min-h-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-bold text-[var(--text-primary)]"
-                    >
-                      Create Account
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      <MapPin
-                        className="h-3.5 w-3.5 text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      />
-                      <span>3. Delivery Address</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setAddingAddress((prev) => !prev)}
-                      className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
-                    >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        {addingAddress ? "Choose Saved Address" : "Add New Address"}
-                      </span>
-                    </button>
                   </div>
 
-                  {addingAddress ? (
-                    <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4">
-                      <AddressFormFields
-                        value={newAddress}
-                        onChange={setNewAddress}
-                        errors={addressErrors}
-                        idPrefix={`${idPrefix}-new-addr`}
+                  <div className="sm:col-span-7">
+                    <p className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Daily Delivery Slot
+                    </p>
+                    <div className="mt-1.5 flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3.5 text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
+                      <Clock
+                        className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                        aria-hidden="true"
                       />
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => void handleSaveNewAddress()}
+                      <span>{DELIVERY_WINDOW_LABELS["morning-7am"]}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor={`${idPrefix}-note`}
+                    className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
+                  >
+                    Preference / Spice Note (Optional)
+                  </label>
+                  <input
+                    id={`${idPrefix}-note`}
+                    type="text"
+                    maxLength={300}
+                    value={customerNote}
+                    onChange={(e) => setCustomerNote(e.target.value)}
+                    placeholder="e.g., Less spicy, no onion, rotate Paneer & Veg..."
+                    className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                  />
+                </div>
+
+                {/* Auth / Saved Addresses */}
+                <div className="border-t border-[var(--border-subtle)] pt-4">
+                  {loading ? (
+                    <p className="text-sm text-[var(--text-muted)]">
+                      Checking your account session...
+                    </p>
+                  ) : !user ? (
+                    <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-4">
+                      <p className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                        <Lock
+                          className="h-4 w-4 text-[var(--accent-primary)]"
+                          aria-hidden="true"
+                        />
+                        <span>Sign in to start your meal subscription</span>
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        Use your mobile number and password so our kitchen can
+                        deliver to your saved address and keep you updated.
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Link
+                          href="/login"
+                          className="lime-glow inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--accent-primary)] px-4 text-xs font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)]"
                         >
-                          Save &amp; Use Address
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setAddingAddress(false)}
+                          Sign In with Password
+                        </Link>
+                        <Link
+                          href="/signup"
+                          className="inline-flex min-h-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-bold text-[var(--text-primary)]"
                         >
-                          Cancel
-                        </Button>
+                          Create Account
+                        </Link>
                       </div>
                     </div>
-                  ) : addresses.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-[var(--border-strong)] p-3 text-xs text-[var(--text-muted)]">
-                      No saved addresses yet. Click &ldquo;Add New Address&rdquo;
-                      above to save your delivery location.
-                    </p>
                   ) : (
-                    <div className="space-y-2">
-                      {addresses.map((addr) => {
-                        const checked = addr.id === selectedAddressId;
-                        return (
-                          <label
-                            key={addr.id}
-                            className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-xs transition-colors ${
-                              checked
-                                ? "border-[var(--accent-primary)] bg-[var(--bg-accent-soft)]/50"
-                                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/40"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name={`${idPrefix}-address`}
-                              checked={checked}
-                              onChange={() => setSelectedAddressId(addr.id)}
-                              className="mt-0.5 accent-[var(--accent-primary)]"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-bold text-[var(--text-primary)]">
-                                  {addr.label}
-                                </span>
-                                {addr.isDefault && (
-                                  <Badge tone="green">Default</Badge>
-                                )}
-                                <span className="text-[var(--text-muted)]">
-                                  · {addr.recipientName} ({addr.phone})
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-[var(--text-secondary)]">
-                                {formatAddressOneLine(addr)}
-                              </p>
-                            </div>
-                          </label>
-                        );
-                      })}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                          <MapPin
+                            className="h-3.5 w-3.5 text-[var(--accent-primary)]"
+                            aria-hidden="true"
+                          />
+                          <span>Delivery Address</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setAddingAddress((prev) => !prev)}
+                          className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {addingAddress
+                              ? "Choose Saved Address"
+                              : "Add New Address"}
+                          </span>
+                        </button>
+                      </div>
+
+                      {addingAddress ? (
+                        <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 p-4">
+                          <AddressFormFields
+                            value={newAddress}
+                            onChange={setNewAddress}
+                            errors={addressErrors}
+                            idPrefix={`${idPrefix}-new-addr`}
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => void handleSaveNewAddress()}
+                            >
+                              Save &amp; Use Address
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setAddingAddress(false)}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : addresses.length === 0 ? (
+                        <p className="rounded-xl border border-dashed border-[var(--border-strong)] p-3 text-xs text-[var(--text-muted)]">
+                          No saved addresses yet. Click &ldquo;Add New
+                          Address&rdquo; above to save your delivery location.
+                        </p>
+                      ) : (
+                        <div className="space-y-2">
+                          {addresses.map((addr) => {
+                            const checked = addr.id === selectedAddressId;
+                            return (
+                              <label
+                                key={addr.id}
+                                className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-xs transition-colors ${
+                                  checked
+                                    ? "border-[var(--accent-primary)] bg-[var(--bg-accent-soft)]/50"
+                                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 hover:bg-[var(--bg-elevated)]"
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`${idPrefix}-address`}
+                                  checked={checked}
+                                  onChange={() => setSelectedAddressId(addr.id)}
+                                  className="mt-0.5 accent-[var(--accent-primary)]"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="font-bold text-[var(--text-primary)]">
+                                      {addr.label}
+                                    </span>
+                                    {addr.isDefault && (
+                                      <Badge tone="green">Default</Badge>
+                                    )}
+                                    <span className="text-[var(--text-muted)]">
+                                      · {addr.recipientName} ({addr.phone})
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 text-[var(--text-secondary)]">
+                                    {formatAddressOneLine(addr)}
+                                  </p>
+                                </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
+              </div>
 
-            {errorMsg && (
-              <p
-                role="alert"
-                className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
-              >
-                {errorMsg}
-              </p>
-            )}
+              {/* Right: Futuristic Plan Checkout Summary */}
+              <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-elevated)] sm:p-6 lg:col-span-5">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                        Step 03 · Summary
+                      </p>
+                      <h2 className="font-display text-xl font-extrabold text-[var(--text-primary)]">
+                        {activeDuration.label}
+                      </h2>
+                    </div>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-accent-soft)] text-[var(--accent-primary)]">
+                      <CalendarCheck2 className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                  </div>
 
-            <Button
-              type="submit"
-              disabled={!user || schedule.length !== 7 || submitting}
-              className="w-full"
-            >
-              {submitting
-                ? "Submitting Application..."
-                : pricing.totalBowlsCount === 0
-                  ? "Select Bowls Above to Apply"
-                  : `Apply for Weekly Plan (${pricing.totalBowlsCount} Bowls) · ${formatPrice(pricing.discountedTotalCents)}`}
-            </Button>
+                  {summary.selectedPacks.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)]/40 p-6 text-center text-xs text-[var(--text-muted)]">
+                      Select one or more meal packs above to build your custom
+                      daily subscription.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {summary.selectedPacks.map((item) => (
+                        <div
+                          key={item.packId}
+                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 py-2.5 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-bold text-[var(--text-primary)]">
+                              {item.shortLabel}
+                            </p>
+                            <p className="text-[var(--text-muted)]">
+                              {item.setsPerDay}{" "}
+                              {item.setsPerDay === 1 ? "set" : "sets"}/day ×{" "}
+                              {formatPrice(item.unitPriceCents)}
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-display text-sm font-extrabold text-[var(--accent-primary)]">
+                            {formatPrice(item.lineTotalCents)}
+                          </span>
+                        </div>
+                      ))}
+
+                      <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                        <div className="flex justify-between text-[var(--text-secondary)]">
+                          <span>Daily sets delivered</span>
+                          <span className="font-bold text-[var(--text-primary)]">
+                            {summary.totalSetsPerDay}{" "}
+                            {summary.totalSetsPerDay === 1 ? "set" : "sets"}/day
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-[var(--text-secondary)]">
+                          <span>Total bowls ({summary.durationDays} days)</span>
+                          <span className="font-bold text-[var(--text-primary)]">
+                            {summary.totalBowlsCount} bowls
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-[var(--text-secondary)]">
+                          <span>Delivery charges</span>
+                          <span className="font-bold text-[var(--accent-primary)]">
+                            FREE
+                          </span>
+                        </div>
+                        {planType === "monthly" &&
+                          summary.monthlySavingsCents > 0 && (
+                            <div className="flex justify-between text-[var(--accent-primary)]">
+                              <span>Monthly savings vs 4× weekly</span>
+                              <span className="font-extrabold">
+                                −{formatPrice(summary.monthlySavingsCents)}
+                              </span>
+                            </div>
+                          )}
+                      </div>
+
+                      <div className="flex items-baseline justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] px-4 py-3">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-primary)]">
+                          Total Plan
+                        </span>
+                        <span className="font-display text-3xl font-extrabold text-[var(--accent-primary)]">
+                          {formatPrice(summary.totalCents)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  {errorMsg && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger)]/12 px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
+                    >
+                      {errorMsg}
+                    </p>
+                  )}
+
+                  <Button
+                    type="submit"
+                    disabled={
+                      !user || summary.selectedPacks.length === 0 || submitting
+                    }
+                    className="w-full"
+                  >
+                    {submitting
+                      ? "Submitting Subscription..."
+                      : summary.selectedPacks.length === 0
+                        ? "Select Packs Above to Start"
+                        : `Start ${activeDuration.shortLabel} Plan · ${formatPrice(summary.totalCents)}`}
+                  </Button>
+
+                  <p className="inline-flex w-full items-center justify-center gap-1.5 text-center text-[11px] font-medium text-[var(--text-muted)]">
+                    <ShieldCheck
+                      className="h-3.5 w-3.5 text-[var(--accent-primary)]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Pay after kitchen approval · Pause or resume anytime
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </section>
           </form>
 
-          {/* My Applied Subscriptions Live Status */}
-          <section aria-labelledby="my-subs-heading" className="space-y-3">
+          {/* My Active / Pending Subscriptions Live Tracker */}
+          <section aria-labelledby="my-subs-heading" className="space-y-4">
             <div>
               <h2
                 id="my-subs-heading"
-                className="font-serif text-xl font-bold text-[var(--text-primary)]"
+                className="font-display text-2xl font-extrabold text-[var(--text-primary)]"
               >
-                My Weekly Subscriptions
+                My Subscriptions
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Status updates automatically as soon as the kitchen owner accepts
-                or updates your plan.
+                Live status updates from the kitchen. Active plans can be paused
+                or resumed anytime.
               </p>
             </div>
 
@@ -1134,21 +1173,25 @@ export default function SubscriptionsPage() {
               </div>
             ) : !user ? (
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-secondary)]">
-                Sign in above to view your active or pending weekly plans.
+                Sign in above to view your active or pending meal subscriptions.
               </div>
             ) : subscriptions.length === 0 ? (
-              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--text-secondary)]">
-                You haven&apos;t applied for a Weekly plan yet. Customize your
-                next 7 days above to get started!
+              <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 text-center text-sm text-[var(--text-secondary)]">
+                No meal subscriptions yet. Select your packs above to start your
+                health journey today!
               </div>
             ) : (
               <div className="space-y-3">
                 {subscriptions.map((sub) => {
                   const meta = SUB_STATUS_META[sub.status];
+                  const canPauseResume =
+                    sub.status === "active" || sub.status === "paused";
+                  const isToggling = togglingSubId === sub.id;
+
                   return (
                     <article
                       key={sub.id}
-                      className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xs"
+                      className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
@@ -1157,8 +1200,12 @@ export default function SubscriptionsPage() {
                               {sub.subscriptionCode}
                             </span>
                             <Badge tone={meta.tone}>{meta.label}</Badge>
+                            <Badge tone="neutral">
+                              {sub.totalSetsPerDay}{" "}
+                              {sub.totalSetsPerDay === 1 ? "set" : "sets"}/day
+                            </Badge>
                           </div>
-                          <h3 className="mt-1 font-serif text-lg font-bold text-[var(--text-primary)]">
+                          <h3 className="mt-1.5 font-display text-lg font-extrabold text-[var(--text-primary)]">
                             {sub.planLabel}
                           </h3>
                           <p className="text-xs text-[var(--text-secondary)]">
@@ -1167,51 +1214,85 @@ export default function SubscriptionsPage() {
                         </div>
 
                         <div className="text-right">
-                          <p className="font-serif text-xl font-bold text-[var(--accent-primary)]">
+                          <p className="font-display text-2xl font-extrabold text-[var(--accent-primary)]">
                             {formatPrice(sub.totalCents)}
                           </p>
                           <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                            {sub.totalBowlsCount} bowls · {sub.skippedDaysCount}{" "}
-                            skipped · Save {sub.discountPercent}%
+                            {sub.totalBowlsCount} bowls · {sub.durationDays}{" "}
+                            days · Free delivery
                           </p>
                         </div>
                       </div>
 
-                      {sub.schedule.length > 0 && (
-                        <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                          {sub.schedule.map((d) => (
+                      {sub.packs.length > 0 && (
+                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                          {sub.packs.map((pack) => (
                             <div
-                              key={d.date}
-                              className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs ${
-                                d.skipped
-                                  ? "bg-[var(--bg-elevated)]/60 text-[var(--text-muted)]"
-                                  : "bg-[var(--bg-accent-soft)]/50 text-[var(--text-primary)]"
-                              }`}
+                              key={pack.packId}
+                              className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-accent-soft)]/50 px-3.5 py-2 text-xs"
                             >
-                              <span className="shrink-0 font-bold">
-                                {d.dayLabel}
-                                {!d.skipped && ` (${d.bowlCount})`}
-                              </span>
-                              <span
-                                className={`truncate text-right ${
-                                  d.skipped ? "italic" : "font-semibold"
-                                }`}
-                              >
-                                {d.skipped ? "Skipped" : d.itemTitle}
+                              <div className="min-w-0">
+                                <p className="truncate font-bold text-[var(--text-primary)]">
+                                  {pack.shortLabel}
+                                </p>
+                                <p className="text-[11px] text-[var(--text-muted)]">
+                                  {pack.setsPerDay}{" "}
+                                  {pack.setsPerDay === 1 ? "set" : "sets"}/day
+                                </p>
+                              </div>
+                              <span className="shrink-0 font-bold text-[var(--accent-primary)]">
+                                {formatPrice(pack.lineTotalCents)}
                               </span>
                             </div>
                           ))}
                         </div>
                       )}
 
-                      <div className="mt-3 rounded-2xl bg-[var(--bg-elevated)]/65 p-3.5 text-xs">
-                        <p className="font-semibold text-[var(--text-primary)]">
-                          Starts {sub.startDate} · {sub.deliverySlot}
-                        </p>
-                        <p className="mt-0.5 text-[var(--text-secondary)]">
-                          {sub.deliveryAddress.label} —{" "}
-                          {formatAddressOneLine(sub.deliveryAddress)}
-                        </p>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--bg-elevated)]/65 p-3.5 text-xs">
+                        <div>
+                          <p className="font-semibold text-[var(--text-primary)]">
+                            Starts {sub.startDate} · {sub.deliverySlot}
+                          </p>
+                          <p className="mt-0.5 text-[var(--text-secondary)]">
+                            {sub.deliveryAddress.label} —{" "}
+                            {formatAddressOneLine(sub.deliveryAddress)}
+                          </p>
+                        </div>
+
+                        {canPauseResume && (
+                          <button
+                            type="button"
+                            disabled={isToggling}
+                            onClick={() => void handleTogglePauseResume(sub)}
+                            className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-extrabold transition-all disabled:opacity-50 ${
+                              sub.status === "active"
+                                ? "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                                : "lime-glow border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                            }`}
+                          >
+                            {sub.status === "active" ? (
+                              <>
+                                <PauseCircle
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {isToggling ? "Pausing..." : "Pause Plan"}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <PlayCircle
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {isToggling ? "Resuming..." : "Resume Plan"}
+                                </span>
+                              </>
+                            )}
+                          </button>
+                        )}
                       </div>
 
                       {sub.customerNote && (
@@ -1233,6 +1314,31 @@ export default function SubscriptionsPage() {
           </section>
         </Container>
       </main>
+
+      {/* Sticky mobile quick-summary pill */}
+      {summary.selectedPacks.length > 0 && (
+        <div className="fixed inset-x-3 bottom-[78px] z-30 md:hidden">
+          <a
+            href="#main-content"
+            onClick={(e) => {
+              e.preventDefault();
+              document
+                .getElementById(`${idPrefix}-start-date`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+            className="lime-glow flex w-full items-center justify-between gap-3 rounded-2xl bg-[var(--accent-primary)] px-4 py-3 text-[var(--accent-ink)]"
+          >
+            <span className="text-xs font-extrabold">
+              {summary.totalSetsPerDay}{" "}
+              {summary.totalSetsPerDay === 1 ? "set" : "sets"}/day ·{" "}
+              {summary.totalBowlsCount} bowls
+            </span>
+            <span className="text-sm font-extrabold">
+              {formatPrice(summary.totalCents)} →
+            </span>
+          </a>
+        </div>
+      )}
 
       <MobileTabBar />
     </div>
