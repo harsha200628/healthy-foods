@@ -235,20 +235,20 @@ export function StorefrontClient() {
                 Pick one pack, or stack multiple sets daily.
               </h2>
               <p className="mt-2 text-sm opacity-85 sm:text-base">
-                Mix Oats, Sprouts &amp; Fruit (from ₹469), Veg Bowl (from ₹999),
-                and Non-Veg Bowl (from ₹1,099). Flexible pause &amp; resume, zero
-                delivery charges, delivered within 30 min of your Morning 7–11
-                AM or Evening 5–11 PM slot.
+                Mix Oats, Sprouts &amp; Fruit (from ₹469), Veg &amp; Egg Bowl
+                (from ₹999), and Paneer &amp; Chicken Bowl (from ₹1,099).
+                Flexible pause &amp; resume, zero delivery charges, delivered
+                within 30 min of your Morning 7–11 AM or Evening 5–11 PM slot.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
                 <span className="rounded-full bg-black/15 px-3 py-1">
                   Oats, Sprouts &amp; Fruit · ~₹74/bowl
                 </span>
                 <span className="rounded-full bg-black/15 px-3 py-1">
-                  Veg Bowl · ~₹159/bowl
+                  Veg &amp; Egg Bowl · ~₹159/bowl
                 </span>
                 <span className="rounded-full bg-black/15 px-3 py-1">
-                  Non-Veg Bowl · ~₹174/bowl
+                  Paneer &amp; Chicken Bowl · ~₹174/bowl
                 </span>
               </div>
             </div>

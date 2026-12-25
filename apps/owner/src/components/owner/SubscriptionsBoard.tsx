@@ -157,8 +157,8 @@ export function SubscriptionsBoard() {
   const dailyPrepTotals = useMemo(() => {
     const totals: Record<string, number> = {
       "Oats, Sprouts & Fruit": 0,
-      "Veg Bowl": 0,
-      "Non-Veg Bowl": 0,
+      "Veg & Egg Bowl": 0,
+      "Paneer & Chicken Bowl": 0,
     };
     for (const sub of subscriptions) {
       if (sub.status !== "active") continue;
