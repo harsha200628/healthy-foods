@@ -60,7 +60,12 @@ import { useCustomerAuth } from "@/components/providers/AuthProvider";
 import { AddressFormFields } from "@/components/addresses/AddressFormFields";
 import { MobileTabBar } from "@/components/storefront/MobileTabBar";
 import { Navbar } from "@/components/storefront/Navbar";
-import { FloatingSocialDock } from "@/components/storefront/SocialLinks";
+import {
+  FloatingSocialDock,
+  WHATSAPP_CUSTOMISE_URL,
+  WHATSAPP_NUMBER,
+  WhatsAppIcon,
+} from "@/components/storefront/SocialLinks";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -930,6 +935,36 @@ export default function SubscriptionsPage() {
                   );
                 })}
               </div>
+            </section>
+
+            {/* Customise Your Subscription WhatsApp Banner */}
+            <section
+              aria-label="Customise your subscription on WhatsApp"
+              className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#25D366]/45 bg-[#25D366]/10 p-5 sm:flex-row sm:items-center sm:p-6"
+            >
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#25D366] text-[#05180c]">
+                  <WhatsAppIcon className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold text-[var(--text-primary)]">
+                    Want to customise your subscription?
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)] sm:text-sm">
+                    Need custom bowl combos, alternate days, gym macros, or group
+                    plans? Chat directly with us on WhatsApp ({WHATSAPP_NUMBER}).
+                  </p>
+                </div>
+              </div>
+              <a
+                href={WHATSAPP_CUSTOMISE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-extrabold text-[#05180c] shadow-[0_8px_22px_rgba(37,211,102,0.35)] transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98] sm:text-sm"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Click Here · Contact on WhatsApp</span>
+              </a>
             </section>
 
             {/* Subscription Benefits Strip (Matching Image) */}

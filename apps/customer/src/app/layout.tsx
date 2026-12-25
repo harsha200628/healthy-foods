@@ -47,6 +47,7 @@ export const metadata: Metadata = {
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('hob_theme_v1');if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})();`;
+const PWA_CAPTURE_SCRIPT = `(function(){try{window.__hobInstallPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__hobInstallPrompt=e;window.dispatchEvent(new Event('hob:installready'));});if('serviceWorker' in navigator){navigator.serviceWorker.register('${BASE_PATH}/sw.js').catch(function(){});}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -57,6 +58,7 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PWA_CAPTURE_SCRIPT }} />
       </head>
       <body className="min-h-screen antialiased selection:bg-[var(--accent-primary)] selection:text-[var(--accent-ink)]">
         <ThemeProvider>

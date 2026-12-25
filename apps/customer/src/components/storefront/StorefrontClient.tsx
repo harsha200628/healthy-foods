@@ -28,6 +28,7 @@ import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
   InstagramIcon,
+  WHATSAPP_CUSTOMISE_URL,
   WHATSAPP_NUMBER,
   WHATSAPP_URL,
   WhatsAppIcon,
@@ -252,13 +253,24 @@ export function StorefrontClient() {
               </div>
             </div>
 
-            <Link
-              href="/subscriptions"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-black/85 px-6 text-sm font-bold text-[#f4faf2] transition-transform duration-150 hover:bg-black active:scale-[0.98]"
-            >
-              <span>Choose Your Plan</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:flex-col xl:flex-row">
+              <Link
+                href="/subscriptions"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-black/85 px-6 text-sm font-bold text-[#f4faf2] transition-transform duration-150 hover:bg-black active:scale-[0.98]"
+              >
+                <span>Choose Your Plan</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <a
+                href={WHATSAPP_CUSTOMISE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-black/25 bg-white/25 px-5 text-sm font-bold text-[#07140c] transition-colors hover:bg-white/40 active:scale-[0.98]"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Customise on WhatsApp</span>
+              </a>
+            </div>
           </Container>
         </section>
 

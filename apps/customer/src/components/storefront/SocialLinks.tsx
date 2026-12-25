@@ -7,6 +7,9 @@ export const WHATSAPP_NUMBER = "8296196499";
 export const WHATSAPP_URL = `https://wa.me/91${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Hi House Of Bowls! I would like to order or ask about your bowls and meal plans.",
 )}`;
+export const WHATSAPP_CUSTOMISE_URL = `https://wa.me/91${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  "Hi House Of Bowls! I would like to customise my meal subscription plan.",
+)}`;
 export const INSTAGRAM_HANDLE = "houseofbowls_hob";
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
 

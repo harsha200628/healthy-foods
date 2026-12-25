@@ -5,16 +5,22 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { CheckCircle2, PlusSquare, Share, Smartphone, X } from "lucide-react";
-import { resolveAssetUrl } from "@/lib/format";
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
+declare global {
+  interface Window {
+    __hobInstallPrompt?: BeforeInstallPromptEvent | null;
+  }
 }
 
 interface PwaInstallContextValue {
@@ -46,9 +52,15 @@ function detectIos(): boolean {
 export function PwaProvider({ children }: { children: ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
+  const promptRef = useRef<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [isIos, setIsIos] = useState(false);
+
+  const syncPrompt = useCallback((evt: BeforeInstallPromptEvent | null) => {
+    promptRef.current = evt;
+    setDeferredPrompt(evt);
+  }, []);
 
   useEffect(() => {
     setIsIos(detectIos());
@@ -59,30 +71,52 @@ export function PwaProvider({ children }: { children: ReactNode }) {
         true;
     setIsInstalled(standalone);
 
-    if ("serviceWorker" in navigator) {
-      const swUrl = resolveAssetUrl("/sw.js");
-      navigator.serviceWorker.register(swUrl).catch(() => {
-        // Ignore SW registration errors on unsupported contexts
-      });
+    // Grab any event captured by the inline <head> script before hydration
+    if (window.__hobInstallPrompt) {
+      syncPrompt(window.__hobInstallPrompt);
     }
+
+    const handleReady = () => {
+      if (window.__hobInstallPrompt) {
+        syncPrompt(window.__hobInstallPrompt);
+      }
+    };
 
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const bipe = e as BeforeInstallPromptEvent;
+      window.__hobInstallPrompt = bipe;
+      syncPrompt(bipe);
     };
 
     const handleInstalled = () => {
       setIsInstalled(true);
-      setDeferredPrompt(null);
+      window.__hobInstallPrompt = null;
+      syncPrompt(null);
       setShowGuideModal(false);
     };
 
+    window.addEventListener("hob:installready", handleReady);
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
     window.addEventListener("appinstalled", handleInstalled);
     return () => {
+      window.removeEventListener("hob:installready", handleReady);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       window.removeEventListener("appinstalled", handleInstalled);
     };
+  }, [syncPrompt]);
+
+  const waitForPrompt = useCallback(async (timeoutMs: number) => {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const ready = promptRef.current ?? window.__hobInstallPrompt ?? null;
+      if (ready) {
+        promptRef.current = ready;
+        return ready;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return promptRef.current ?? window.__hobInstallPrompt ?? null;
   }, []);
 
   const triggerInstall = useCallback(async () => {
@@ -90,21 +124,32 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       setShowGuideModal(true);
       return;
     }
-    if (deferredPrompt) {
+
+    // Use native Install / Cancel dialog immediately on 1st click (waiting briefly
+    // only on non-iOS browsers in case the SW is still finishing activation).
+    let activePrompt = promptRef.current ?? window.__hobInstallPrompt ?? null;
+    if (!activePrompt && !detectIos()) {
+      activePrompt = await waitForPrompt(1200);
+    }
+
+    if (activePrompt) {
       try {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
+        await activePrompt.prompt();
+        const choice = await activePrompt.userChoice;
         if (choice.outcome === "accepted") {
           setIsInstalled(true);
         }
-        setDeferredPrompt(null);
+        window.__hobInstallPrompt = null;
+        syncPrompt(null);
       } catch {
         setShowGuideModal(true);
       }
       return;
     }
+
+    // Apple iOS Safari & browsers without native prompt support
     setShowGuideModal(true);
-  }, [deferredPrompt, isInstalled]);
+  }, [isInstalled, syncPrompt, waitForPrompt]);
 
   return (
     <PwaInstallContext.Provider
@@ -125,7 +170,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
           onClick={() => setShowGuideModal(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-elevated)]"
+            className="w-full max-w-sm rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-elevated)] sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -139,103 +184,89 @@ export function PwaProvider({ children }: { children: ReactNode }) {
                     className="font-display text-lg font-extrabold text-[var(--text-primary)]"
                   >
                     {isInstalled
-                      ? "House Of Bowls Installed"
-                      : "Save App to Home Screen"}
+                      ? "App Already Installed"
+                      : "Install House Of Bowls?"}
                   </h2>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Quick 1-tap access like a native app
+                    {isInstalled
+                      ? "Saved on your home screen"
+                      : "Save the HOB app icon to your home screen"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                aria-label="Close install instructions"
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                aria-label="Close"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {isInstalled ? (
-              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-4 text-sm font-semibold text-[var(--text-primary)]">
+              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] p-3.5 text-xs font-semibold text-[var(--text-primary)]">
                 <CheckCircle2
                   className="h-5 w-5 shrink-0 text-[var(--accent-primary)]"
                   aria-hidden="true"
                 />
-                <span>
-                  House Of Bowls is already saved on your home screen!
-                </span>
+                <span>House Of Bowls is already saved on your home screen.</span>
               </div>
             ) : isIos ? (
-              <ol className="mt-4 space-y-2.5 text-xs text-[var(--text-secondary)] sm:text-sm">
-                <li className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-extrabold text-[var(--accent-ink)]">
-                    1
-                  </span>
-                  <span className="inline-flex flex-wrap items-center gap-1">
-                    Tap the <strong className="text-[var(--text-primary)]">Share</strong> icon
-                    <Share className="inline h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                    at the bottom of Safari.
-                  </span>
-                </li>
-                <li className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-extrabold text-[var(--accent-ink)]">
-                    2
-                  </span>
-                  <span className="inline-flex flex-wrap items-center gap-1">
-                    Scroll down and tap{" "}
+              <div className="mt-4 space-y-2 text-xs text-[var(--text-secondary)]">
+                <p className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3">
+                  <Share
+                    className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    iPhone/iPad Safari requires 1 extra tap: press{" "}
+                    <strong className="text-[var(--text-primary)]">Share</strong>{" "}
+                    below, then{" "}
                     <strong className="text-[var(--text-primary)]">
                       Add to Home Screen
-                    </strong>
-                    <PlusSquare className="inline h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />.
+                    </strong>{" "}
+                    <PlusSquare
+                      className="inline h-3.5 w-3.5 text-[var(--accent-primary)]"
+                      aria-hidden="true"
+                    />
+                    .
                   </span>
-                </li>
-                <li className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-extrabold text-[var(--accent-ink)]">
-                    3
-                  </span>
-                  <span>
-                    Tap <strong className="text-[var(--text-primary)]">Add</strong> — the{" "}
-                    <strong className="text-[var(--accent-primary)]">HOB</strong> app icon will
-                    appear on your home screen!
-                  </span>
-                </li>
-              </ol>
+                </p>
+              </div>
             ) : (
-              <ol className="mt-4 space-y-2.5 text-xs text-[var(--text-secondary)] sm:text-sm">
-                <li className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-extrabold text-[var(--accent-ink)]">
-                    1
-                  </span>
-                  <span>
-                    Open your browser menu{" "}
-                    <strong className="text-[var(--text-primary)]">(⋮)</strong> or
-                    click the install icon in the address bar.
-                  </span>
-                </li>
-                <li className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-xs font-extrabold text-[var(--accent-ink)]">
-                    2
-                  </span>
-                  <span className="inline-flex flex-wrap items-center gap-1">
-                    Choose{" "}
-                    <strong className="text-[var(--text-primary)]">
-                      Install app / Add to Home screen
-                    </strong>
-                    <Smartphone className="inline h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />.
-                  </span>
-                </li>
-              </ol>
+              <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-3 text-xs text-[var(--text-secondary)]">
+                <Smartphone
+                  className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Open browser menu{" "}
+                  <strong className="text-[var(--text-primary)]">(⋮)</strong> →{" "}
+                  <strong className="text-[var(--text-primary)]">
+                    Install app / Add to Home screen
+                  </strong>
+                  .
+                </span>
+              </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => setShowGuideModal(false)}
-              className="lime-glow mt-5 min-h-11 w-full cursor-pointer rounded-full bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)]"
-            >
-              Got it
-            </button>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(false)}
+                className="min-h-11 cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(false)}
+                className="lime-glow min-h-11 cursor-pointer rounded-full bg-[var(--accent-primary)] px-4 text-sm font-bold text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)]"
+              >
+                {isInstalled ? "OK" : "Got it"}
+              </button>
+            </div>
           </div>
         </div>
       )}
