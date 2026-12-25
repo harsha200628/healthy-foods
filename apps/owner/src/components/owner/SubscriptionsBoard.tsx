@@ -22,6 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { firestoreDb, formatPrice } from "@/lib/firebase";
+import { SubscriptionPricingEditor } from "@/components/owner/SubscriptionPricingEditor";
 import type {
   SubscriptionPackId,
   SubscriptionPackSelection,
@@ -201,10 +202,14 @@ export function SubscriptionsBoard() {
           Meal Pack Subscriptions
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Review 6-Day Weekly and 24-Day Monthly pack subscriptions, track daily
-          morning prep counts per variety, and approve, pause, or complete plans.
+          Edit live subscription pack prices, review 6-Day Weekly and 24-Day
+          Monthly subscriptions, track daily morning prep counts, and approve,
+          pause, or complete plans.
         </p>
       </div>
+
+      {/* Live Subscription Pricing Editor */}
+      <SubscriptionPricingEditor />
 
       {/* Active subscribers daily prep count summary */}
       {counts.active > 0 && (

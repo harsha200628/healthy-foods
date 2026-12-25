@@ -31,15 +31,25 @@ rules_version = '2';
 //     - updatedAt: timestamp (required)
 //
 // Collection: storeSettings/{docId}
-//   Publicly readable storefront metadata; writable only by verified Owner.
-//   Fields:
-//     - brandName: string (required, 1..100)
-//     - pickupLocation: string (required, 1..200)
-//     - serviceHours: string (required, 1..160)
-//     - contactEmail: string (required, 0..120)
-//     - contactHandle: string (required, 0..80)
-//     - isKitchenOpen: bool (required)
-//     - updatedAt: timestamp (required)
+//   Publicly readable storefront metadata and pricing; writable only by verified Owner.
+//   Document ID: 'public'
+//     Fields:
+//       - brandName: string (required, 1..100)
+//       - pickupLocation: string (required, 1..200)
+//       - serviceHours: string (required, 1..160)
+//       - contactEmail: string (required, 0..120)
+//       - contactHandle: string (required, 0..80)
+//       - isKitchenOpen: bool (required)
+//       - updatedAt: timestamp (required)
+//   Document ID: 'subscriptionPricing'
+//     Fields:
+//       - oatsWeeklyCents: int (required, 100..5000000)
+//       - oatsMonthlyCents: int (required, 100..5000000)
+//       - vegEggWeeklyCents: int (required, 100..5000000)
+//       - vegEggMonthlyCents: int (required, 100..5000000)
+//       - paneerChickenWeeklyCents: int (required, 100..5000000)
+//       - paneerChickenMonthlyCents: int (required, 100..5000000)
+//       - updatedAt: timestamp (required)
 //
 // Collection: users/{uid}
 //   Private customer profile (PII: name, phoneNumber). Readable by self or Owner.
@@ -214,6 +224,26 @@ service cloud.firestore {
         && isOptionalString(data.contactEmail, 120)
         && isOptionalString(data.contactHandle, 80)
         && data.isKitchenOpen is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionPricing(data) {
+      let requiredFields = [
+        'oatsWeeklyCents',
+        'oatsMonthlyCents',
+        'vegEggWeeklyCents',
+        'vegEggMonthlyCents',
+        'paneerChickenWeeklyCents',
+        'paneerChickenMonthlyCents',
+        'updatedAt'
+      ];
+      return hasExactFields(data, requiredFields)
+        && data.oatsWeeklyCents is int && data.oatsWeeklyCents >= 100 && data.oatsWeeklyCents <= 5000000
+        && data.oatsMonthlyCents is int && data.oatsMonthlyCents >= 100 && data.oatsMonthlyCents <= 5000000
+        && data.vegEggWeeklyCents is int && data.vegEggWeeklyCents >= 100 && data.vegEggWeeklyCents <= 5000000
+        && data.vegEggMonthlyCents is int && data.vegEggMonthlyCents >= 100 && data.vegEggMonthlyCents <= 5000000
+        && data.paneerChickenWeeklyCents is int && data.paneerChickenWeeklyCents >= 100 && data.paneerChickenWeeklyCents <= 5000000
+        && data.paneerChickenMonthlyCents is int && data.paneerChickenMonthlyCents >= 100 && data.paneerChickenMonthlyCents <= 5000000
         && data.updatedAt is timestamp;
     }
 
@@ -411,8 +441,9 @@ service cloud.firestore {
 
     match /storeSettings/{docId} {
       allow read: if true;
-      allow create: if isOwner() && isValidStoreSettings(request.resource.data);
-      allow update: if isOwner() && isValidStoreSettings(request.resource.data);
+      allow create, update: if isOwner()
+        && ((docId == 'public' && isValidStoreSettings(request.resource.data))
+          || (docId == 'subscriptionPricing' && isValidSubscriptionPricing(request.resource.data)));
       allow delete: if isOwner();
     }
 

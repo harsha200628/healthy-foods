@@ -39,6 +39,7 @@ import {
   generateSubscriptionCode,
   resolveAssetUrl,
 } from "@/lib/format";
+import { useSubscriptionPacks } from "@/lib/useSubscriptionPacks";
 import {
   AddressInputSchema,
   DELIVERY_WINDOW_LABELS,
@@ -46,7 +47,6 @@ import {
   SUBSCRIPTION_BENEFITS,
   SUBSCRIPTION_DURATIONS,
   SUBSCRIPTION_MAX_SETS_PER_PACK,
-  SUBSCRIPTION_PACKS,
   type AddressInput,
   type DeliveryWindow,
   type SubscriptionPackDefinition,
@@ -185,6 +185,7 @@ function getPackAccentStyles(
 export default function SubscriptionsPage() {
   const idPrefix = useId();
   const { user, profile, addresses, loading } = useCustomerAuth();
+  const subscriptionPacks = useSubscriptionPacks();
 
   const [planType, setPlanType] = useState<SubscriptionPlanType>("monthly");
   const [setsByPack, setSetsByPack] = useState<
@@ -216,8 +217,9 @@ export default function SubscriptionsPage() {
   const maxStartDate = useMemo(() => toDateInputValue(30), []);
 
   const summary = useMemo(
-    () => computeSubscriptionPacksSummary(planType, setsByPack),
-    [planType, setsByPack],
+    () =>
+      computeSubscriptionPacksSummary(planType, setsByPack, subscriptionPacks),
+    [planType, setsByPack, subscriptionPacks],
   );
 
   useEffect(() => {
@@ -671,7 +673,7 @@ export default function SubscriptionsPage() {
               </div>
 
               <div className="grid gap-5 md:grid-cols-3">
-                {SUBSCRIPTION_PACKS.map((pack) => {
+                {subscriptionPacks.map((pack) => {
                   const sets = setsByPack[pack.id] ?? 0;
                   const isSelected = sets > 0;
                   const styles = getPackAccentStyles(pack.accent, isSelected);

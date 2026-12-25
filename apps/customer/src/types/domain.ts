@@ -83,9 +83,9 @@ export const SUBSCRIPTION_PACKS: readonly SubscriptionPackDefinition[] = [
     title: "Veg Salad Bowl · Egg Salad Bowl",
     description: "Nutritious, high-protein veg & egg bowls",
     varieties: ["Veg Salad Bowl", "Egg Salad Bowl"],
-    weeklyPriceCents: 99900,
-    monthlyPriceCents: 381600,
-    approxPerBowlInr: 159,
+    weeklyPriceCents: 71900,
+    monthlyPriceCents: 261900,
+    approxPerBowlInr: 109,
     accent: "emerald",
     images: ["/images/bowl-egg.jpg", "/images/bowl-veggies.jpg"],
   },
@@ -102,6 +102,81 @@ export const SUBSCRIPTION_PACKS: readonly SubscriptionPackDefinition[] = [
     images: ["/images/bowl-chicken.jpg", "/images/bowl-paneer.jpg"],
   },
 ] as const;
+
+export interface SubscriptionPricingDoc {
+  readonly oatsWeeklyCents: number;
+  readonly oatsMonthlyCents: number;
+  readonly vegEggWeeklyCents: number;
+  readonly vegEggMonthlyCents: number;
+  readonly paneerChickenWeeklyCents: number;
+  readonly paneerChickenMonthlyCents: number;
+}
+
+export const DEFAULT_SUBSCRIPTION_PRICING: SubscriptionPricingDoc = {
+  oatsWeeklyCents: 46900,
+  oatsMonthlyCents: 177600,
+  vegEggWeeklyCents: 71900,
+  vegEggMonthlyCents: 261900,
+  paneerChickenWeeklyCents: 109900,
+  paneerChickenMonthlyCents: 417600,
+};
+
+export function applySubscriptionPricing(
+  pricing?: Partial<SubscriptionPricingDoc> | null,
+): readonly SubscriptionPackDefinition[] {
+  const safe = (val: unknown, fallback: number) =>
+    typeof val === "number" && Number.isFinite(val) && val >= 100 && val <= 5000000
+      ? Math.round(val)
+      : fallback;
+
+  const p: SubscriptionPricingDoc = {
+    oatsWeeklyCents: safe(
+      pricing?.oatsWeeklyCents,
+      DEFAULT_SUBSCRIPTION_PRICING.oatsWeeklyCents,
+    ),
+    oatsMonthlyCents: safe(
+      pricing?.oatsMonthlyCents,
+      DEFAULT_SUBSCRIPTION_PRICING.oatsMonthlyCents,
+    ),
+    vegEggWeeklyCents: safe(
+      pricing?.vegEggWeeklyCents,
+      DEFAULT_SUBSCRIPTION_PRICING.vegEggWeeklyCents,
+    ),
+    vegEggMonthlyCents: safe(
+      pricing?.vegEggMonthlyCents,
+      DEFAULT_SUBSCRIPTION_PRICING.vegEggMonthlyCents,
+    ),
+    paneerChickenWeeklyCents: safe(
+      pricing?.paneerChickenWeeklyCents,
+      DEFAULT_SUBSCRIPTION_PRICING.paneerChickenWeeklyCents,
+    ),
+    paneerChickenMonthlyCents: safe(
+      pricing?.paneerChickenMonthlyCents,
+      DEFAULT_SUBSCRIPTION_PRICING.paneerChickenMonthlyCents,
+    ),
+  };
+
+  return SUBSCRIPTION_PACKS.map((pack) => {
+    const weeklyPriceCents =
+      pack.id === "oats-sprouts-fruit"
+        ? p.oatsWeeklyCents
+        : pack.id === "veg-bowl"
+          ? p.vegEggWeeklyCents
+          : p.paneerChickenWeeklyCents;
+    const monthlyPriceCents =
+      pack.id === "oats-sprouts-fruit"
+        ? p.oatsMonthlyCents
+        : pack.id === "veg-bowl"
+          ? p.vegEggMonthlyCents
+          : p.paneerChickenMonthlyCents;
+    return {
+      ...pack,
+      weeklyPriceCents,
+      monthlyPriceCents,
+      approxPerBowlInr: Math.round(monthlyPriceCents / 100 / 24),
+    };
+  });
+}
 
 export const SUBSCRIPTION_BENEFITS = [
   "Delivered Fresh Daily",

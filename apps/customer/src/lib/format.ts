@@ -2,6 +2,7 @@ import {
   SUBSCRIPTION_DURATIONS,
   SUBSCRIPTION_PACKS,
   type MenuItem,
+  type SubscriptionPackDefinition,
   type SubscriptionPackId,
   type SubscriptionPackSelection,
   type SubscriptionPlanType,
@@ -72,6 +73,7 @@ export function generateSubscriptionCode(): string {
 export function computeSubscriptionPacksSummary(
   planType: SubscriptionPlanType,
   setsByPack: Record<SubscriptionPackId, number>,
+  packs: readonly SubscriptionPackDefinition[] = SUBSCRIPTION_PACKS,
 ): {
   selectedPacks: SubscriptionPackSelection[];
   durationDays: 6 | 24;
@@ -86,7 +88,7 @@ export function computeSubscriptionPacksSummary(
   let totalCents = 0;
   let monthlySavingsCents = 0;
 
-  for (const pack of SUBSCRIPTION_PACKS) {
+  for (const pack of packs) {
     const sets = Math.max(0, Math.floor(setsByPack[pack.id] ?? 0));
     if (sets <= 0) continue;
     const unitPriceCents =

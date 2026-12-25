@@ -14,6 +14,7 @@ import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore"
 import { DEFAULT_STORE_SETTINGS } from "@/data/starter-menu";
 import { firestoreDb } from "@/lib/firebase";
 import { computeCartSummary, formatPrice } from "@/lib/format";
+import { useSubscriptionPacks } from "@/lib/useSubscriptionPacks";
 import type { MenuItem, StoreSettings } from "@/types/domain";
 import { Container } from "@/components/ui/Container";
 import { HeroSection } from "@/components/storefront/HeroSection";
@@ -38,6 +39,7 @@ const BAG_STORAGE_KEY = "hf_customer_bag_v1";
 
 export function StorefrontClient() {
   const { triggerInstall, isInstalled } = usePwaInstall();
+  const subscriptionPacks = useSubscriptionPacks();
   const [menu, setMenu] = useState<readonly MenuItem[]>([]);
   const [menuLoading, setMenuLoading] = useState(true);
   const [menuError, setMenuError] = useState<string | null>(null);
@@ -235,21 +237,24 @@ export function StorefrontClient() {
                 Pick one pack, or stack multiple sets daily.
               </h2>
               <p className="mt-2 text-sm opacity-85 sm:text-base">
-                Mix Oats, Sprouts &amp; Fruit (from ₹469), Veg &amp; Egg Bowl
-                (from ₹999), and Paneer &amp; Chicken Bowl (from ₹1,099).
-                Flexible pause &amp; resume, zero delivery charges, delivered
+                Mix Oats, Sprouts &amp; Fruit (from{" "}
+                {formatPrice(subscriptionPacks[0]?.weeklyPriceCents ?? 46900)}),
+                Veg &amp; Egg Bowl (from{" "}
+                {formatPrice(subscriptionPacks[1]?.weeklyPriceCents ?? 71900)}),
+                and Paneer &amp; Chicken Bowl (from{" "}
+                {formatPrice(subscriptionPacks[2]?.weeklyPriceCents ?? 109900)}
+                ). Flexible pause &amp; resume, zero delivery charges, delivered
                 within 30 min of your Morning 7–11 AM or Evening 5–11 PM slot.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-                <span className="rounded-full bg-black/15 px-3 py-1">
-                  Oats, Sprouts &amp; Fruit · ~₹74/bowl
-                </span>
-                <span className="rounded-full bg-black/15 px-3 py-1">
-                  Veg &amp; Egg Bowl · ~₹159/bowl
-                </span>
-                <span className="rounded-full bg-black/15 px-3 py-1">
-                  Paneer &amp; Chicken Bowl · ~₹174/bowl
-                </span>
+                {subscriptionPacks.map((pack) => (
+                  <span
+                    key={pack.id}
+                    className="rounded-full bg-black/15 px-3 py-1"
+                  >
+                    {pack.shortLabel} · ~₹{pack.approxPerBowlInr}/bowl
+                  </span>
+                ))}
               </div>
             </div>
 
