@@ -39,6 +39,7 @@ import {
   generateSubscriptionCode,
   resolveAssetUrl,
 } from "@/lib/format";
+import { notifyOwnerNewSubscription } from "@/lib/notify-owner";
 import { useSubscriptionPacks } from "@/lib/useSubscriptionPacks";
 import {
   AddressInputSchema,
@@ -438,6 +439,34 @@ export default function SubscriptionsPage() {
       const customerPhone =
         profile?.phoneNumber?.trim() || chosenAddress.phone || "Mobile User";
 
+      const resolvedStartDate = startDate || minStartDate;
+      const deliverySlotLabel = DELIVERY_WINDOW_LABELS[deliveryWindow];
+      const packsPayload = summary.selectedPacks.map((p) => ({
+        packId: p.packId,
+        packTitle: p.packTitle,
+        shortLabel: p.shortLabel,
+        setsPerDay: p.setsPerDay,
+        selectedBowls: (selectedBowlsByPack[p.packId] ?? []).slice(
+          0,
+          p.setsPerDay,
+        ),
+        unitPriceCents: p.unitPriceCents,
+        lineTotalCents: p.lineTotalCents,
+      }));
+      const deliveryAddressPayload = {
+        label: chosenAddress.label,
+        recipientName: chosenAddress.recipientName,
+        phone: chosenAddress.phone,
+        addressLine1: chosenAddress.addressLine1,
+        addressLine2: chosenAddress.addressLine2 ?? "",
+        landmark: chosenAddress.landmark ?? "",
+        city: chosenAddress.city,
+        postalCode: chosenAddress.postalCode,
+        deliveryNotes: chosenAddress.deliveryNotes ?? "",
+        mapsUrl: chosenAddress.mapsUrl ?? "",
+      };
+      const cleanCustomerNote = customerNote.trim().slice(0, 300);
+
       await addDoc(collection(firestoreDb, "subscriptions"), {
         subscriptionCode,
         customerUid: currentUser.uid,
@@ -446,40 +475,34 @@ export default function SubscriptionsPage() {
         planType,
         planLabel: durationMeta.label,
         durationDays: durationMeta.durationDays,
-        packs: summary.selectedPacks.map((p) => ({
-          packId: p.packId,
-          packTitle: p.packTitle,
-          shortLabel: p.shortLabel,
-          setsPerDay: p.setsPerDay,
-          selectedBowls: (selectedBowlsByPack[p.packId] ?? []).slice(
-            0,
-            p.setsPerDay,
-          ),
-          unitPriceCents: p.unitPriceCents,
-          lineTotalCents: p.lineTotalCents,
-        })),
+        packs: packsPayload,
         totalSetsPerDay: summary.totalSetsPerDay,
         totalBowlsCount: summary.totalBowlsCount,
         totalCents: summary.totalCents,
-        startDate: startDate || minStartDate,
-        deliverySlot: DELIVERY_WINDOW_LABELS[deliveryWindow],
-        deliveryAddress: {
-          label: chosenAddress.label,
-          recipientName: chosenAddress.recipientName,
-          phone: chosenAddress.phone,
-          addressLine1: chosenAddress.addressLine1,
-          addressLine2: chosenAddress.addressLine2 ?? "",
-          landmark: chosenAddress.landmark ?? "",
-          city: chosenAddress.city,
-          postalCode: chosenAddress.postalCode,
-          deliveryNotes: chosenAddress.deliveryNotes ?? "",
-          mapsUrl: chosenAddress.mapsUrl ?? "",
-        },
-        customerNote: customerNote.trim().slice(0, 300),
+        startDate: resolvedStartDate,
+        deliverySlot: deliverySlotLabel,
+        deliveryAddress: deliveryAddressPayload,
+        customerNote: cleanCustomerNote,
         status: "pending",
         ownerNote: "",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
+      });
+
+      notifyOwnerNewSubscription({
+        subscriptionCode,
+        customerName: customerName.slice(0, 80),
+        customerPhone: customerPhone.slice(0, 25),
+        planLabel: durationMeta.label,
+        durationDays: durationMeta.durationDays,
+        startDate: resolvedStartDate,
+        deliverySlot: deliverySlotLabel,
+        packs: packsPayload,
+        totalSetsPerDay: summary.totalSetsPerDay,
+        totalBowlsCount: summary.totalBowlsCount,
+        totalCents: summary.totalCents,
+        customerNote: cleanCustomerNote,
+        deliveryAddress: deliveryAddressPayload,
       });
 
       setCustomerNote("");

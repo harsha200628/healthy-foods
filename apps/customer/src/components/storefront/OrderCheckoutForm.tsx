@@ -20,6 +20,7 @@ import {
 import { firestoreDb } from "@/lib/firebase";
 import { saveCustomerAddress, formatAddressOneLine } from "@/lib/addresses";
 import { computeCartSummary, formatPrice, generateOrderCode } from "@/lib/format";
+import { notifyOwnerNewOrder } from "@/lib/notify-owner";
 import {
   AddressInputSchema,
   DELIVERY_WINDOW_LABELS,
@@ -156,37 +157,53 @@ export function OrderCheckoutForm({
     setSubmitting(true);
     try {
       const orderCode = generateOrderCode();
+      const customerName = profile?.name ?? chosenAddress.recipientName;
+      const customerPhone = profile?.phoneNumber || chosenAddress.phone;
+      const deliveryAddress = {
+        label: chosenAddress.label,
+        recipientName: chosenAddress.recipientName,
+        phone: chosenAddress.phone,
+        addressLine1: chosenAddress.addressLine1,
+        addressLine2: chosenAddress.addressLine2,
+        landmark: chosenAddress.landmark,
+        city: chosenAddress.city,
+        postalCode: chosenAddress.postalCode,
+        deliveryNotes: chosenAddress.deliveryNotes,
+        mapsUrl: chosenAddress.mapsUrl,
+      };
+      const pickupWindowLabel = DELIVERY_WINDOW_LABELS[pickupWindow];
+      const orderItems = lines.map((line) => ({
+        itemId: line.item.id,
+        itemNumber: line.item.itemNumber,
+        title: line.item.title,
+        quantity: line.quantity,
+        unitPriceCents: line.item.priceCents,
+        lineTotalCents: line.lineTotalCents,
+      }));
+
       await addDoc(collection(firestoreDb, "orders"), {
         orderCode,
         customerUid: user.uid,
-        customerName: profile?.name ?? chosenAddress.recipientName,
-        customerPhone: profile?.phoneNumber || chosenAddress.phone,
-        deliveryAddress: {
-          label: chosenAddress.label,
-          recipientName: chosenAddress.recipientName,
-          phone: chosenAddress.phone,
-          addressLine1: chosenAddress.addressLine1,
-          addressLine2: chosenAddress.addressLine2,
-          landmark: chosenAddress.landmark,
-          city: chosenAddress.city,
-          postalCode: chosenAddress.postalCode,
-          deliveryNotes: chosenAddress.deliveryNotes,
-          mapsUrl: chosenAddress.mapsUrl,
-        },
-        pickupWindow: DELIVERY_WINDOW_LABELS[pickupWindow],
-        items: lines.map((line) => ({
-          itemId: line.item.id,
-          itemNumber: line.item.itemNumber,
-          title: line.item.title,
-          quantity: line.quantity,
-          unitPriceCents: line.item.priceCents,
-          lineTotalCents: line.lineTotalCents,
-        })),
+        customerName,
+        customerPhone,
+        deliveryAddress,
+        pickupWindow: pickupWindowLabel,
+        items: orderItems,
         totalCents,
         status: "pending",
         ownerNote: "",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
+      });
+
+      notifyOwnerNewOrder({
+        orderCode,
+        customerName,
+        customerPhone,
+        pickupWindow: pickupWindowLabel,
+        items: orderItems,
+        totalCents,
+        deliveryAddress,
       });
 
       onClearCart();
