@@ -86,7 +86,6 @@ export const SUBSCRIPTION_PACKS: readonly SubscriptionPackDefinition[] = [
     weeklyPriceCents: 99900,
     monthlyPriceCents: 381600,
     approxPerBowlInr: 159,
-    featured: true,
     accent: "emerald",
     images: ["/images/bowl-egg.jpg", "/images/bowl-veggies.jpg"],
   },
