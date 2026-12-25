@@ -9,6 +9,7 @@
     "dev:customer": "npm --workspace=apps/customer run dev",
     "dev:owner": "npm --workspace=apps/owner run dev",
     "build": "npm --workspace=apps/customer run build && npm --workspace=apps/owner run build",
+    "build:netlify": "node scripts/build-netlify.mjs",
     "typecheck": "npm --workspace=apps/customer run typecheck && npm --workspace=apps/owner run typecheck",
     "lint": "npm --workspace=apps/customer run lint && npm --workspace=apps/owner run lint"
   },

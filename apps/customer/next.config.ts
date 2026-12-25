@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const isGithubPages = process.env.GITHUB_PAGES === "true";
+const isNetlify = process.env.NETLIFY === "true";
+const isStaticExport = isGithubPages || isNetlify;
 const basePath = isGithubPages ? "/healthy-foods" : "";
 
 const nextConfig: NextConfig = {
-  ...(isGithubPages ? { output: "export", trailingSlash: true } : {}),
+  ...(isStaticExport ? { output: "export", trailingSlash: true } : {}),
   basePath,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
@@ -13,7 +15,7 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     unoptimized: true,
   },
-  ...(!isGithubPages
+  ...(!isStaticExport
     ? {
         async headers() {
           return [

@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 dist-pages/
+dist-netlify/
 .env*.local
 firebase-debug.log*
 *.tsbuildinfo
