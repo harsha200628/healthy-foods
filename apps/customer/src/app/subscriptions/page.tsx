@@ -85,6 +85,12 @@ const INITIAL_SETS_BY_PACK: Record<SubscriptionPackId, number> = {
   "non-veg-bowl": 0,
 };
 
+const INITIAL_BOWLS_BY_PACK: Record<SubscriptionPackId, string[]> = {
+  "oats-sprouts-fruit": [],
+  "veg-bowl": [],
+  "non-veg-bowl": [],
+};
+
 const BENEFIT_ICONS = [Sparkles, PauseCircle, Truck, Leaf] as const;
 
 const SUB_STATUS_META: Record<
@@ -179,6 +185,9 @@ export default function SubscriptionsPage() {
   const [setsByPack, setSetsByPack] = useState<
     Record<SubscriptionPackId, number>
   >(INITIAL_SETS_BY_PACK);
+  const [selectedBowlsByPack, setSelectedBowlsByPack] = useState<
+    Record<SubscriptionPackId, string[]>
+  >(INITIAL_BOWLS_BY_PACK);
   const [startDate, setStartDate] = useState<string>(() => toDateInputValue(1));
   const [deliveryWindow, setDeliveryWindow] =
     useState<DeliveryWindow>("morning-7-11");
@@ -252,6 +261,9 @@ export default function SubscriptionsPage() {
               packTitle: String(p.packTitle ?? "Meal Pack"),
               shortLabel: String(p.shortLabel ?? "Bowl Pack"),
               setsPerDay: Number(p.setsPerDay ?? 1),
+              selectedBowls: Array.isArray(p.selectedBowls)
+                ? p.selectedBowls.map(String)
+                : [],
               unitPriceCents: Number(p.unitPriceCents ?? 0),
               lineTotalCents: Number(p.lineTotalCents ?? 0),
             };
@@ -298,25 +310,56 @@ export default function SubscriptionsPage() {
     return () => unsub();
   }, [user, loading]);
 
+  function syncPackBowls(packId: SubscriptionPackId, nextCount: number) {
+    setSelectedBowlsByPack((prev) => {
+      const current = prev[packId] ?? [];
+      if (nextCount <= 0) return { ...prev, [packId]: [] };
+      if (nextCount > current.length) {
+        return {
+          ...prev,
+          [packId]: [
+            ...current,
+            ...Array.from({ length: nextCount - current.length }, () => ""),
+          ],
+        };
+      }
+      return { ...prev, [packId]: current.slice(0, nextCount) };
+    });
+  }
+
   function adjustPackSets(packId: SubscriptionPackId, delta: number) {
     setErrorMsg(null);
     setConfirmedCode(null);
-    setSetsByPack((prev) => {
-      const next = Math.max(
-        0,
-        Math.min(SUBSCRIPTION_MAX_SETS_PER_PACK, (prev[packId] ?? 0) + delta),
-      );
-      return { ...prev, [packId]: next };
-    });
+    const current = setsByPack[packId] ?? 0;
+    const next = Math.max(
+      0,
+      Math.min(SUBSCRIPTION_MAX_SETS_PER_PACK, current + delta),
+    );
+    setSetsByPack((prev) => ({ ...prev, [packId]: next }));
+    syncPackBowls(packId, next);
   }
 
   function togglePack(packId: SubscriptionPackId) {
     setErrorMsg(null);
     setConfirmedCode(null);
-    setSetsByPack((prev) => ({
-      ...prev,
-      [packId]: prev[packId] > 0 ? 0 : 1,
-    }));
+    const current = setsByPack[packId] ?? 0;
+    const next = current > 0 ? 0 : 1;
+    setSetsByPack((prev) => ({ ...prev, [packId]: next }));
+    syncPackBowls(packId, next);
+  }
+
+  function selectBowlForSet(
+    packId: SubscriptionPackId,
+    setIndex: number,
+    bowlName: string,
+  ) {
+    setErrorMsg(null);
+    setConfirmedCode(null);
+    setSelectedBowlsByPack((prev) => {
+      const list = [...(prev[packId] ?? [])];
+      list[setIndex] = bowlName;
+      return { ...prev, [packId]: list };
+    });
   }
 
   async function handleSaveNewAddress() {
@@ -360,6 +403,18 @@ export default function SubscriptionsPage() {
       return;
     }
 
+    for (const pack of summary.selectedPacks) {
+      const choices = selectedBowlsByPack[pack.packId] ?? [];
+      for (let idx = 0; idx < pack.setsPerDay; idx += 1) {
+        if (!choices[idx]) {
+          setErrorMsg(
+            `Please select a bowl for ${pack.shortLabel} (Set ${idx + 1}).`,
+          );
+          return;
+        }
+      }
+    }
+
     const chosenAddress = addresses.find((a) => a.id === selectedAddressId);
     if (!chosenAddress) {
       setErrorMsg("Please select or add a delivery address.");
@@ -389,6 +444,10 @@ export default function SubscriptionsPage() {
           packTitle: p.packTitle,
           shortLabel: p.shortLabel,
           setsPerDay: p.setsPerDay,
+          selectedBowls: (selectedBowlsByPack[p.packId] ?? []).slice(
+            0,
+            p.setsPerDay,
+          ),
           unitPriceCents: p.unitPriceCents,
           lineTotalCents: p.lineTotalCents,
         })),
@@ -418,6 +477,7 @@ export default function SubscriptionsPage() {
 
       setCustomerNote("");
       setSetsByPack(INITIAL_SETS_BY_PACK);
+      setSelectedBowlsByPack(INITIAL_BOWLS_BY_PACK);
       setConfirmedCode(subscriptionCode);
     } catch (err) {
       console.error("Failed to create subscription", err);
@@ -496,7 +556,11 @@ export default function SubscriptionsPage() {
                   <strong className="text-[var(--text-primary)]">
                     Evening (5–11 PM)
                   </strong>{" "}
-                  with zero delivery charges.
+                  — delivered{" "}
+                  <strong className="text-[var(--accent-primary)]">
+                    within 30 minutes
+                  </strong>{" "}
+                  of your selected time, with zero delivery charges.
                 </p>
               </div>
 
@@ -799,6 +863,66 @@ export default function SubscriptionsPage() {
                                 {formatPrice(lineTotalCents)}
                               </span>
                             </div>
+
+                            {/* Only shown AFTER this plan pack is selected */}
+                            <div className="space-y-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/65 p-3">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">
+                                Select Which Bowl
+                              </p>
+                              {Array.from({ length: sets }, (_, setIdx) => {
+                                const chosenBowl =
+                                  selectedBowlsByPack[pack.id]?.[setIdx] ?? "";
+                                return (
+                                  <div
+                                    key={`${pack.id}-set-${setIdx}`}
+                                    className="space-y-1.5"
+                                  >
+                                    <div className="flex items-center justify-between text-[11px]">
+                                      <span className="font-bold text-[var(--text-primary)]">
+                                        {sets > 1
+                                          ? `Set ${setIdx + 1}`
+                                          : "Bowl choice"}
+                                      </span>
+                                      <span
+                                        className={
+                                          chosenBowl
+                                            ? "font-semibold text-[var(--accent-primary)]"
+                                            : "font-semibold text-[var(--accent-warm)]"
+                                        }
+                                      >
+                                        {chosenBowl || "Please select a bowl"}
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {pack.varieties.map((variety) => {
+                                        const picked = chosenBowl === variety;
+                                        return (
+                                          <button
+                                            key={variety}
+                                            type="button"
+                                            aria-pressed={picked}
+                                            onClick={() =>
+                                              selectBowlForSet(
+                                                pack.id,
+                                                setIdx,
+                                                variety,
+                                              )
+                                            }
+                                            className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors duration-100 ${
+                                              picked
+                                                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]"
+                                                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                                            }`}
+                                          >
+                                            {variety}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -909,6 +1033,13 @@ export default function SubscriptionsPage() {
                         );
                       })}
                     </div>
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-primary)]">
+                      <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Your order will be delivered within 30 minutes of your
+                        selected delivery time.
+                      </span>
+                    </p>
                   </div>
                 </div>
 
@@ -1089,26 +1220,43 @@ export default function SubscriptionsPage() {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      {summary.selectedPacks.map((item) => (
-                        <div
-                          key={item.packId}
-                          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 py-2.5 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-bold text-[var(--text-primary)]">
-                              {item.shortLabel}
-                            </p>
-                            <p className="text-[var(--text-muted)]">
-                              {item.setsPerDay}{" "}
-                              {item.setsPerDay === 1 ? "set" : "sets"}/day ×{" "}
-                              {formatPrice(item.unitPriceCents)}
-                            </p>
+                      {summary.selectedPacks.map((item) => {
+                        const chosenList = (
+                          selectedBowlsByPack[item.packId] ?? []
+                        ).slice(0, item.setsPerDay);
+                        const hasMissing = chosenList.some((b) => !b);
+                        return (
+                          <div
+                            key={item.packId}
+                            className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-3.5 py-2.5 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-[var(--text-primary)]">
+                                {item.shortLabel}
+                              </p>
+                              <p className="text-[var(--text-muted)]">
+                                {item.setsPerDay}{" "}
+                                {item.setsPerDay === 1 ? "set" : "sets"}/day ×{" "}
+                                {formatPrice(item.unitPriceCents)}
+                              </p>
+                              <p
+                                className={`mt-0.5 text-[11px] font-semibold ${
+                                  hasMissing
+                                    ? "text-[var(--accent-warm)]"
+                                    : "text-[var(--accent-primary)]"
+                                }`}
+                              >
+                                {hasMissing
+                                  ? "Please select a bowl on the card above"
+                                  : chosenList.join(" · ")}
+                              </p>
+                            </div>
+                            <span className="shrink-0 font-display text-sm font-extrabold text-[var(--accent-primary)]">
+                              {formatPrice(item.lineTotalCents)}
+                            </span>
                           </div>
-                          <span className="shrink-0 font-display text-sm font-extrabold text-[var(--accent-primary)]">
-                            {formatPrice(item.lineTotalCents)}
-                          </span>
-                        </div>
-                      ))}
+                        );
+                      })}
 
                       <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
                         <div className="flex justify-between text-[var(--text-secondary)]">
@@ -1278,6 +1426,12 @@ export default function SubscriptionsPage() {
                                   {pack.setsPerDay}{" "}
                                   {pack.setsPerDay === 1 ? "set" : "sets"}/day
                                 </p>
+                                {pack.selectedBowls &&
+                                  pack.selectedBowls.length > 0 && (
+                                    <p className="mt-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
+                                      {pack.selectedBowls.join(" · ")}
+                                    </p>
+                                  )}
                               </div>
                               <span className="shrink-0 font-bold text-[var(--accent-primary)]">
                                 {formatPrice(pack.lineTotalCents)}

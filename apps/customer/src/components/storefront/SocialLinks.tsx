@@ -1,5 +1,8 @@
 "use client";
 
+import { Download } from "lucide-react";
+import { usePwaInstall } from "@/components/providers/PwaProvider";
+
 export const WHATSAPP_NUMBER = "8296196499";
 export const WHATSAPP_URL = `https://wa.me/91${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Hi House Of Bowls! I would like to order or ask about your bowls and meal plans.",
@@ -40,8 +43,23 @@ export function InstagramIcon({ className = "h-4 w-4" }: { className?: string })
 }
 
 export function SocialIconButtons({ className = "" }: { className?: string }) {
+  const { triggerInstall, isInstalled } = usePwaInstall();
+
   return (
     <div className={`flex items-center gap-2 ${className}`}>
+      <button
+        type="button"
+        onClick={() => void triggerInstall()}
+        aria-label={
+          isInstalled
+            ? "House Of Bowls app installed"
+            : "Save House Of Bowls app to home screen"
+        }
+        title={isInstalled ? "App installed" : "Add App to Home Screen"}
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] text-[var(--accent-primary)] transition-all hover:scale-105 hover:bg-[var(--accent-primary)] hover:text-[var(--accent-ink)] active:scale-95 md:h-10 md:w-10"
+      >
+        <Download className="h-4 w-4" aria-hidden="true" />
+      </button>
       <a
         href={WHATSAPP_URL}
         target="_blank"
@@ -71,12 +89,27 @@ export function FloatingSocialDock({
 }: {
   hideOnMobile?: boolean;
 }) {
+  const { triggerInstall, isInstalled } = usePwaInstall();
+
   return (
     <div
       className={`fixed bottom-[82px] right-3.5 z-30 flex flex-col gap-2.5 md:bottom-6 md:right-6 ${
         hideOnMobile ? "hidden md:flex" : "flex"
       }`}
     >
+      <button
+        type="button"
+        onClick={() => void triggerInstall()}
+        aria-label={
+          isInstalled
+            ? "House Of Bowls app installed"
+            : "Add House Of Bowls app to home screen"
+        }
+        title={isInstalled ? "App installed" : "Add App to Home Screen"}
+        className="lime-glow flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--accent-primary)] text-[var(--accent-ink)] transition-transform duration-150 hover:scale-110 active:scale-95 md:h-12 md:w-12"
+      >
+        <Download className="h-5 w-5" aria-hidden="true" />
+      </button>
       <a
         href={INSTAGRAM_URL}
         target="_blank"

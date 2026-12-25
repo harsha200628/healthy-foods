@@ -91,6 +91,9 @@ export function SubscriptionsBoard() {
               packTitle: String(p.packTitle ?? "Meal Pack"),
               shortLabel: String(p.shortLabel ?? "Bowl Pack"),
               setsPerDay: Number(p.setsPerDay ?? 1),
+              selectedBowls: Array.isArray(p.selectedBowls)
+                ? p.selectedBowls.map(String)
+                : [],
               unitPriceCents: Number(p.unitPriceCents ?? 0),
               lineTotalCents: Number(p.lineTotalCents ?? 0),
             };
@@ -348,7 +351,9 @@ export function SubscriptionsBoard() {
                               {pack.shortLabel}
                             </p>
                             <p className="text-[11px] text-[var(--text-muted)]">
-                              {pack.packTitle}
+                              {pack.selectedBowls && pack.selectedBowls.length > 0
+                                ? pack.selectedBowls.join(" · ")
+                                : pack.packTitle}
                             </p>
                           </div>
                           <div className="shrink-0 text-right">

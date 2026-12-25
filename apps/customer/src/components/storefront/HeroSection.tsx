@@ -63,8 +63,12 @@ export function HeroSection({ settings }: { settings: StoreSettings }) {
             <strong className="font-semibold text-[var(--text-primary)]">
               Evening (5:00 PM – 11:00 PM)
             </strong>{" "}
-            delivery. Order single bowls anytime or subscribe to weekly &amp;
-            monthly meal packs with free daily delivery.
+            delivery —{" "}
+            <strong className="font-semibold text-[var(--accent-primary)]">
+              delivered within 30 minutes
+            </strong>{" "}
+            of your selected time. Order single bowls anytime or subscribe to
+            weekly &amp; monthly meal packs with free daily delivery.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">

@@ -116,6 +116,7 @@ export interface SubscriptionPackSelection {
   readonly packTitle: string;
   readonly shortLabel: string;
   readonly setsPerDay: number;
+  readonly selectedBowls?: readonly string[];
   readonly unitPriceCents: number;
   readonly lineTotalCents: number;
 }

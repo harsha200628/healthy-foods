@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Clock,
+  Download,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -18,6 +19,7 @@ import { Container } from "@/components/ui/Container";
 import { HeroSection } from "@/components/storefront/HeroSection";
 import { ItemDetailSheet } from "@/components/storefront/ItemDetailSheet";
 import { MenuShowcase } from "@/components/storefront/MenuShowcase";
+import { usePwaInstall } from "@/components/providers/PwaProvider";
 import { MobileTabBar } from "@/components/storefront/MobileTabBar";
 import { Navbar } from "@/components/storefront/Navbar";
 import { OrderDrawer } from "@/components/storefront/OrderDrawer";
@@ -34,6 +36,7 @@ import {
 const BAG_STORAGE_KEY = "hf_customer_bag_v1";
 
 export function StorefrontClient() {
+  const { triggerInstall, isInstalled } = usePwaInstall();
   const [menu, setMenu] = useState<readonly MenuItem[]>([]);
   const [menuLoading, setMenuLoading] = useState(true);
   const [menuError, setMenuError] = useState<string | null>(null);
@@ -233,7 +236,8 @@ export function StorefrontClient() {
               <p className="mt-2 text-sm opacity-85 sm:text-base">
                 Mix Oats, Sprouts &amp; Fruit (from ₹469), Veg Bowl (from ₹999),
                 and Non-Veg Bowl (from ₹1,099). Flexible pause &amp; resume, zero
-                delivery charges, delivered Morning 7–11 AM or Evening 5–11 PM.
+                delivery charges, delivered within 30 min of your Morning 7–11
+                AM or Evening 5–11 PM slot.
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
                 <span className="rounded-full bg-black/15 px-3 py-1">
@@ -301,7 +305,7 @@ export function StorefrontClient() {
                   Morning 7–11 AM · Evening 5–11 PM
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Pick the delivery window that fits your schedule.
+                  Delivered within 30 min of your chosen delivery time.
                 </p>
               </div>
             </div>
@@ -313,6 +317,14 @@ export function StorefrontClient() {
               Connect with House Of Bowls
             </p>
             <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => void triggerInstall()}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-accent-soft)] px-4 text-xs font-bold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--accent-ink)]"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>{isInstalled ? "App Installed" : "Save App to Home"}</span>
+              </button>
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
