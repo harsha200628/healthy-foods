@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>House Of Bowls | Fresh Daily Bowls</title>
+    <meta
+      name="description"
+      content="House Of Bowls (HOB) — Fresh, high-protein bowls crafted daily with Morning (7–11 AM) and Evening (5–11 PM) delivery within 30 minutes."
+    />
+    <meta name="theme-color" content="#07120c" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("hob_simple_theme") === "light") {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Minimal Sticky Header -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#top" class="brand" aria-label="House Of Bowls home">
+          <span class="brand-logo">HOB</span>
+          <span class="brand-name">House Of Bowls</span>
+        </a>
+
+        <div class="nav-actions">
+          <a
+            href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20would%20like%20to%20order%20or%20ask%20about%20your%20bowls."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn wa"
+            aria-label="Chat on WhatsApp (8296196499)"
+            title="WhatsApp: +91 8296196499"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.92 11.92 0 0 0 5.82 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.84-9.91 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+            </svg>
+          </a>
+          <a
+            href="https://www.instagram.com/houseofbowls_hob/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn ig"
+            aria-label="Follow @houseofbowls_hob on Instagram"
+            title="Instagram: @houseofbowls_hob"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
+          </a>
+          <button
+            type="button"
+            id="themeToggle"
+            class="icon-btn"
+            aria-label="Toggle light or dark theme"
+            title="Toggle theme"
+          >
+            <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Simple Centered Hero -->
+      <section class="hero">
+        <div class="container hero-content">
+          <div class="eyebrow">Fresh · Macro-Built · Daily</div>
+          <h1><span>House Of</span> Bowls</h1>
+          <p class="hero-desc">
+            Small-batch, protein-packed bowls crafted fresh every day with
+            wholesome ingredients and zero preservatives — delivered within
+            <strong>30 minutes</strong> of your chosen time slot.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#menu" class="btn btn-primary">Explore Menu &rarr;</a>
+            <a href="#subscriptions" class="btn btn-secondary">Subscriptions</a>
+          </div>
+
+          <div class="hero-social">
+            <a
+              href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20would%20like%20to%20order%20or%20ask%20about%20your%20bowls."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-social wa"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.92 11.92 0 0 0 5.82 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.84-9.91 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+              </svg>
+              <span>WhatsApp &middot; 8296196499</span>
+            </a>
+            <a
+              href="https://www.instagram.com/houseofbowls_hob/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-social ig"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+              </svg>
+              <span>@houseofbowls_hob</span>
+            </a>
+          </div>
+
+          <div class="info-strip">
+            <span>Morning: <strong>7:00 AM – 11:00 AM</strong></span>
+            <span>Evening: <strong>5:00 PM – 11:00 PM</strong></span>
+            <span>Delivered in <strong>30 mins</strong> of selected time</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Menu Section -->
+      <section id="menu" class="section">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">Fresh Daily Lineup</p>
+            <h2>Explore Our Bowls</h2>
+            <p>Crafted fresh every service window. Message us on WhatsApp to order.</p>
+          </div>
+
+          <div class="menu-grid">
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-egg.jpg" alt="Egg Salad Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot nonveg"></span>25g protein</span>
+                  <span class="cal-chip">380 kcal</span>
+                </div>
+                <h3 class="menu-title">Egg Salad Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹129</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Egg%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-paneer.jpg" alt="Paneer Salad Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot veg"></span>24g protein</span>
+                  <span class="cal-chip">400 kcal</span>
+                </div>
+                <h3 class="menu-title">Paneer Salad Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹139</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Paneer%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-chicken.jpg" alt="Chicken Salad Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot nonveg"></span>34g protein</span>
+                  <span class="cal-chip">480 kcal</span>
+                </div>
+                <h3 class="menu-title">Chicken Salad Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹189</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Chicken%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-veggies.jpg" alt="Veg Salad Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot veg"></span>13g protein</span>
+                  <span class="cal-chip">290 kcal</span>
+                </div>
+                <h3 class="menu-title">Veg Salad Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹119</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Veg%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-sprouts.jpg" alt="Sprouts Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot veg"></span>18g protein</span>
+                  <span class="cal-chip">320 kcal</span>
+                </div>
+                <h3 class="menu-title">Sprouts Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹99</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Sprouts%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-fruits.jpg" alt="Fruit Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot veg"></span>4g protein</span>
+                  <span class="cal-chip">192 kcal</span>
+                </div>
+                <h3 class="menu-title">Fruit Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹89</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Fruit%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="menu-card">
+              <div class="menu-img-wrap">
+                <img src="./images/bowl-oats.jpg" alt="Oats Bowl" loading="lazy" />
+              </div>
+              <div class="menu-body">
+                <div class="menu-meta">
+                  <span class="diet-pill"><span class="diet-dot veg"></span>12g protein</span>
+                  <span class="cal-chip">290 kcal</span>
+                </div>
+                <h3 class="menu-title">Oats Bowl</h3>
+                <div class="menu-footer">
+                  <span class="menu-price">₹99</span>
+                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Oats%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subscriptions Section -->
+      <section id="subscriptions" class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">Healthy Meal Subscription</p>
+            <h2>Weekly &amp; Monthly Plans</h2>
+            <p>Delivered fresh daily with zero delivery charges. Message us to start or customise.</p>
+          </div>
+
+          <div class="plans-grid">
+            <article class="plan-card">
+              <span class="plan-eyebrow">Oats, Sprouts &amp; Fruit</span>
+              <div class="plan-photos">
+                <img src="./images/bowl-oats.jpg" alt="Oats Bowl" loading="lazy" />
+                <img src="./images/bowl-sprouts.jpg" alt="Sprouts Bowl" loading="lazy" />
+                <img src="./images/bowl-fruits.jpg" alt="Fruit Bowl" loading="lazy" />
+              </div>
+              <h3>Oats, Sprouts &amp; Fruit Bowl</h3>
+              <p class="plan-desc">Power-packed breakfast &amp; morning fuel</p>
+              <div class="plan-prices">
+                <div class="price-pill"><span>6 DAYS (WEEKLY)</span><span>₹469</span></div>
+                <div class="price-pill monthly"><span>24 DAYS (MONTHLY)</span><span>₹1,776</span></div>
+                <div class="per-bowl">~₹74 per bowl</div>
+              </div>
+            </article>
+
+            <article class="plan-card">
+              <span class="plan-eyebrow">Veg &amp; Egg Bowl</span>
+              <div class="plan-photos">
+                <img src="./images/bowl-egg.jpg" alt="Egg Salad Bowl" loading="lazy" />
+                <img src="./images/bowl-veggies.jpg" alt="Veg Salad Bowl" loading="lazy" />
+              </div>
+              <h3>Veg Salad Bowl &middot; Egg Salad Bowl</h3>
+              <p class="plan-desc">Nutritious, high-protein veg &amp; egg bowls</p>
+              <div class="plan-prices">
+                <div class="price-pill"><span>6 DAYS (WEEKLY)</span><span>₹719</span></div>
+                <div class="price-pill monthly"><span>24 DAYS (MONTHLY)</span><span>₹2,619</span></div>
+                <div class="per-bowl">~₹109 per bowl</div>
+              </div>
+            </article>
+
+            <article class="plan-card">
+              <span class="plan-eyebrow warm">Paneer &amp; Chicken Bowl</span>
+              <div class="plan-photos">
+                <img src="./images/bowl-chicken.jpg" alt="Chicken Salad Bowl" loading="lazy" />
+                <img src="./images/bowl-paneer.jpg" alt="Paneer Salad Bowl" loading="lazy" />
+              </div>
+              <h3>Paneer Salad Bowl &middot; Chicken Salad Bowl</h3>
+              <p class="plan-desc">High-protein paneer &amp; lean chicken bowls with fresh greens</p>
+              <div class="plan-prices">
+                <div class="price-pill"><span>6 DAYS (WEEKLY)</span><span>₹1,099</span></div>
+                <div class="price-pill monthly"><span>24 DAYS (MONTHLY)</span><span>₹4,176</span></div>
+                <div class="per-bowl">~₹174 per bowl</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="benefits-row">
+            <div class="benefit-chip">Delivered Fresh Daily</div>
+            <div class="benefit-chip">Flexible Pause &amp; Resume</div>
+            <div class="benefit-chip">No Delivery Charges</div>
+            <div class="benefit-chip">100% Wholesome Ingredients</div>
+          </div>
+
+          <div class="sub-cta">
+            <a
+              href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20would%20like%20to%20start%20or%20customise%20a%20meal%20subscription."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-wa"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.92 11.92 0 0 0 5.82 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.84-9.91 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+              </svg>
+              <span>Start or Customise Subscription on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="brand">
+          <span class="brand-logo" style="width:32px;height:32px;font-size:0.58rem">HOB</span>
+          <span class="brand-name" style="font-size:1rem">House Of Bowls</span>
+        </div>
+        <p style="margin:0">Morning 7:00 AM – 11:00 AM &middot; Evening 5:00 PM – 11:00 PM &middot; Delivered within 30 min</p>
+        <div class="hero-social" style="margin-top:0">
+          <a href="https://wa.me/918296196499" target="_blank" rel="noopener noreferrer" class="pill-social wa">WhatsApp &middot; 8296196499</a>
+          <a href="https://www.instagram.com/houseofbowls_hob/" target="_blank" rel="noopener noreferrer" class="pill-social ig">@houseofbowls_hob</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating Quick-Connect Buttons -->
+    <div class="floating-dock">
+      <a
+        href="https://www.instagram.com/houseofbowls_hob/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="float-btn ig"
+        aria-label="Follow @houseofbowls_hob on Instagram"
+        title="Instagram: @houseofbowls_hob"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+        </svg>
+      </a>
+      <a
+        href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20would%20like%20to%20order%20or%20ask%20about%20your%20bowls."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="float-btn wa"
+        aria-label="Chat on WhatsApp (8296196499)"
+        title="WhatsApp: +91 8296196499"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.92 11.92 0 0 0 5.82 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.84-9.91 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+        </svg>
+      </a>
+    </div>
+
+    <script>
+      (function () {
+        var btn = document.getElementById("themeToggle");
+        var sun = document.getElementById("themeIconSun");
+        var moon = document.getElementById("themeIconMoon");
+        function syncIcons() {
+          var isDark = document.documentElement.classList.contains("dark");
+          if (sun) sun.style.display = isDark ? "block" : "none";
+          if (moon) moon.style.display = isDark ? "none" : "block";
+        }
+        syncIcons();
+        if (btn) {
+          btn.addEventListener("click", function () {
+            document.documentElement.classList.toggle("dark");
+            var isDark = document.documentElement.classList.contains("dark");
+            try {
+              localStorage.setItem("hob_simple_theme", isDark ? "dark" : "light");
+            } catch (e) {}
+            syncIcons();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,9 +1,6 @@
 [build]
-  command = "npm run build:netlify"
-  publish = "dist-netlify"
-
-[build.environment]
-  NODE_VERSION = "20"
+  command = "echo 'Static single-page House Of Bowls ready'"
+  publish = "site"
 
 [[headers]]
   for = "/*"
@@ -11,8 +8,3 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
-
-[[redirects]]
-  from = "/owner"
-  to = "/owner/"
-  status = 301
