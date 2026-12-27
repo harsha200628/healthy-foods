@@ -2,6 +2,9 @@
   command = "echo 'Static single-page House Of Bowls ready'"
   publish = "site"
 
+[build.environment]
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
 [[headers]]
   for = "/*"
   [headers.values]
