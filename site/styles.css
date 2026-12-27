@@ -846,21 +846,444 @@ img {
 
 .price-pill {
   display: flex;
-  min-block-size: 43px;
+  inline-size: 100%;
+  min-block-size: 48px;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
   font-size: 0.68rem;
   font-weight: 600;
+  text-align: start;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.price-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .price-pill.monthly {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+.price-pill.monthly:hover {
+  background: var(--accent-hover);
+}
+
+.price-pill:active {
+  transform: translateY(0);
+}
+
+.subscription-dialog {
+  inline-size: min(620px, calc(100% - 1.5rem));
+  max-inline-size: none;
+  max-block-size: min(90vh, 820px);
+  max-block-size: min(90dvh, 820px);
+  margin: auto;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 90px -38px rgba(0, 0, 0, 0.7);
+}
+
+.subscription-dialog::backdrop {
+  overflow: hidden;
+  background: rgba(16, 18, 20, 0.72);
+  backdrop-filter: blur(5px);
+  overscroll-behavior: contain;
+}
+
+.subscription-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.subscription-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.subscription-dialog-kicker {
+  margin-block-end: 0.4rem;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.subscription-dialog-header h1 {
+  font-size: clamp(1.55rem, 4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.subscription-dialog-description {
+  max-inline-size: 48ch;
+  margin-block-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.subscription-dialog-header form {
+  flex: 0 0 auto;
+}
+
+.subscription-dialog-close {
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.subscription-dialog-close:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.subscription-dialog-close svg {
+  inline-size: 19px;
+  block-size: 19px;
+}
+
+.subscription-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-block: 1.2rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  font-size: 0.76rem;
+}
+
+.subscription-selection span:first-child {
+  flex: 1 1 100%;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.subscription-selection span:nth-child(2) {
+  color: var(--muted);
+}
+
+.subscription-selection strong {
+  margin-inline-start: auto;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.subscription-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.subscription-contact-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.subscription-form-field {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.4rem;
+}
+
+.subscription-form-field label,
+.subscription-bowl-field legend {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.subscription-form-field input,
+.subscription-form-field textarea {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.subscription-form-field textarea {
+  min-block-size: 86px;
+  resize: vertical;
+}
+
+.subscription-form-field input:focus-visible,
+.subscription-form-field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.subscription-phone-input {
+  display: flex;
+  min-block-size: 48px;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+
+.subscription-phone-prefix {
+  display: flex;
+  min-block-size: 48px;
+  align-items: center;
+  padding-inline: 0.75rem;
+  border-inline-end: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.subscription-phone-input input {
+  min-inline-size: 0;
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.subscription-phone-input:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.subscription-phone-input input:focus-visible {
+  outline: none;
+}
+
+.subscription-address-field {
+  grid-column: 1 / -1;
+}
+
+.subscription-bowl-field {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+}
+
+.subscription-bowl-field legend {
+  padding-inline: 0.25rem;
+}
+
+.subscription-bowl-field > p {
+  margin-block-start: 0.2rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.subscription-bowl-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block-start: 0.65rem;
+}
+
+.subscription-bowl-choice {
+  display: flex;
+  min-block-size: 48px;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--canvas);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.74rem;
+}
+
+.subscription-bowl-choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.subscription-bowl-choice input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.subscription-date-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.subscription-date-field label {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.subscription-date-control {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.subscription-date-control > input[type="text"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  flex: 1;
+  min-block-size: 48px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.subscription-date-control > input[type="text"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.subscription-date-field .subscription-date-picker {
+  display: grid;
+  inline-size: 48px;
+  min-block-size: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subscription-date-picker svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.subscription-date-picker:hover {
+  transform: translateY(-1px);
+}
+
+.subscription-date-picker:active {
+  transform: scale(0.97);
+}
+
+.subscription-date-picker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.subscription-date-field .subscription-native-date-picker {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+}
+
+.subscription-date-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.subscription-date-range {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.subscription-date-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+
+.subscription-date-help p {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.subscription-dialog-actions {
+  display: grid;
+  justify-items: stretch;
+  gap: 0.65rem;
+  margin-block-start: 1.2rem;
+}
+
+.subscription-submit {
+  inline-size: 100%;
+  min-block-size: 48px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.subscription-custom-link {
+  min-block-size: 44px;
+  align-content: center;
+  color: var(--text-secondary);
+  font-size: 0.77rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+
+.subscription-custom-link:hover {
+  color: var(--accent-hover);
 }
 
 .per-bowl {
@@ -1143,6 +1566,33 @@ img {
     grid-template-columns: 1fr;
   }
 
+  .subscription-dialog {
+    inline-size: calc(100% - 1rem);
+    max-block-size: min(92vh, 820px);
+    max-block-size: min(92dvh, 820px);
+  }
+
+  .subscription-dialog-description {
+    font-size: 0.8rem;
+  }
+
+  .subscription-contact-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .subscription-address-field {
+    grid-column: auto;
+  }
+
+  .subscription-bowl-options {
+    grid-template-columns: 1fr;
+  }
+
+  .subscription-date-help {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .footer-inner {
     align-items: flex-start;
     flex-direction: column;
@@ -1158,6 +1608,10 @@ img {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .subscription-date-picker {
+    transition: none;
   }
 
   *, *::before, *::after {

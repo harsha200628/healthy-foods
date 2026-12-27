@@ -6,12 +6,12 @@
     <title>House Of Bowls | Goodness in Every Bowl</title>
     <meta
       name="description"
-      content="House Of Bowls (HOB) — Fresh, high-protein bowls crafted daily with Morning (7–11 AM) and Evening (5–11 PM) delivery within 30 minutes."
+      content="House Of Bowls (HOB) — Fresh, high-protein bowls crafted daily, delivered on your schedule"
     />
     <meta name="theme-color" content="#f5f4ee" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./images/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -167,11 +167,11 @@
           <div class="section-header">
             <p class="section-kicker">Healthy Meal Subscription</p>
             <h2>Weekly &amp; Monthly Plans</h2>
-            <p>Delivered fresh daily with zero delivery charges. Message us to start or customise.</p>
+            <p>Choose a bowl plan and start date. Your delivery dates will be ready to send on WhatsApp.</p>
           </div>
 
           <div class="plans-grid">
-            <article class="plan-card">
+            <article class="plan-card" data-bowl-options>
               <span class="plan-eyebrow">Oats, Sprouts &amp; Fruit</span>
               <div class="plan-photos">
                 <img src="./images/bowl-oats.jpg" alt="Oats Bowl" loading="lazy" />
@@ -181,8 +181,8 @@
               <h3>Oats, Sprouts &amp; Fruit Bowl</h3>
               <p class="plan-desc">Power-packed breakfast &amp; morning fuel</p>
               <div class="plan-prices">
-                <div class="price-pill"><span>6 DAYS (WEEKLY)</span><span>₹469</span></div>
-                <div class="price-pill monthly"><span>24 DAYS (MONTHLY)</span><span>₹1,776</span></div>
+                <button type="button" class="price-pill" data-duration="6" data-period="Weekly" data-price="₹469" aria-label="Choose 6-day weekly Oats, Sprouts and Fruit plan for ₹469"><span>6 DAYS (WEEKLY)</span><span>₹469</span></button>
+                <button type="button" class="price-pill monthly" data-duration="24" data-period="Monthly" data-price="₹1,776" aria-label="Choose 24-day monthly Oats, Sprouts and Fruit plan for ₹1,776"><span>24 DAYS (MONTHLY)</span><span>₹1,776</span></button>
                 <div class="per-bowl">~₹74 per bowl</div>
               </div>
             </article>
@@ -196,8 +196,8 @@
               <h3>Veg Salad Bowl &middot; Egg Salad Bowl</h3>
               <p class="plan-desc">Nutritious, high-protein veg &amp; egg bowls</p>
               <div class="plan-prices">
-                <div class="price-pill"><span>6 DAYS (WEEKLY)</span><span>₹719</span></div>
-                <div class="price-pill monthly"><span>24 DAYS (MONTHLY)</span><span>₹2,619</span></div>
+                <button type="button" class="price-pill" data-duration="6" data-period="Weekly" data-price="₹719" aria-label="Choose 6-day weekly Veg and Egg plan for ₹719"><span>6 DAYS (WEEKLY)</span><span>₹719</span></button>
+                <button type="button" class="price-pill monthly" data-duration="24" data-period="Monthly" data-price="₹2,619" aria-label="Choose 24-day monthly Veg and Egg plan for ₹2,619"><span>24 DAYS (MONTHLY)</span><span>₹2,619</span></button>
                 <div class="per-bowl">~₹109 per bowl</div>
               </div>
             </article>
@@ -211,8 +211,8 @@
               <h3>Paneer Salad Bowl &middot; Chicken Salad Bowl</h3>
               <p class="plan-desc">High-protein paneer &amp; lean chicken bowls with fresh greens</p>
               <div class="plan-prices">
-                <div class="price-pill"><span>6 DAYS (WEEKLY)</span><span>₹1,099</span></div>
-                <div class="price-pill monthly"><span>24 DAYS (MONTHLY)</span><span>₹4,176</span></div>
+                <button type="button" class="price-pill" data-duration="6" data-period="Weekly" data-price="₹1,099" aria-label="Choose 6-day weekly Paneer and Chicken plan for ₹1,099"><span>6 DAYS (WEEKLY)</span><span>₹1,099</span></button>
+                <button type="button" class="price-pill monthly" data-duration="24" data-period="Monthly" data-price="₹4,176" aria-label="Choose 24-day monthly Paneer and Chicken plan for ₹4,176"><span>24 DAYS (MONTHLY)</span><span>₹4,176</span></button>
                 <div class="per-bowl">~₹174 per bowl</div>
               </div>
             </article>
@@ -227,7 +227,7 @@
 
           <div class="sub-cta">
             <a
-              href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20would%20like%20to%20start%20or%20customise%20a%20meal%20subscription."
+              href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20would%20like%20to%20discuss%20a%20custom%20meal%20subscription."
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-wa"
@@ -235,7 +235,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.92 11.92 0 0 0 5.82 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.84-9.91 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
               </svg>
-              <span>Start or Customise Subscription on WhatsApp</span>
+              <span>Need a custom plan? Chat with us</span>
             </a>
           </div>
         </div>
@@ -285,6 +285,137 @@
         </svg>
       </a>
     </div>
+
+    <dialog id="subscriptionDialog" class="subscription-dialog" aria-labelledby="subscriptionDialogTitle" aria-describedby="subscriptionDialogDescription">
+      <div class="subscription-dialog-header">
+        <div>
+          <p class="subscription-dialog-kicker"><span id="subscriptionSelectedTerm"></span> &nbsp; @ Just <strong id="subscriptionSelectedPrice" style="color: var(--accent);"></strong></p>
+          <h1 id="subscriptionDialogTitle"><span id="subscriptionSelectedPlan"></span></h1>
+          
+     
+            
+        </div>
+         <form method="dialog">
+          <button type="submit" class="subscription-dialog-close" aria-label="Close subscription options">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </form>
+       
+      </div>
+     
+      <form id="subscriptionForm" class="subscription-form" aria-labelledby="subscriptionDialogTitle">
+        <p class="subscription-form-note">All fields marked * are required.</p>
+        <div class="subscription-contact-fields">
+          <div class="subscription-form-field">
+            <label for="subscriptionCustomerName">Full name <span aria-hidden="true">*</span></label>
+            <input type="text" id="subscriptionCustomerName" name="name" autocomplete="name" maxlength="100" required autofocus />
+          </div>
+          <div class="subscription-form-field">
+            <label for="subscriptionCustomerPhone">Phone number <span aria-hidden="true">*</span></label>
+            <div class="subscription-phone-input">
+              <span class="subscription-phone-prefix" aria-hidden="true">+91</span>
+              <input
+                type="tel"
+                id="subscriptionCustomerPhone"
+                name="phone"
+                autocomplete="tel-national"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                minlength="10"
+                maxlength="10"
+                aria-describedby="subscriptionCustomerPhoneHint"
+                title="Enter exactly 10 digits. The +91 country code is already set."
+                required
+              />
+            </div>
+          </div>
+          <div class="subscription-form-field subscription-address-field">
+            <label for="subscriptionCustomerAddress">Full address <span aria-hidden="true">*</span></label>
+            <textarea id="subscriptionCustomerAddress" name="address" autocomplete="street-address" rows="3" maxlength="300" required></textarea>
+          </div>
+        </div>
+        <fieldset id="subscriptionBowlField" class="subscription-bowl-field" hidden disabled>
+          <legend>Choose your bowl</legend>
+          <p>One bowl for every delivery date. The selected plan price applies.</p>
+          <div class="subscription-bowl-options">
+            <label class="subscription-bowl-choice">
+              <input type="radio" name="subscriptionBowl" value="Oats Bowl" checked />
+              <span>Oats bowl</span>
+            </label>
+            <label class="subscription-bowl-choice">
+              <input type="radio" name="subscriptionBowl" value="Sprouts Bowl" />
+              <span>Sprouts bowl</span>
+            </label>
+            <label class="subscription-bowl-choice">
+              <input type="radio" name="subscriptionBowl" value="Fruit Bowl" />
+              <span>Fruit bowl</span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="subscription-date-field">
+          <label for="subscriptionStartDate">Subscription start date <span aria-hidden="true">*</span></label>
+          <div class="subscription-date-control">
+            <input
+              type="text"
+              id="subscriptionStartDate"
+              name="startDate"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="DD-MM-YYYY"
+              pattern="(0[1-9]|[12][0-9]|3[01])-(0[1-9]|1[0-2])-[0-9]{4}"
+              maxlength="10"
+              aria-describedby="subscriptionDateHint"
+              title="Enter a valid date as DD-MM-YYYY, at least two days from today."
+              required
+            />
+            <button
+              id="subscriptionDatePickerButton"
+              class="subscription-date-picker"
+              type="button"
+              aria-label="Choose subscription start date"
+              aria-controls="subscriptionNativeDatePicker"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 10h18"/>
+              </svg>
+            </button>
+            <input
+              type="date"
+              id="subscriptionNativeDatePicker"
+              class="subscription-native-date-picker"
+              tabindex="-1"
+              aria-hidden="true"
+            />
+          </div>
+          <p id="subscriptionDateHint" class="subscription-date-hint">
+            Enter the date as DD-MM-YYYY.
+            <span id="subscriptionDateRange" class="subscription-date-range" aria-live="polite">Choose a plan to see its delivery period.</span>
+          </p>
+        </div>
+        <div class="subscription-date-help">
+          <p>Need different dates? We can help customize your schedule on WhatsApp.</p>
+          <a
+            id="subscriptionCustomDatesLink"
+            class="subscription-custom-link"
+            href="https://wa.me/918296196499"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Contact us on WhatsApp</a>
+        </div>
+      </form>
+      <div class="subscription-dialog-actions">
+        <a
+          id="subscriptionWhatsAppLink"
+          class="btn btn-primary subscription-submit"
+          href="https://wa.me/918296196499"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Continue to WhatsApp</a>
+      </div>
+    </dialog>
 
     <dialog id="menuDetailsDialog" class="menu-dialog" aria-labelledby="menuDialogTitle">
       <div class="menu-dialog-shell">
@@ -344,7 +475,7 @@
               "Crisp Lettuce",
               "Sweet Corn",
               "Roasted Peanuts",
-              "Cherry Tomatoes",
+              "Tomatoes",
               "Bell Peppers",
             ],
           },
@@ -357,9 +488,10 @@
             ingredients: [
               "Grilled Chicken Breast",
               "Spiced Chickpeas",
-              "Purple Cabbage",
-              "Crisp Romaine",
-              "Cherry Tomatoes",
+              "Cabbage",
+              "Crisp Lettuce",
+              "Sweet Corn",
+              "Tomatoes",
               "Cucumber",
             ],
           },
@@ -532,6 +664,253 @@
           body.appendChild(detailsButton);
           card.appendChild(body);
           menuGrid.appendChild(card);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var subscriptionDialog = document.getElementById("subscriptionDialog");
+        var subscriptionForm = document.getElementById("subscriptionForm");
+        var subscriptionStartDate = document.getElementById("subscriptionStartDate");
+        var subscriptionWhatsAppLink = document.getElementById("subscriptionWhatsAppLink");
+        var subscriptionCustomDatesLink = document.getElementById("subscriptionCustomDatesLink");
+        var subscriptionSelectedPlan = document.getElementById("subscriptionSelectedPlan");
+        var subscriptionSelectedTerm = document.getElementById("subscriptionSelectedTerm");
+        var subscriptionSelectedPrice = document.getElementById("subscriptionSelectedPrice");
+        var subscriptionCustomerName = document.getElementById("subscriptionCustomerName");
+        var subscriptionCustomerPhone = document.getElementById("subscriptionCustomerPhone");
+        var subscriptionCustomerAddress = document.getElementById("subscriptionCustomerAddress");
+        var subscriptionBowlField = document.getElementById("subscriptionBowlField");
+        var subscriptionDateRange = document.getElementById("subscriptionDateRange");
+        var subscriptionNativeDatePicker = document.getElementById("subscriptionNativeDatePicker");
+        var subscriptionDatePickerButton = document.getElementById("subscriptionDatePickerButton");
+        var selectedPlan = null;
+        var selectedBowl = "Oats Bowl";
+        var dateInputFormatter = new Intl.DateTimeFormat("en-CA", {
+          calendar: "iso8601",
+          numberingSystem: "latn",
+          timeZone: "Asia/Kolkata",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+
+        function toDateInputValue(date) {
+          return [
+            date.getUTCFullYear(),
+            String(date.getUTCMonth() + 1).padStart(2, "0"),
+            String(date.getUTCDate()).padStart(2, "0"),
+          ].join("-");
+        }
+
+        function parseDateInput(value) {
+          var parts = value.split("-").map(Number);
+          return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12));
+        }
+
+        function formatSubscriptionDate(date) {
+          return [
+            String(date.getUTCDate()).padStart(2, "0"),
+            String(date.getUTCMonth() + 1).padStart(2, "0"),
+            String(date.getUTCFullYear()).padStart(4, "0"),
+          ].join("-");
+        }
+
+        function parseSubscriptionDate(value) {
+          var match = /^(0[1-9]|[12][0-9]|3[01])-(0[1-9]|1[0-2])-([0-9]{4})$/.exec(value);
+          if (!match) return null;
+
+          var day = Number(match[1]);
+          var month = Number(match[2]);
+          var year = Number(match[3]);
+          var date = new Date(Date.UTC(year, month - 1, day, 12));
+          if (
+            date.getUTCFullYear() !== year ||
+            date.getUTCMonth() !== month - 1 ||
+            date.getUTCDate() !== day
+          ) {
+            return null;
+          }
+
+          return { value: toDateInputValue(date), date: date };
+        }
+
+        function getSelectedDateRange() {
+          if (!selectedPlan || !subscriptionStartDate.value) return null;
+
+          var parsedStartDate = parseSubscriptionDate(subscriptionStartDate.value);
+          if (!parsedStartDate) return null;
+
+          var startDate = parsedStartDate.date;
+          var endDate = new Date(startDate);
+          endDate.setUTCDate(endDate.getUTCDate() + selectedPlan.duration - 1);
+          return { startDate: startDate, endDate: endDate };
+        }
+
+        function updateSelectedDates() {
+          var dateRange = getSelectedDateRange();
+          if (!dateRange) {
+            subscriptionDateRange.textContent = selectedPlan
+              ? "Enter a valid subscription start date to see your delivery period."
+              : "Choose a plan to see its delivery period.";
+            return;
+          }
+          subscriptionDateRange.textContent =
+            "Delivery period: " + formatSubscriptionDate(dateRange.startDate) +
+            " to " + formatSubscriptionDate(dateRange.endDate);
+          updateWhatsAppLink();
+        }
+
+        function validateSubscriptionStartDate() {
+          var parsedDate = parseSubscriptionDate(subscriptionStartDate.value);
+          var message = "";
+          if (subscriptionStartDate.value && !parsedDate) {
+            message = "Enter a valid date as DD-MM-YYYY.";
+          } else if (parsedDate && parsedDate.value < subscriptionNativeDatePicker.min) {
+            message = "Choose a start date at least two days from today.";
+          }
+
+          subscriptionStartDate.setCustomValidity(message);
+          if (message) {
+            subscriptionStartDate.setAttribute("aria-invalid", "true");
+          } else {
+            subscriptionStartDate.removeAttribute("aria-invalid");
+          }
+          return !message;
+        }
+
+        function updateWhatsAppLink() {
+          var dateRange = getSelectedDateRange();
+          if (!dateRange) return;
+
+          var startDate = dateRange.startDate;
+          var endDate = dateRange.endDate;
+
+          var chosenBowl = subscriptionBowlField.disabled ? "" : selectedBowl;
+          var message = [
+            "Hi House Of Bowls! I would like to start a subscription.",
+            "Name: " + subscriptionCustomerName.value.trim(),
+            "Phone: +91 " + subscriptionCustomerPhone.value.trim(),
+            "Address: " + subscriptionCustomerAddress.value.trim(),
+            "Plan: " + selectedPlan.name,
+            chosenBowl ? "Bowl: " + chosenBowl : "",
+            "Duration: " + selectedPlan.duration + " days (" + selectedPlan.period + ")",
+            "Price: " + selectedPlan.price,
+            "Delivery dates (IST): from " + formatSubscriptionDate(startDate) +
+              " to " + formatSubscriptionDate(endDate),
+          ].filter(Boolean).join("\n");
+          subscriptionWhatsAppLink.href =
+            "https://wa.me/918296196499?text=" + encodeURIComponent(message);
+
+          var customizationMessage =
+            "Hi House Of Bowls! I would like help customizing the delivery dates for " +
+            selectedPlan.name + " (" + selectedPlan.duration + " days, " + selectedPlan.period + ").";
+          if (chosenBowl) {
+            customizationMessage += " Bowl: " + chosenBowl + ".";
+          }
+          subscriptionCustomDatesLink.href =
+            "https://wa.me/918296196499?text=" + encodeURIComponent(customizationMessage);
+        }
+
+        function updateMinimumDate() {
+          var todayInIST = parseDateInput(dateInputFormatter.format(new Date()));
+          todayInIST.setUTCDate(todayInIST.getUTCDate() + 2);
+          subscriptionNativeDatePicker.min = toDateInputValue(todayInIST);
+        }
+
+        function setDefaultStartDate() {
+          var defaultDate = parseDateInput(subscriptionNativeDatePicker.min);
+          subscriptionNativeDatePicker.value = subscriptionNativeDatePicker.min;
+          subscriptionStartDate.value = formatSubscriptionDate(defaultDate);
+          subscriptionStartDate.setCustomValidity("");
+          subscriptionStartDate.removeAttribute("aria-invalid");
+        }
+
+        updateMinimumDate();
+        setDefaultStartDate();
+
+        document.querySelectorAll(".plan-prices .price-pill").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var planCard = button.closest(".plan-card");
+            var title = planCard.querySelector("h3").textContent.trim();
+            selectedPlan = {
+              name: title,
+              duration: Number(button.dataset.duration),
+              period: button.dataset.period,
+              price: button.dataset.price,
+            };
+            var showBowlOptions = planCard.hasAttribute("data-bowl-options");
+            subscriptionBowlField.hidden = !showBowlOptions;
+            subscriptionBowlField.disabled = !showBowlOptions;
+            if (showBowlOptions) {
+              subscriptionBowlField.querySelectorAll('input[name="subscriptionBowl"]').forEach(function (input) {
+                input.checked = input.value === selectedBowl;
+              });
+            }
+            subscriptionSelectedPlan.textContent = selectedPlan.name;
+            subscriptionSelectedTerm.textContent =
+              selectedPlan.duration + " days · " + selectedPlan.period;
+            subscriptionSelectedPrice.textContent = selectedPlan.price;
+
+            updateMinimumDate();
+            var enteredStartDate = parseSubscriptionDate(subscriptionStartDate.value);
+            if (!enteredStartDate || enteredStartDate.value < subscriptionNativeDatePicker.min) {
+              setDefaultStartDate();
+            } else {
+              subscriptionNativeDatePicker.value = enteredStartDate.value;
+            }
+
+            updateSelectedDates();
+            subscriptionDialog.showModal();
+          });
+        });
+
+        subscriptionStartDate.addEventListener("input", function () {
+          subscriptionStartDate.setCustomValidity("");
+          subscriptionStartDate.removeAttribute("aria-invalid");
+          var parsedDate = parseSubscriptionDate(subscriptionStartDate.value);
+          subscriptionNativeDatePicker.value = parsedDate ? parsedDate.value : "";
+          updateSelectedDates();
+        });
+        subscriptionStartDate.addEventListener("change", function () {
+          validateSubscriptionStartDate();
+          updateSelectedDates();
+        });
+        subscriptionStartDate.addEventListener("blur", validateSubscriptionStartDate);
+        subscriptionDatePickerButton.addEventListener("click", function () {
+          if (typeof subscriptionNativeDatePicker.showPicker === "function") {
+            subscriptionNativeDatePicker.showPicker();
+          } else {
+            subscriptionNativeDatePicker.focus();
+            subscriptionNativeDatePicker.click();
+          }
+        });
+        subscriptionNativeDatePicker.addEventListener("change", function () {
+          if (!subscriptionNativeDatePicker.value) return;
+          subscriptionStartDate.value = formatSubscriptionDate(
+            parseDateInput(subscriptionNativeDatePicker.value)
+          );
+          validateSubscriptionStartDate();
+          updateSelectedDates();
+        });
+        [subscriptionCustomerName, subscriptionCustomerPhone, subscriptionCustomerAddress].forEach(function (field) {
+          field.addEventListener("input", updateWhatsAppLink);
+          field.addEventListener("change", updateWhatsAppLink);
+        });
+        subscriptionBowlField.addEventListener("change", function (event) {
+          if (event.target.matches('input[name="subscriptionBowl"]')) {
+            selectedBowl = event.target.value;
+          }
+          updateWhatsAppLink();
+        });
+        subscriptionForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+        });
+        subscriptionWhatsAppLink.addEventListener("click", function (event) {
+          validateSubscriptionStartDate();
+          if (!subscriptionForm.reportValidity()) {
+            event.preventDefault();
+          }
         });
       })();
     </script>
