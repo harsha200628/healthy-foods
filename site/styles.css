@@ -456,7 +456,7 @@ img {
   position: relative;
   display: flex;
   min-inline-size: 0;
-  block-size: 380px;
+  max-block-size: 365px;
   flex-direction: column;
   gap: 0.7rem;
   padding: 0.65rem;
@@ -465,6 +465,7 @@ img {
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow-soft);
+  cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
@@ -599,39 +600,52 @@ img {
 }
 
 .menu-details-trigger {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.50rem;
-  margin-block-start: auto;
-  padding: 0.35rem 0.6rem;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
   border: none;
   background: transparent;
-  margin-left: auto;
-  border-radius: 8px;
-  color: var(--text);
+  color: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-align: start;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  font-size: 0;
 }
 
-.menu-details-trigger:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.menu-details-trigger:active {
-  background: var(--surface-alt);
-}
-
-.menu-details-trigger span:last-child {
+.menu-details-trigger::after {
+  position: absolute;
+  inset-block-start: 0.85rem;
+  inset-inline-end: 0.85rem;
+  display: grid;
+  inline-size: 2rem;
+  block-size: 2rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
   color: var(--accent);
+  content: "↗";
   font-size: 1rem;
   line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-details-trigger::after {
+    transition: transform 160ms ease;
+  }
+
+  .menu-details-trigger:hover::after {
+    transform: translate(2px, -2px);
+  }
+}
+
+.menu-details-trigger:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: -4px;
 }
 
 .menu-dialog {
@@ -797,12 +811,36 @@ img {
   border-color: var(--border-strong);
 }
 
+.plan-heading {
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
 .plan-eyebrow {
   color: var(--accent);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.plan-discount-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .plan-eyebrow.warm {
@@ -847,7 +885,7 @@ img {
 .price-pill {
   display: flex;
   inline-size: 100%;
-  min-block-size: 48px;
+  min-block-size: 54px;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -864,6 +902,36 @@ img {
   transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
+.price-term {
+  flex: 0 0 auto;
+  font-size: 0.64rem;
+  white-space: nowrap;
+}
+
+.price-pill-values {
+  display: flex;
+  min-inline-size: 0;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-original {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.price-current {
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
 .price-pill:hover {
   transform: translateY(-1px);
   border-color: var(--accent);
@@ -874,6 +942,11 @@ img {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+.price-pill.monthly .price-original {
+  color: var(--accent-ink);
+  opacity: 0.72;
 }
 
 .price-pill.monthly:hover {
@@ -912,9 +985,14 @@ img {
 
 .subscription-dialog-header {
   display: flex;
+  min-inline-size: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.subscription-dialog-heading {
+  min-inline-size: 0;
 }
 
 .subscription-dialog-kicker {
@@ -926,11 +1004,61 @@ img {
   text-transform: uppercase;
 }
 
-.subscription-dialog-header h1 {
+.subscription-dialog-header h2 {
   font-size: clamp(1.55rem, 4vw, 2rem);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 1.15;
+}
+
+.subscription-dialog-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-start: 0.7rem;
+}
+
+.subscription-dialog-price-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.subscription-dialog-price-label {
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 600;
+}
+
+.subscription-dialog-price-item s {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.subscription-dialog-price-item strong {
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.subscription-dialog-discount {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.subscription-dialog-price-item[hidden],
+.subscription-dialog-discount[hidden] {
+  display: none;
 }
 
 .subscription-dialog-description {
@@ -1086,6 +1214,12 @@ img {
 
 .subscription-address-field {
   grid-column: 1 / -1;
+}
+
+.subscription-form-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
 
 .subscription-bowl-field {

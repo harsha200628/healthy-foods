@@ -170,53 +170,7 @@
             <p>Choose a bowl plan and start date. Your delivery dates will be ready to send on WhatsApp.</p>
           </div>
 
-          <div class="plans-grid">
-            <article class="plan-card" data-bowl-options>
-              <span class="plan-eyebrow">Oats, Sprouts &amp; Fruit</span>
-              <div class="plan-photos">
-                <img src="./images/bowl-oats.jpg" alt="Oats Bowl" loading="lazy" />
-                <img src="./images/bowl-sprouts.jpg" alt="Sprouts Bowl" loading="lazy" />
-                <img src="./images/bowl-fruits.jpg" alt="Fruit Bowl" loading="lazy" />
-              </div>
-              <h3>Oats, Sprouts &amp; Fruit Bowl</h3>
-              <p class="plan-desc">Power-packed breakfast &amp; morning fuel</p>
-              <div class="plan-prices">
-                <button type="button" class="price-pill" data-duration="6" data-period="Weekly" data-price="₹469" aria-label="Choose 6-day weekly Oats, Sprouts and Fruit plan for ₹469"><span>6 DAYS (WEEKLY)</span><span>₹469</span></button>
-                <button type="button" class="price-pill monthly" data-duration="24" data-period="Monthly" data-price="₹1,776" aria-label="Choose 24-day monthly Oats, Sprouts and Fruit plan for ₹1,776"><span>24 DAYS (MONTHLY)</span><span>₹1,776</span></button>
-                <div class="per-bowl">~₹74 per bowl</div>
-              </div>
-            </article>
-
-            <article class="plan-card">
-              <span class="plan-eyebrow">Veg &amp; Egg Bowl</span>
-              <div class="plan-photos">
-                <img src="./images/bowl-egg.jpg" alt="Egg Salad Bowl" loading="lazy" />
-                <img src="./images/bowl-veggies.jpg" alt="Veg Salad Bowl" loading="lazy" />
-              </div>
-              <h3>Veg Salad Bowl &middot; Egg Salad Bowl</h3>
-              <p class="plan-desc">Nutritious, high-protein veg &amp; egg bowls</p>
-              <div class="plan-prices">
-                <button type="button" class="price-pill" data-duration="6" data-period="Weekly" data-price="₹719" aria-label="Choose 6-day weekly Veg and Egg plan for ₹719"><span>6 DAYS (WEEKLY)</span><span>₹719</span></button>
-                <button type="button" class="price-pill monthly" data-duration="24" data-period="Monthly" data-price="₹2,619" aria-label="Choose 24-day monthly Veg and Egg plan for ₹2,619"><span>24 DAYS (MONTHLY)</span><span>₹2,619</span></button>
-                <div class="per-bowl">~₹109 per bowl</div>
-              </div>
-            </article>
-
-            <article class="plan-card">
-              <span class="plan-eyebrow warm">Paneer &amp; Chicken Bowl</span>
-              <div class="plan-photos">
-                <img src="./images/bowl-chicken.jpg" alt="Chicken Salad Bowl" loading="lazy" />
-                <img src="./images/bowl-paneer.jpg" alt="Paneer Salad Bowl" loading="lazy" />
-              </div>
-              <h3>Paneer Salad Bowl &middot; Chicken Salad Bowl</h3>
-              <p class="plan-desc">High-protein paneer &amp; lean chicken bowls with fresh greens</p>
-              <div class="plan-prices">
-                <button type="button" class="price-pill" data-duration="6" data-period="Weekly" data-price="₹1,099" aria-label="Choose 6-day weekly Paneer and Chicken plan for ₹1,099"><span>6 DAYS (WEEKLY)</span><span>₹1,099</span></button>
-                <button type="button" class="price-pill monthly" data-duration="24" data-period="Monthly" data-price="₹4,176" aria-label="Choose 24-day monthly Paneer and Chicken plan for ₹4,176"><span>24 DAYS (MONTHLY)</span><span>₹4,176</span></button>
-                <div class="per-bowl">~₹174 per bowl</div>
-              </div>
-            </article>
-          </div>
+          <div class="plans-grid" id="subscriptionPlansGrid"></div>
 
           <div class="benefits-row">
             <div class="benefit-chip">Delivered Fresh Daily</div>
@@ -286,34 +240,38 @@
       </a>
     </div>
 
-    <dialog id="subscriptionDialog" class="subscription-dialog" aria-labelledby="subscriptionDialogTitle" aria-describedby="subscriptionDialogDescription">
+    <dialog id="subscriptionDialog" class="subscription-dialog" aria-labelledby="subscriptionDialogTitle" aria-describedby="subscriptionDialogPrice">
       <div class="subscription-dialog-header">
-        <div>
-          <p class="subscription-dialog-kicker"><span id="subscriptionSelectedTerm"></span> &nbsp; @ Just <strong id="subscriptionSelectedPrice" style="color: var(--accent);"></strong></p>
-          <h1 id="subscriptionDialogTitle"><span id="subscriptionSelectedPlan"></span></h1>
-          
-     
-            
+        <div class="subscription-dialog-heading">
+          <p id="subscriptionSelectedTerm" class="subscription-dialog-kicker"></p>
+          <h2 id="subscriptionDialogTitle"><span id="subscriptionSelectedPlan"></span></h2>
+          <div id="subscriptionDialogPrice" class="subscription-dialog-price" role="group" aria-label="Plan pricing">
+            <span id="subscriptionOriginalPriceItem" class="subscription-dialog-price-item" hidden>
+              <span class="subscription-dialog-price-label">Total:</span>
+              <s id="subscriptionSelectedOriginalPrice"></s>
+            </span>
+            <span class="subscription-dialog-price-item">
+              <strong id="subscriptionSelectedPrice"></strong>
+            </span>
+            <span id="subscriptionSelectedDiscount" class="subscription-dialog-discount" hidden></span>
+          </div>
         </div>
-         <form method="dialog">
+        <form method="dialog">
           <button type="submit" class="subscription-dialog-close" aria-label="Close subscription options">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <path d="m6 6 12 12M18 6 6 18"/>
             </svg>
           </button>
         </form>
-       
       </div>
-     
       <form id="subscriptionForm" class="subscription-form" aria-labelledby="subscriptionDialogTitle">
-        <p class="subscription-form-note">All fields marked * are required.</p>
         <div class="subscription-contact-fields">
           <div class="subscription-form-field">
             <label for="subscriptionCustomerName">Full name <span aria-hidden="true">*</span></label>
             <input type="text" id="subscriptionCustomerName" name="name" autocomplete="name" maxlength="100" required autofocus />
           </div>
           <div class="subscription-form-field">
-            <label for="subscriptionCustomerPhone">Phone number <span aria-hidden="true">*</span></label>
+            <label for="subscriptionCustomerPhone">Contact number <span aria-hidden="true">*</span></label>
             <div class="subscription-phone-input">
               <span class="subscription-phone-prefix" aria-hidden="true">+91</span>
               <input
@@ -333,7 +291,20 @@
           </div>
           <div class="subscription-form-field subscription-address-field">
             <label for="subscriptionCustomerAddress">Full address <span aria-hidden="true">*</span></label>
-            <textarea id="subscriptionCustomerAddress" name="address" autocomplete="street-address" rows="3" maxlength="300" required></textarea>
+            <textarea id="subscriptionCustomerAddress" name="address" autocomplete="street-address" rows="3" maxlength="300" aria-describedby="subscriptionCustomerAddressHint" required></textarea>
+            <p id="subscriptionCustomerAddressHint" class="subscription-form-hint">Maximum 300 characters. Plain text only.</p>
+          </div>
+          <div class="subscription-form-field subscription-address-field">
+            <label for="subscriptionSpecialInstructions">Add-ons &amp; Special Instructions <span>(optional)</span></label>
+            <textarea
+              id="subscriptionSpecialInstructions"
+              name="specialInstructions"
+              rows="3"
+              maxlength="250"
+              aria-describedby="subscriptionSpecialInstructionsHint"
+              placeholder="Delivery instructions, No onion, gate code etc."
+            ></textarea>
+            <p id="subscriptionSpecialInstructionsHint" class="subscription-form-hint">Maximum 250 characters. Plain text only.</p>
           </div>
         </div>
         <fieldset id="subscriptionBowlField" class="subscription-bowl-field" hidden disabled>
@@ -534,10 +505,11 @@
             ingredients: [
               "Watermelon",
               "Pineapple",
+              "Apple",
               "Kiwi",
-              "Mango",
+              "Mango (Seasonal)",
               "Strawberries",
-              "Blueberries & Mint",
+              "Blueberries",
             ],
           },
           {
@@ -547,12 +519,13 @@
             protein: 12,
             calories: 290,
             ingredients: [
-              "Rolled Oats",
+              "Creamy Overnight Oats",
               "Chia Seeds",
               "Fresh Banana",
-              "Strawberries & Blueberries",
-              "Roasted Almonds",
-              "Honey & Cinnamon",
+              "Strawberries",
+              "Blueberries",
+              "Pomegranate",
+              "Honey",
             ],
           },
         ];
@@ -642,7 +615,8 @@
           detailsButton.type = "button";
           detailsButton.className = "menu-details-trigger";
           detailsButton.setAttribute("aria-label", "View full details for " + item.title);
-          detailsButton.innerHTML = '<span>View full details</span><span aria-hidden="true">↗</span>';
+          detailsButton.setAttribute("aria-haspopup", "dialog");
+          detailsButton.setAttribute("aria-controls", "menuDetailsDialog");
           detailsButton.addEventListener("click", function () {
             menuDialogImage.src = item.image;
             menuDialogImage.alt = item.title;
@@ -669,6 +643,58 @@
     </script>
     <script>
       (function () {
+        var subscriptionPlans = [
+          {
+            id: "oats-sprouts-fruit",
+            eyebrow: "Oats, Sprouts & Fruit",
+            title: "Oats, Sprouts & Fruit Bowl",
+            description: "Power-packed breakfast & morning fuel",
+            images: [
+              { src: "./images/bowl-oats.jpg", alt: "Oats Bowl" },
+              { src: "./images/bowl-sprouts.jpg", alt: "Sprouts Bowl" },
+              { src: "./images/bowl-fruits.jpg", alt: "Fruit Bowl" },
+            ],
+            bowlOptions: true,
+            discountPercent: 10,
+            weeklyDiscountedPrice: 469,
+            monthlySubscriptionDiscountPercent: 5.33,
+            perBowl: "~₹74 per bowl",
+          },
+          {
+            id: "veg-egg",
+            eyebrow: "Veg & Egg Bowl",
+            title: "Veg Salad Bowl · Egg Salad Bowl",
+            description: "Nutritious, high-protein veg & egg bowls",
+            images: [
+              { src: "./images/bowl-egg.jpg", alt: "Egg Salad Bowl" },
+              { src: "./images/bowl-veggies.jpg", alt: "Veg Salad Bowl" },
+            ],
+            discountPercent: 15,
+            weeklyDiscountedPrice: 719,
+            monthlySubscriptionDiscountPercent: 8.94,
+            perBowl: "~₹109 per bowl",
+          },
+          {
+            id: "paneer-chicken",
+            eyebrow: "Paneer & Chicken Bowl",
+            eyebrowTone: "warm",
+            title: "Paneer Salad Bowl · Chicken Salad Bowl",
+            description: "High-protein paneer & lean chicken bowls with fresh greens",
+            images: [
+              { src: "./images/bowl-chicken.jpg", alt: "Chicken Salad Bowl" },
+              { src: "./images/bowl-paneer.jpg", alt: "Paneer Salad Bowl" },
+            ],
+            discountPercent: 20,
+            weeklyDiscountedPrice: 1099,
+            monthlySubscriptionDiscountPercent: 5.01,
+            perBowl: "~₹174 per bowl",
+          },
+        ];
+        var subscriptionTerms = [
+          { duration: 6, period: "Weekly", label: "6 DAYS (WEEKLY)", priceMultiplier: 1 },
+          { duration: 24, period: "Monthly", label: "24 DAYS (MONTHLY)", priceMultiplier: 4 },
+        ];
+        var subscriptionPlansGrid = document.getElementById("subscriptionPlansGrid");
         var subscriptionDialog = document.getElementById("subscriptionDialog");
         var subscriptionForm = document.getElementById("subscriptionForm");
         var subscriptionStartDate = document.getElementById("subscriptionStartDate");
@@ -676,10 +702,14 @@
         var subscriptionCustomDatesLink = document.getElementById("subscriptionCustomDatesLink");
         var subscriptionSelectedPlan = document.getElementById("subscriptionSelectedPlan");
         var subscriptionSelectedTerm = document.getElementById("subscriptionSelectedTerm");
+        var subscriptionOriginalPriceItem = document.getElementById("subscriptionOriginalPriceItem");
+        var subscriptionSelectedOriginalPrice = document.getElementById("subscriptionSelectedOriginalPrice");
         var subscriptionSelectedPrice = document.getElementById("subscriptionSelectedPrice");
+        var subscriptionSelectedDiscount = document.getElementById("subscriptionSelectedDiscount");
         var subscriptionCustomerName = document.getElementById("subscriptionCustomerName");
         var subscriptionCustomerPhone = document.getElementById("subscriptionCustomerPhone");
         var subscriptionCustomerAddress = document.getElementById("subscriptionCustomerAddress");
+        var subscriptionSpecialInstructions = document.getElementById("subscriptionSpecialInstructions");
         var subscriptionBowlField = document.getElementById("subscriptionBowlField");
         var subscriptionDateRange = document.getElementById("subscriptionDateRange");
         var subscriptionNativeDatePicker = document.getElementById("subscriptionNativeDatePicker");
@@ -694,6 +724,128 @@
           month: "2-digit",
           day: "2-digit",
         });
+        var subscriptionPriceFormatter = new Intl.NumberFormat("en-IN", {
+          maximumFractionDigits: 0,
+        });
+
+        function formatSubscriptionPrice(price) {
+          return "₹" + subscriptionPriceFormatter.format(price);
+        }
+
+        function getSubscriptionPrice(plan, term) {
+          var discountedPrice = term.priceMultiplier === 1
+            ? plan.weeklyDiscountedPrice
+            : Math.round(
+              plan.weeklyDiscountedPrice *
+              term.priceMultiplier *
+              (1 - plan.monthlySubscriptionDiscountPercent / 100)
+            );
+          var originalPrice = plan.discountPercent > 0
+            ? Math.round(discountedPrice / (1 - plan.discountPercent / 100))
+            : discountedPrice;
+          return { originalPrice: originalPrice, discountedPrice: discountedPrice };
+        }
+
+        function createPriceButton(plan, term) {
+          var prices = getSubscriptionPrice(plan, term);
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "price-pill" + (term.period === "Monthly" ? " monthly" : "");
+          button.dataset.planId = plan.id;
+          button.dataset.duration = String(term.duration);
+          button.dataset.period = term.period;
+          button.dataset.price = formatSubscriptionPrice(prices.discountedPrice);
+          button.dataset.originalPrice = formatSubscriptionPrice(prices.originalPrice);
+          button.dataset.discountPercent = String(plan.discountPercent);
+
+          var termLabel = document.createElement("span");
+          termLabel.className = "price-term";
+          termLabel.textContent = term.label;
+          button.appendChild(termLabel);
+
+          var priceValues = document.createElement("span");
+          priceValues.className = "price-pill-values";
+          if (plan.discountPercent > 0) {
+            var originalPrice = document.createElement("s");
+            originalPrice.className = "price-original";
+            originalPrice.textContent = formatSubscriptionPrice(prices.originalPrice);
+            priceValues.appendChild(originalPrice);
+          }
+          var discountedPrice = document.createElement("strong");
+          discountedPrice.className = "price-current";
+          discountedPrice.textContent = formatSubscriptionPrice(prices.discountedPrice);
+          priceValues.appendChild(discountedPrice);
+          button.appendChild(priceValues);
+
+          var accessiblePrice = plan.discountPercent > 0
+            ? "Original price " + formatSubscriptionPrice(prices.originalPrice) +
+              ", discounted price " + formatSubscriptionPrice(prices.discountedPrice) +
+              ". Save " + plan.discountPercent + "%."
+            : "Price " + formatSubscriptionPrice(prices.discountedPrice) + ".";
+          button.setAttribute(
+            "aria-label",
+            "Choose " + term.duration + "-day " + term.period.toLowerCase() + " " +
+              plan.title + " plan. " + accessiblePrice
+          );
+          return button;
+        }
+
+        function renderSubscriptionPlans() {
+          var fragment = document.createDocumentFragment();
+          subscriptionPlans.forEach(function (plan) {
+            var card = document.createElement("article");
+            card.className = "plan-card";
+            card.dataset.planId = plan.id;
+            if (plan.bowlOptions) card.setAttribute("data-bowl-options", "");
+
+            var heading = document.createElement("div");
+            heading.className = "plan-heading";
+            var eyebrow = document.createElement("span");
+            eyebrow.className = "plan-eyebrow" + (plan.eyebrowTone ? " " + plan.eyebrowTone : "");
+            eyebrow.textContent = plan.eyebrow;
+            heading.appendChild(eyebrow);
+            if (plan.discountPercent > 0) {
+              var discountBadge = document.createElement("span");
+              discountBadge.className = "plan-discount-badge";
+              discountBadge.textContent = "Save " + plan.discountPercent + "%";
+              heading.appendChild(discountBadge);
+            }
+            card.appendChild(heading);
+
+            var photos = document.createElement("div");
+            photos.className = "plan-photos";
+            plan.images.forEach(function (image) {
+              var img = document.createElement("img");
+              img.src = image.src;
+              img.alt = image.alt;
+              img.loading = "lazy";
+              photos.appendChild(img);
+            });
+            card.appendChild(photos);
+
+            var title = document.createElement("h3");
+            title.textContent = plan.title;
+            card.appendChild(title);
+
+            var description = document.createElement("p");
+            description.className = "plan-desc";
+            description.textContent = plan.description;
+            card.appendChild(description);
+
+            var prices = document.createElement("div");
+            prices.className = "plan-prices";
+            subscriptionTerms.forEach(function (term) {
+              prices.appendChild(createPriceButton(plan, term));
+            });
+            var perBowl = document.createElement("div");
+            perBowl.className = "per-bowl";
+            perBowl.textContent = plan.perBowl;
+            prices.appendChild(perBowl);
+            card.appendChild(prices);
+            fragment.appendChild(card);
+          });
+          subscriptionPlansGrid.appendChild(fragment);
+        }
 
         function toDateInputValue(date) {
           return [
@@ -779,19 +931,51 @@
           return !message;
         }
 
+        function sanitizeCustomerText(value) {
+          return value
+            .replace(/[<>]/g, "")
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+            .replace(/\t/g, " ")
+            .replace(/\r\n?/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        function validatePlainTextField(field, label) {
+          var message = "";
+          if (field.value.length > field.maxLength) {
+            message = label + " must be no more than " + field.maxLength + " characters.";
+          } else if (/[<>]/.test(field.value)) {
+            message = label + " must be plain text; HTML tags and code are not allowed.";
+          } else if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(field.value)) {
+            message = label + " cannot contain control characters.";
+          }
+
+          field.setCustomValidity(message);
+          if (message) {
+            field.setAttribute("aria-invalid", "true");
+          } else {
+            field.removeAttribute("aria-invalid");
+          }
+          return !message;
+        }
+
         function updateWhatsAppLink() {
           var dateRange = getSelectedDateRange();
           if (!dateRange) return;
 
           var startDate = dateRange.startDate;
           var endDate = dateRange.endDate;
+          var address = sanitizeCustomerText(subscriptionCustomerAddress.value);
+          var specialInstructions = sanitizeCustomerText(subscriptionSpecialInstructions.value);
 
           var chosenBowl = subscriptionBowlField.disabled ? "" : selectedBowl;
           var message = [
             "Hi House Of Bowls! I would like to start a subscription.",
             "Name: " + subscriptionCustomerName.value.trim(),
             "Phone: +91 " + subscriptionCustomerPhone.value.trim(),
-            "Address: " + subscriptionCustomerAddress.value.trim(),
+            "Address: " + address,
+            specialInstructions ? "Add-ons & Special Instructions: " + specialInstructions : "",
             "Plan: " + selectedPlan.name,
             chosenBowl ? "Bowl: " + chosenBowl : "",
             "Duration: " + selectedPlan.duration + " days (" + selectedPlan.period + ")",
@@ -828,18 +1012,27 @@
 
         updateMinimumDate();
         setDefaultStartDate();
+        renderSubscriptionPlans();
 
-        document.querySelectorAll(".plan-prices .price-pill").forEach(function (button) {
+        subscriptionPlansGrid.querySelectorAll(".plan-prices .price-pill").forEach(function (button) {
           button.addEventListener("click", function () {
-            var planCard = button.closest(".plan-card");
-            var title = planCard.querySelector("h3").textContent.trim();
+            var plan = subscriptionPlans.find(function (item) {
+              return item.id === button.dataset.planId;
+            });
+            var term = subscriptionTerms.find(function (item) {
+              return item.duration === Number(button.dataset.duration);
+            });
+            if (!plan || !term) {
+              throw new Error("Subscription plan data is missing for the selected price.");
+            }
+
             selectedPlan = {
-              name: title,
-              duration: Number(button.dataset.duration),
-              period: button.dataset.period,
+              name: plan.title,
+              duration: term.duration,
+              period: term.period,
               price: button.dataset.price,
             };
-            var showBowlOptions = planCard.hasAttribute("data-bowl-options");
+            var showBowlOptions = Boolean(plan.bowlOptions);
             subscriptionBowlField.hidden = !showBowlOptions;
             subscriptionBowlField.disabled = !showBowlOptions;
             if (showBowlOptions) {
@@ -850,7 +1043,18 @@
             subscriptionSelectedPlan.textContent = selectedPlan.name;
             subscriptionSelectedTerm.textContent =
               selectedPlan.duration + " days · " + selectedPlan.period;
+            var discountPercent = Number(button.dataset.discountPercent);
+            var showDiscount = discountPercent > 0;
+            subscriptionOriginalPriceItem.hidden = !showDiscount;
+            subscriptionSelectedOriginalPrice.textContent = button.dataset.originalPrice;
             subscriptionSelectedPrice.textContent = selectedPlan.price;
+            subscriptionSelectedDiscount.hidden = !showDiscount;
+            subscriptionSelectedDiscount.textContent = showDiscount
+              ? "You Save " + formatSubscriptionPrice(
+                Number(button.dataset.originalPrice.replace(/[^\d]/g, "")) -
+                Number(button.dataset.price.replace(/[^\d]/g, ""))
+              )
+              : "";
 
             updateMinimumDate();
             var enteredStartDate = parseSubscriptionDate(subscriptionStartDate.value);
@@ -893,9 +1097,23 @@
           validateSubscriptionStartDate();
           updateSelectedDates();
         });
-        [subscriptionCustomerName, subscriptionCustomerPhone, subscriptionCustomerAddress].forEach(function (field) {
+        [subscriptionCustomerName, subscriptionCustomerPhone].forEach(function (field) {
           field.addEventListener("input", updateWhatsAppLink);
           field.addEventListener("change", updateWhatsAppLink);
+        });
+        [
+          { field: subscriptionCustomerAddress, label: "Full address" },
+          { field: subscriptionSpecialInstructions, label: "Add-ons and special instructions" },
+        ].forEach(function (entry) {
+          entry.field.addEventListener("input", function () {
+            entry.field.setCustomValidity("");
+            entry.field.removeAttribute("aria-invalid");
+            updateWhatsAppLink();
+          });
+          entry.field.addEventListener("change", updateWhatsAppLink);
+          entry.field.addEventListener("blur", function () {
+            validatePlainTextField(entry.field, entry.label);
+          });
         });
         subscriptionBowlField.addEventListener("change", function (event) {
           if (event.target.matches('input[name="subscriptionBowl"]')) {
@@ -908,6 +1126,8 @@
         });
         subscriptionWhatsAppLink.addEventListener("click", function (event) {
           validateSubscriptionStartDate();
+          validatePlainTextField(subscriptionCustomerAddress, "Full address");
+          validatePlainTextField(subscriptionSpecialInstructions, "Add-ons and special instructions");
           if (!subscriptionForm.reportValidity()) {
             event.preventDefault();
           }
