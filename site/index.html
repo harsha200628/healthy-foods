@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,35 +8,40 @@
       name="description"
       content="House Of Bowls (HOB) — Fresh, high-protein bowls crafted daily with Morning (7–11 AM) and Evening (5–11 PM) delivery within 30 minutes."
     />
-    <meta name="theme-color" content="#07120c" />
+    <meta name="theme-color" content="#f5f4ee" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
     <script>
       (function () {
         try {
-          if (localStorage.getItem("hob_simple_theme") === "light") {
-            document.documentElement.classList.remove("dark");
-          }
+          document.documentElement.classList.toggle(
+            "dark",
+            localStorage.getItem("hob_simple_theme") === "dark"
+          );
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
-    <!-- Minimal Sticky Header -->
     <header class="navbar">
       <div class="container navbar-inner">
         <a href="#top" class="brand" aria-label="House Of Bowls home">
-          <span class="brand-logo">HOB</span>
+          <span class="brand-logo" aria-hidden="true">HOB</span>
           <span class="brand-name">House Of Bowls</span>
         </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#menu">The bowls</a>
+          <a href="#subscriptions">Subscriptions</a>
+        </nav>
 
         <div class="nav-actions">
           <a
@@ -88,17 +93,16 @@
       <!-- Simple Centered Hero -->
       <section class="hero">
         <div class="container hero-content">
-          <div class="eyebrow">Fresh · Macro-Built · Daily</div>
-          <h1><span>House Of</span> Bowls</h1>
+          <p class="eyebrow">Goodness in Every Bowl</p>
+          <h1>House Of <span>Bowls</span></h1>
           <p class="hero-desc">
-            Small-batch, protein-packed bowls crafted fresh every day with
-            wholesome ingredients and zero preservatives — delivered within
-            <strong>30 minutes</strong> of your chosen time slot.
+            Thoughtfully made in small batches with wholesome ingredients and no
+            preservatives. Fresh, nourishing food, delivered on your schedule.
           </p>
 
           <div class="hero-buttons">
-            <a href="#menu" class="btn btn-primary">Explore Menu &rarr;</a>
-            <a href="#subscriptions" class="btn btn-secondary">Subscriptions</a>
+            <a href="#menu" class="btn btn-primary">Explore our bowls <span aria-hidden="true">↗</span></a>
+            <a href="#subscriptions" class="text-link">See meal plans <span aria-hidden="true">→</span></a>
           </div>
 
           <div class="hero-social">
@@ -128,10 +132,18 @@
             </a>
           </div>
 
+          <figure class="hero-art">
+            <img src="./images/hero-salad.png" alt="A freshly prepared, colorful salad bowl" fetchpriority="high" />
+            <figcaption>
+              <span>Good food, made thoughtfully.</span>
+              <span>Fresh every day</span>
+            </figcaption>
+          </figure>
+
           <div class="info-strip">
-            <span>Morning: <strong>7:00 AM – 11:00 AM</strong></span>
-            <span>Evening: <strong>5:00 PM – 11:00 PM</strong></span>
-            <span>Delivered in <strong>30 mins</strong> of selected time</span>
+            <p><span>Morning</span><strong>7:00 – 11:00</strong></p>
+            <p><span>Evening</span><strong>5:00 – 11:00</strong></p>
+            <p><span>Delivery</span><strong>Within 30 mins</strong></p>
           </div>
         </div>
       </section>
@@ -142,129 +154,10 @@
           <div class="section-header">
             <p class="section-kicker">Fresh Daily Lineup</p>
             <h2>Explore Our Bowls</h2>
-            <p>Crafted fresh every service window. Message us on WhatsApp to order.</p>
+            <p>Get to know each bowl and the fresh ingredients that go into it.</p>
           </div>
 
-          <div class="menu-grid">
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-egg.jpg" alt="Egg Salad Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot nonveg"></span>25g protein</span>
-                  <span class="cal-chip">380 kcal</span>
-                </div>
-                <h3 class="menu-title">Egg Salad Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹129</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Egg%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-paneer.jpg" alt="Paneer Salad Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot veg"></span>24g protein</span>
-                  <span class="cal-chip">400 kcal</span>
-                </div>
-                <h3 class="menu-title">Paneer Salad Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹139</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Paneer%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-chicken.jpg" alt="Chicken Salad Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot nonveg"></span>34g protein</span>
-                  <span class="cal-chip">480 kcal</span>
-                </div>
-                <h3 class="menu-title">Chicken Salad Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹189</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Chicken%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-veggies.jpg" alt="Veg Salad Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot veg"></span>13g protein</span>
-                  <span class="cal-chip">290 kcal</span>
-                </div>
-                <h3 class="menu-title">Veg Salad Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹119</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Veg%20Salad%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-sprouts.jpg" alt="Sprouts Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot veg"></span>18g protein</span>
-                  <span class="cal-chip">320 kcal</span>
-                </div>
-                <h3 class="menu-title">Sprouts Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹99</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Sprouts%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-fruits.jpg" alt="Fruit Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot veg"></span>4g protein</span>
-                  <span class="cal-chip">192 kcal</span>
-                </div>
-                <h3 class="menu-title">Fruit Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹89</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Fruit%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="menu-card">
-              <div class="menu-img-wrap">
-                <img src="./images/bowl-oats.jpg" alt="Oats Bowl" loading="lazy" />
-              </div>
-              <div class="menu-body">
-                <div class="menu-meta">
-                  <span class="diet-pill"><span class="diet-dot veg"></span>12g protein</span>
-                  <span class="cal-chip">290 kcal</span>
-                </div>
-                <h3 class="menu-title">Oats Bowl</h3>
-                <div class="menu-footer">
-                  <span class="menu-price">₹99</span>
-                  <a class="menu-order-link" href="https://wa.me/918296196499?text=Hi%20House%20Of%20Bowls!%20I%20want%20to%20order%20Oats%20Bowl." target="_blank" rel="noopener noreferrer">Order</a>
-                </div>
-              </div>
-            </article>
-          </div>
+          <div class="menu-grid" id="menuGrid"></div>
         </div>
       </section>
 
@@ -349,17 +242,16 @@
       </section>
     </main>
 
-    <!-- Simple Footer -->
     <footer class="footer">
       <div class="container footer-inner">
-        <div class="brand">
-          <span class="brand-logo" style="width:32px;height:32px;font-size:0.58rem">HOB</span>
-          <span class="brand-name" style="font-size:1rem">House Of Bowls</span>
-        </div>
-        <p style="margin:0">Morning 7:00 AM – 11:00 AM &middot; Evening 5:00 PM – 11:00 PM &middot; Delivered within 30 min</p>
-        <div class="hero-social" style="margin-top:0">
-          <a href="https://wa.me/918296196499" target="_blank" rel="noopener noreferrer" class="pill-social wa">WhatsApp &middot; 8296196499</a>
-          <a href="https://www.instagram.com/houseofbowls_hob/" target="_blank" rel="noopener noreferrer" class="pill-social ig">@houseofbowls_hob</a>
+        <a href="#top" class="brand" aria-label="House Of Bowls, back to top">
+          <span class="brand-logo" aria-hidden="true">HOB</span>
+          <span class="brand-name">House Of Bowls</span>
+        </a>
+        <p class="footer-note">Fresh bowls, made for your everyday.</p>
+        <div class="footer-links">
+          <a href="https://wa.me/918296196499" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+          <a href="https://www.instagram.com/houseofbowls_hob/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </footer>
@@ -394,6 +286,255 @@
       </a>
     </div>
 
+    <dialog id="menuDetailsDialog" class="menu-dialog" aria-labelledby="menuDialogTitle">
+      <div class="menu-dialog-shell">
+        <form method="dialog" class="menu-dialog-close-form">
+          <button type="submit" class="menu-dialog-close" aria-label="Close bowl details" autofocus>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </form>
+        <figure class="menu-dialog-media">
+          <img id="menuDialogImage" class="menu-dialog-image" src="" alt="" />
+        </figure>
+        <div class="menu-dialog-content">
+          <p class="menu-dialog-kicker">Fresh daily lineup</p>
+          <h1 id="menuDialogTitle"></h1>
+          <div class="menu-dialog-meta">
+            <span class="diet-pill">
+              <span id="menuDialogDietDot" class="diet-dot" aria-hidden="true"></span>
+              <span id="menuDialogDiet"></span>
+            </span>
+            <span id="menuDialogProtein" class="menu-stat"></span>
+            <span id="menuDialogCalories" class="menu-stat"></span>
+          </div>
+          <h2>Ingredients</h2>
+          <ul id="menuDialogIngredients" class="menu-dialog-ingredients"></ul>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      (function () {
+        var menuItems = [
+          {
+            title: "Egg Salad Bowl",
+            image: "./images/bowl-egg.jpg",
+            diet: "egg",
+            protein: 25,
+            calories: 380,
+            ingredients: [
+              "2 Boiled Eggs",
+              "Baby Romaine",
+              "Sweet Golden Corn",
+              "Cucumber",
+              "Cherry Tomatoes",
+              "Roasted Peanuts",
+            ],
+          },
+          {
+            title: "Paneer Salad Bowl",
+            image: "./images/bowl-paneer.jpg",
+            diet: "veg",
+            protein: 24,
+            calories: 400,
+            ingredients: [
+              "Grilled Paneer Cubes",
+              "Crisp Lettuce",
+              "Sweet Corn",
+              "Roasted Peanuts",
+              "Cherry Tomatoes",
+              "Bell Peppers",
+            ],
+          },
+          {
+            title: "Chicken Salad Bowl",
+            image: "./images/bowl-chicken.jpg",
+            diet: "nonveg",
+            protein: 34,
+            calories: 480,
+            ingredients: [
+              "Grilled Chicken Breast",
+              "Spiced Chickpeas",
+              "Purple Cabbage",
+              "Crisp Romaine",
+              "Cherry Tomatoes",
+              "Cucumber",
+            ],
+          },
+          {
+            title: "Veg Salad Bowl",
+            image: "./images/bowl-veggies.jpg",
+            diet: "veg",
+            protein: 13,
+            calories: 290,
+            ingredients: [
+              "Baby Greens",
+              "Broccoli Florets",
+              "Bell Peppers",
+              "Sweet Corn",
+              "Cucumber",
+              "Carrots & Pumpkin Seeds",
+            ],
+          },
+          {
+            title: "Sprouts Bowl",
+            image: "./images/bowl-sprouts.jpg",
+            diet: "veg",
+            protein: 18,
+            calories: 320,
+            ingredients: [
+              "Green Moong Sprouts",
+              "Kala Chana Sprouts",
+              "Pomegranate",
+              "Cucumber",
+              "Tomatoes",
+              "Fresh Coriander",
+            ],
+          },
+          {
+            title: "Fruit Bowl",
+            image: "./images/bowl-fruits.jpg",
+            diet: "veg",
+            protein: 4,
+            calories: 192,
+            ingredients: [
+              "Watermelon",
+              "Pineapple",
+              "Kiwi",
+              "Mango",
+              "Strawberries",
+              "Blueberries & Mint",
+            ],
+          },
+          {
+            title: "Oats Bowl",
+            image: "./images/bowl-oats.jpg",
+            diet: "veg",
+            protein: 12,
+            calories: 290,
+            ingredients: [
+              "Rolled Oats",
+              "Chia Seeds",
+              "Fresh Banana",
+              "Strawberries & Blueberries",
+              "Roasted Almonds",
+              "Honey & Cinnamon",
+            ],
+          },
+        ];
+        var menuGrid = document.getElementById("menuGrid");
+        var menuDetailsDialog = document.getElementById("menuDetailsDialog");
+        var menuDialogImage = document.getElementById("menuDialogImage");
+        var menuDialogTitle = document.getElementById("menuDialogTitle");
+        var menuDialogDietDot = document.getElementById("menuDialogDietDot");
+        var menuDialogDiet = document.getElementById("menuDialogDiet");
+        var menuDialogProtein = document.getElementById("menuDialogProtein");
+        var menuDialogCalories = document.getElementById("menuDialogCalories");
+        var menuDialogIngredients = document.getElementById("menuDialogIngredients");
+        var dietLabels = {
+          egg: "Egg",
+          veg: "Vegetarian",
+          nonveg: "Non-vegetarian",
+        };
+        var dietCardLabels = {
+          egg: "Egg",
+          veg: "Veg",
+          nonveg: "Non-veg",
+        };
+
+        menuItems.forEach(function (item) {
+          var card = document.createElement("article");
+          card.className = "menu-card";
+
+          var imageWrap = document.createElement("div");
+          imageWrap.className = "menu-img-wrap";
+          var image = document.createElement("img");
+          image.src = item.image;
+          image.alt = item.title;
+          image.loading = "lazy";
+          imageWrap.appendChild(image);
+          card.appendChild(imageWrap);
+
+          var body = document.createElement("div");
+          body.className = "menu-body";
+
+          var meta = document.createElement("div");
+          meta.className = "menu-meta";
+          var diet = document.createElement("span");
+          diet.className = "diet-pill";
+          var dietDot = document.createElement("span");
+          dietDot.className = "diet-dot " + item.diet;
+          dietDot.setAttribute("aria-hidden", "true");
+          diet.appendChild(dietDot);
+          diet.appendChild(document.createTextNode(dietCardLabels[item.diet]));
+
+          var protein = document.createElement("span");
+          protein.className = "menu-stat";
+          protein.textContent = item.protein + "g protein";
+          var calories = document.createElement("span");
+          calories.className = "menu-stat";
+          calories.textContent = item.calories + " kcal";
+          meta.appendChild(diet);
+          meta.appendChild(protein);
+          meta.appendChild(calories);
+          body.appendChild(meta);
+
+          var title = document.createElement("h3");
+          title.className = "menu-title";
+          title.textContent = item.title;
+          body.appendChild(title);
+
+          var ingredientsTitle = document.createElement("h4");
+          ingredientsTitle.className = "menu-ingredients-title";
+          body.appendChild(ingredientsTitle);
+
+          var ingredients = document.createElement("ul");
+          ingredients.className = "menu-ingredients";
+          var previewCount = 4;
+          item.ingredients.slice(0, previewCount).forEach(function (ingredient) {
+            var ingredientItem = document.createElement("li");
+            ingredientItem.textContent = ingredient;
+            ingredients.appendChild(ingredientItem);
+          });
+          if (item.ingredients.length > previewCount) {
+            var moreIngredients = document.createElement("li");
+            moreIngredients.className = "menu-ingredient-more";
+            moreIngredients.textContent = "+" + (item.ingredients.length - previewCount);
+            ingredients.appendChild(moreIngredients);
+          }
+          body.appendChild(ingredients);
+
+          var detailsButton = document.createElement("button");
+          detailsButton.type = "button";
+          detailsButton.className = "menu-details-trigger";
+          detailsButton.setAttribute("aria-label", "View full details for " + item.title);
+          detailsButton.innerHTML = '<span>View full details</span><span aria-hidden="true">↗</span>';
+          detailsButton.addEventListener("click", function () {
+            menuDialogImage.src = item.image;
+            menuDialogImage.alt = item.title;
+            menuDialogTitle.textContent = item.title;
+            menuDialogDietDot.className = "diet-dot " + item.diet;
+            menuDialogDiet.textContent = dietLabels[item.diet];
+            menuDialogProtein.textContent = item.protein + "g protein";
+            menuDialogCalories.textContent = item.calories + " kcal";
+            while (menuDialogIngredients.firstChild) {
+              menuDialogIngredients.removeChild(menuDialogIngredients.firstChild);
+            }
+            item.ingredients.forEach(function (ingredient) {
+              var ingredientItem = document.createElement("li");
+              ingredientItem.textContent = ingredient;
+              menuDialogIngredients.appendChild(ingredientItem);
+            });
+            menuDetailsDialog.showModal();
+          });
+          body.appendChild(detailsButton);
+          card.appendChild(body);
+          menuGrid.appendChild(card);
+        });
+      })();
+    </script>
     <script>
       (function () {
         var btn = document.getElementById("themeToggle");
